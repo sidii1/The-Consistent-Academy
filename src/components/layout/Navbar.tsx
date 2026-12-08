@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { DevelopersCredit } from "@/components/Developers";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { NeumorphicButton } from "@/components/ui/neumorphic-button";
@@ -29,6 +30,14 @@ const navLinks: NavItem[] = [
 export const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // Lets fixed page furniture (the WhatsApp button) step aside while the menu is open.
+  useEffect(() => {
+    document.body.dataset.menuOpen = String(isMobileMenuOpen);
+    return () => {
+      delete document.body.dataset.menuOpen;
+    };
+  }, [isMobileMenuOpen]);
   const [activeSection, setActiveSection] = useState("home");
   const location = useLocation();
   const navigate = useNavigate();
@@ -184,17 +193,18 @@ export const Navbar = () => {
               </div>
 
               <div className="hidden lg:block whitespace-nowrap">
-                <Link to="/contact">
-                  <NeumorphicButton variant="primary" size="sm">
-                    Enroll Now
-                  </NeumorphicButton>
-                </Link>
+                <NeumorphicButton to="/contact" variant="primary" size="sm">
+                  Enroll Now
+                </NeumorphicButton>
               </div>
 
               {/* Mobile Menu Button */}
               <motion.button
-                className="lg:hidden p-2.5 rounded-neo-btn neo-surface-sm text-neo-fg active:neo-inset-sm"
+                className="lg:hidden flex h-11 w-11 items-center justify-center rounded-neo-btn neo-surface-sm text-neo-fg active:neo-inset-sm"
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+                aria-expanded={isMobileMenuOpen}
+                aria-controls="mobile-menu"
                 whileTap={{ scale: 0.95 }}
               >
                 {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -220,6 +230,7 @@ export const Navbar = () => {
             />
             {/* Panel — extruded surface */}
             <motion.div
+              id="mobile-menu"
               className="absolute top-24 left-4 right-4 rounded-neo-card neo-surface p-6 max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain"
               initial={{ opacity: 0, y: -20, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -256,12 +267,13 @@ export const Navbar = () => {
                   transition={{ delay: navLinks.length * 0.05 }}
                   className="mt-4"
                 >
-                  <Link to="/contact">
-                    <NeumorphicButton variant="primary" className="w-full">
-                      Enroll Now
-                    </NeumorphicButton>
-                  </Link>
+                  <NeumorphicButton to="/contact" variant="primary" className="w-full">
+                    Enroll Now
+                  </NeumorphicButton>
                 </motion.div>
+                <div className="mt-4">
+                  <DevelopersCredit />
+                </div>
               </div>
             </motion.div>
           </motion.div>

@@ -35,6 +35,7 @@ import TestInterface from "@/components/tests/TestInterface";
 import LeadershipTestInterface from "@/components/tests/LeadershipTestInterface";
 import { SEO } from "@/components/SEO";
 import { routeSeo } from "@/seo/routes";
+import { PREFERS_REDUCED_MOTION } from "@/lib/device";
 
 const Tests = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -180,14 +181,14 @@ const Tests = () => {
               >
                 <div className="text-center mb-4">
                   <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
+                    initial={PREFERS_REDUCED_MOTION ? false : { scale: 0.9, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
                     transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
                     className="w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-neu-lg"
                   >
                     <Sparkles className="w-10 h-10 text-white" />
                   </motion.div>
-                  <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                  <h1 className="text-4xl font-bold mb-2 text-gradient">
                     Welcome to Tests
                   </h1>
                   <p className="text-muted-foreground">
@@ -345,14 +346,14 @@ const Tests = () => {
               >
                 <div className="text-center mb-7">
                   <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
+                    initial={PREFERS_REDUCED_MOTION ? false : { scale: 0.9, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
                     transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
                     className="w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-neu-lg"
                   >
                     <Award className="w-10 h-10 text-white" />
                   </motion.div>
-                  <h1 className="text-4xl md:text-5xl font-bold mb-3 bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                  <h1 className="text-4xl md:text-5xl font-bold mb-3 text-gradient">
                     Choose Your Test
                   </h1>
                   <p className="text-lg text-muted-foreground">
@@ -366,7 +367,7 @@ const Tests = () => {
                     <NeumorphicCard className="h-full hover:shadow-neu-xl transition-all duration-300">
                       <div className="p-8 max-sm:p-2 h-full flex flex-col">
                         <div className="flex items-center gap-4 mb-6">
-                          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center shadow-neu-lg">
+                          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-neu-lg">
                             <Baby className="w-8 h-8 text-white" />
                           </div>
                           <div>
@@ -394,7 +395,7 @@ const Tests = () => {
                     <NeumorphicCard className="h-full hover:shadow-neu-xl transition-all duration-300">
                       <div className="p-8 max-sm:p-2 h-full flex flex-col">
                         <div className="flex items-center gap-4 mb-6">
-                          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shadow-neu-lg">
+                          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-neu-lg">
                             <GraduationCap className="w-8 h-8 text-white" />
                           </div>
                           <div>
@@ -422,7 +423,7 @@ const Tests = () => {
                     <NeumorphicCard className="h-full hover:shadow-neu-xl transition-all duration-300">
                       <div className="p-8 max-sm:p-2 h-full flex flex-col">
                         <div className="flex items-center gap-4 mb-6">
-                          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center shadow-neu-lg">
+                          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-neu-lg">
                             <Award className="w-8 h-8 text-white" />
                           </div>
                           <div>

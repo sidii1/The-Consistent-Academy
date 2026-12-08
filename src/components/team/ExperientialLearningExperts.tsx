@@ -4,7 +4,7 @@ import { AnimatedHeading, AnimatedText } from "@/components/ui/animated-text";
 import { TeamMemberCard, TeamMember } from "./TeamMemberCard";
 
 // SAMPLE — replace with client-approved profiles
-const eleTeamMembers: TeamMember[] = [
+export const eleTeamMembers: TeamMember[] = [
   {
     id: "ele1",
     name: "Aparna Jadhav",

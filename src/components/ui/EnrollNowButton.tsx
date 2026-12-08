@@ -1,14 +1,17 @@
 import React from 'react';
 import styled from 'styled-components';
+import { Link } from 'react-router-dom';
 
-interface EnrollNowButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {}
+interface EnrollNowButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  /** Render as one router link (full hit area, single accessible name) instead of a button. */
+  to?: string;
+}
 
-const EnrollNowButton: React.FC<EnrollNowButtonProps> = (props) => {
-  return (
-    <StyledWrapper>
-      <button {...props} className={`button ${props.className || ''}`} type={props.type || 'button'}>
+const EnrollNowButton: React.FC<EnrollNowButtonProps> = ({ to, ...props }) => {
+  const inner = (
+    <>
         <div className="bg" />
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 342 208" height={208} width={342} className="splash">
+        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 342 208" height={208} width={342} className="splash">
           <path strokeLinecap="round" strokeWidth={3} d="M54.1054 99.7837C54.1054 99.7837 40.0984 90.7874 26.6893 97.6362C13.2802 104.485 1.5 97.6362 1.5 97.6362" />
           <path strokeLinecap="round" strokeWidth={3} d="M285.273 99.7841C285.273 99.7841 299.28 90.7879 312.689 97.6367C326.098 104.486 340.105 95.4893 340.105 95.4893" />
           <path strokeLinecap="round" strokeWidth={3} strokeOpacity="0.3" d="M281.133 64.9917C281.133 64.9917 287.96 49.8089 302.934 48.2295C317.908 46.6501 319.712 36.5272 319.712 36.5272" />
@@ -22,7 +25,7 @@ const EnrollNowButton: React.FC<EnrollNowButtonProps> = (props) => {
           <path strokeLinecap="round" strokeWidth={3} strokeOpacity="0.3" d="M62.2941 64.9917C62.2941 64.9917 55.4671 49.8089 40.4932 48.2295C25.5194 46.6501 23.7159 36.5272 23.7159 36.5272" />
           <path strokeLinecap="round" strokeWidth={3} strokeOpacity="0.3" d="M62.2941 145.984C62.2941 145.984 55.4671 161.167 40.4932 162.746C25.5194 164.326 23.7159 174.449 23.7159 174.449" />
         </svg>
-        <div className="wrap">
+        <div className="wrap" aria-hidden="true">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 221 42" height={42} width={221} className="path">
             <path strokeLinecap="round" strokeWidth={3} d="M182.674 2H203C211.837 2 219 9.16344 219 18V24C219 32.8366 211.837 40 203 40H18C9.16345 40 2 32.8366 2 24V18C2 9.16344 9.16344 2 18 2H47.8855" />
           </svg>
@@ -53,7 +56,20 @@ const EnrollNowButton: React.FC<EnrollNowButtonProps> = (props) => {
             </span>
           </div>
         </div>
-      </button>
+    </>
+  );
+  const label = props['aria-label'] || 'Join today';
+  return (
+    <StyledWrapper>
+      {to ? (
+        <Link to={to} aria-label={label} className={`button ${props.className || ''}`}>
+          {inner}
+        </Link>
+      ) : (
+        <button {...props} aria-label={label} className={`button ${props.className || ''}`} type={props.type || 'button'}>
+          {inner}
+        </button>
+      )}
     </StyledWrapper>
   );
 };
@@ -81,6 +97,8 @@ const StyledWrapper = styled.div`
     background: transparent;
     letter-spacing: 0px;
     border: 0;
+    display: block;
+    text-decoration: none;
     position: relative;
     width: 220px;
     height: 80px;

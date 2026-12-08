@@ -3,7 +3,7 @@ import { reveal } from "@/lib/device";
 import { AnimatedHeading, AnimatedText } from "@/components/ui/animated-text";
 import { TeamMemberCard, TeamMember } from "./TeamMemberCard";
 
-const advisoryBoardMembers: TeamMember[] = [
+export const advisoryBoardMembers: TeamMember[] = [
   {
     id: "ab1",
     name: "Dr. Meenakshi Tyagi",

@@ -42,7 +42,7 @@ export const SectionWrapper = ({
         "none",
       )}
     >
-      <div className={cn("container mx-auto px-4", variant !== "default" && "max-sm:px-0")}>
+      <div className={cn("container mx-auto px-4 max-sm:px-6", variant !== "default" && "max-sm:px-0")}>
         {children}
       </div>
     </motion.section>

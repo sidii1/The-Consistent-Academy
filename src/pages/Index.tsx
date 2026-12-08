@@ -1,6 +1,6 @@
-import { Suspense, lazy, useCallback, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
-import { IS_SMALL_SCREEN, LITE_MOTION, PREFERS_REDUCED_MOTION, reveal } from "@/lib/device";
+import { LITE_MOTION, PREFERS_REDUCED_MOTION, reveal } from "@/lib/device";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -26,7 +26,8 @@ import CCButton from "@/components/ui/CCButton";
 
 import Founder from "../components/Founder";
 import { Developers } from "../components/Developers";
-import { HomeSectionNav } from "@/components/HomeSectionNav";
+import { HomeMobileSectionNav, HomeSectionNav } from "@/components/HomeSectionNav";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { PageLoader } from "@/components/PageLoader";
 import { SEO } from "@/components/SEO";
 import { routeSeo } from "@/seo/routes";
@@ -110,9 +111,7 @@ const EnrollButton = ({ delay, startAnim }: { delay: number; startAnim: boolean 
     transition={{ delay, duration: 0.8, ease: "easeOut" }}
     className="relative top-6"
   >
-    <Link to="/contact">
-      <EnrollNowButton />
-    </Link>
+    <EnrollNowButton to="/contact" aria-label="Join today" />
   </motion.div>
 );
 
@@ -120,7 +119,23 @@ const EnrollButton = ({ delay, startAnim }: { delay: number; startAnim: boolean 
    HERO SECTION
 ───────────────────────────────────────────────────────────── */
 
+/** Below Tailwind's `sm` (640px). One CCButton instance only: it defines an SVG filter by id. */
+const PHONE_QUERY = "(max-width: 639px)";
+const usePhone = () => {
+  const [isPhone, setIsPhone] = useState(
+    () => typeof window !== "undefined" && window.matchMedia(PHONE_QUERY).matches,
+  );
+  useEffect(() => {
+    const mql = window.matchMedia(PHONE_QUERY);
+    const onChange = () => setIsPhone(mql.matches);
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
+  return isPhone;
+};
+
 const HeroSection = ({ startAnim }: { startAnim: boolean }) => {
+  const isPhone = usePhone();
   return (
     <section
       id="home"
@@ -130,7 +145,7 @@ const HeroSection = ({ startAnim }: { startAnim: boolean }) => {
 
         {/* Main heading — left aligned, massive, Erica One */}
         <h1 className="sr-only">The Consistent Academy - IELTS & English Learning</h1>
-        <div style={{ fontFamily: '"Erica One", cursive' }} className="w-full mb-10 flex flex-col leading-[1.0] tracking-tight">
+        <div style={{ fontFamily: '"Erica One", cursive' }} className="w-full mb-4 flex flex-col leading-[1.0] tracking-tight">
 
           {/* "The" — animated as a single word */}
           {startAnim && (
@@ -188,11 +203,30 @@ const HeroSection = ({ startAnim }: { startAnim: boolean }) => {
           )}
         </div>
 
+        <p className="mb-10 max-sm:mb-8 text-lg md:text-xl text-neo-muted font-medium">
+          IELTS, communication &amp; leadership training in Pune
+        </p>
+
         {/* CTA */}
         <EnrollButton delay={0.6} startAnim={startAnim} />
 
+        {/* Phones: the C.C. Club orb sits in the flow under "Join Today", scaled to 96px
+            (140px × 0.6857), instead of floating over the button. */}
+        {startAnim && isPhone && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 1.0, duration: 0.6 }}
+            className="relative mt-14 h-24 w-24"
+          >
+            <div className="absolute left-0 top-0 origin-top-left scale-[0.6857]">
+              <CCButton />
+            </div>
+          </motion.div>
+        )}
+
         {/* Spacer to bring title text and enroll button slightly up (restores previous flex centering) */}
-        <div className="mt-10 h-[72px]" aria-hidden="true" />
+        <div className="mt-10 h-[72px] max-sm:hidden" aria-hidden="true" />
       </div>
 
       {/* Social links - Right center vertical, aligned with "Consistent" and above C.C. Club */}
@@ -212,7 +246,7 @@ const HeroSection = ({ startAnim }: { startAnim: boolean }) => {
       )}
 
       {/* C.C. Club Button in Hero Section — bottom right */}
-      {startAnim && (
+      {startAnim && !isPhone && (
         <motion.div
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -277,6 +311,7 @@ const Index = () => {
   }, []);
 
   const schema = ORGANIZATION;
+  const isMobile = useIsMobile();
 
   return (
     <div className="min-h-screen bg-neo-base overflow-x-hidden">
@@ -294,6 +329,7 @@ const Index = () => {
           <Navbar />
           <Developers />
           <HomeSectionNav />
+          <HomeMobileSectionNav />
           <main>
             <HeroSection startAnim={!loading} />
 
@@ -304,13 +340,7 @@ const Index = () => {
                 Learn with Clarity & Confidence
               </AnimatedText>
               <AnimatedHeading>
-                Our{" "}
-                <span
-                  className="bg-clip-text text-transparent"
-                  style={{ backgroundImage: "linear-gradient(135deg, #6C63FF, #38B2AC)" }}
-                >
-                  Courses
-                </span>
+                Our <span className="text-gradient">Courses</span>
               </AnimatedHeading>
             </div>
 
@@ -335,52 +365,44 @@ const Index = () => {
               className="text-center mt-8"
             >
               <p className="text-lg text-neo-muted font-medium mb-6">and more…</p>
-              <Link to="/courses">
-                <NeumorphicButton size="lg" className="px-10">
-                  View All Courses
-                  <ArrowRight className="w-5 h-5" />
-                </NeumorphicButton>
-              </Link>
+              <NeumorphicButton to="/courses" size="lg" className="px-10">
+                View All Courses
+                <ArrowRight className="w-5 h-5" aria-hidden="true" />
+              </NeumorphicButton>
             </motion.div>
           </SectionWrapper>
 
-          {/* id="founder" enables Navbar scroll-spy to detect this section */}
-          <div id="founder">
-            <Founder />
-          </div>
+          {/* Founder renders its own <section id="founder"> (Navbar scroll-spy target) */}
+          <Founder />
 
           {/* GALLERY */}
           <SectionWrapper id="gallery">
             <div className="text-center mb-6">
               <AnimatedHeading>
                 Learning in{" "}
-                <span
-                  className="bg-clip-text text-transparent"
-                  style={{ backgroundImage: "linear-gradient(135deg, #6C63FF, #38B2AC)" }}
-                >
-                  Action
-                </span>
+                <span className="text-gradient">Action</span>
               </AnimatedHeading>
             </div>
 
-            <div className="relative h-[620px] max-sm:h-[440px] w-full overflow-hidden rounded-neo-card">
+            {/* Phones: the arc runs edge to edge (no clipping card, so the photos keep their own
+                rounded corners), with a flatter bend and a lighter drag. */}
+            <div className="relative h-[620px] w-full overflow-hidden md:rounded-neo-card max-md:h-[480px] max-md:left-1/2 max-md:w-screen max-md:-translate-x-1/2">
               <LazyGallery
                 items={galleryItems}
-                bend={IS_SMALL_SCREEN ? 1.5 : 3}
+                bend={isMobile ? 1 : 3}
                 textColor="#ffffff"
                 borderRadius={0.06}
-                scrollSpeed={2}
+                scrollSpeed={isMobile ? 3 : 2}
                 scrollEase={0.08}
               />
             </div>
           </SectionWrapper>
 
-          {/* id="testimonials" enables Navbar scroll-spy to detect this section */}
-          <div id="testimonials">
-            <Suspense fallback={<div className="min-h-[400px]" />}>
-              <Testimonials />
-            </Suspense>
-          </div>
+          {/* Testimonials renders its own <section id="testimonials">; the fallback holds
+              the id until the chunk loads so scroll-spy and jump links still find it. */}
+          <Suspense fallback={<div id="testimonials" className="min-h-[400px]" />}>
+            <Testimonials />
+          </Suspense>
           </main>
           <Footer />
         </>

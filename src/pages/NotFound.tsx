@@ -1,6 +1,9 @@
 import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { Helmet } from "react-helmet-async";
+import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
+import { NeumorphicButton } from "@/components/ui/neumorphic-button";
 
 const NotFound = () => {
   const location = useLocation();
@@ -10,18 +13,32 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted">
+    <div className="min-h-screen flex flex-col bg-neo-base overflow-x-hidden">
       <Helmet>
         <title>Page not found | The Consistent Academy</title>
         <meta name="robots" content="noindex" />
       </Helmet>
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">404</h1>
-        <p className="mb-4 text-xl text-muted-foreground">Oops! Page not found</p>
-        <a href="/" className="text-primary underline hover:text-primary/90">
-          Return to Home
-        </a>
-      </div>
+      <Navbar />
+      <main className="flex-1 flex items-center justify-center px-4 pt-28 pb-16">
+        <div className="neo-surface rounded-neo-card w-full max-w-lg px-6 py-10 sm:px-10 sm:py-12 text-center">
+          <p className="text-6xl sm:text-7xl font-bold leading-none mb-4 text-gradient">404</p>
+          <h1 className="text-xl sm:text-2xl font-semibold text-neo-fg mb-8">Oops! Page not found</h1>
+          <div className="flex flex-col items-center gap-5">
+            <NeumorphicButton to="/" variant="primary">
+              Return to Home
+            </NeumorphicButton>
+            <div className="flex flex-wrap justify-center gap-4">
+              <NeumorphicButton to="/courses" variant="secondary" size="sm">
+                Courses
+              </NeumorphicButton>
+              <NeumorphicButton to="/blog" variant="secondary" size="sm">
+                Blog
+              </NeumorphicButton>
+            </div>
+          </div>
+        </div>
+      </main>
+      <Footer />
     </div>
   );
 };

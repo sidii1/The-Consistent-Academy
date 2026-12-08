@@ -69,9 +69,20 @@ const DRAFT_KEY = "tca_blog_draft_v1";
 
 const EMPTY_FORM: BlogFormData = { title: "", content: "", author: "" };
 
-/** Plain text of an HTML string. DOMParser never executes scripts or loads images (innerHTML on a detached div does). */
-const htmlToText = (html: string): string =>
-  new DOMParser().parseFromString(html || "", "text/html").body.textContent?.trim() ?? "";
+const BLOCK_SELECTOR =
+  "p,div,h1,h2,h3,h4,h5,h6,li,ul,ol,blockquote,pre,section,article,header,footer,figure,figcaption,table,tr,td,th,hr,br";
+
+/**
+ * Plain text of an HTML string. DOMParser never executes scripts or loads images (innerHTML on a
+ * detached div does). A text-node space is appended after every block element so adjacent
+ * paragraphs don't run together ("10 daysPreparing"); nothing is ever written back as HTML.
+ */
+const htmlToText = (html: string): string => {
+  const { body } = new DOMParser().parseFromString(html || "", "text/html");
+  body.querySelectorAll("script,style,template,noscript").forEach((el) => el.remove());
+  body.querySelectorAll(BLOCK_SELECTOR).forEach((el) => el.after(body.ownerDocument.createTextNode(" ")));
+  return (body.textContent ?? "").replace(/\s+/g, " ").trim();
+};
 
 const readMinutes = (html: string): number => {
   const words = htmlToText(html).split(/\s+/).filter(Boolean).length;
@@ -609,11 +620,12 @@ const Blog: React.FC = () => {
                         </span>
                       </div>
 
-                      <p className="text-neo-muted line-clamp-4 mb-5">{blog.excerpt ? blog.excerpt : htmlToText(blog.content)}</p>
+                      <p className="text-neo-muted line-clamp-4 mb-5">{/* Rebuilt from the content (not the stored excerpt) so posts saved before the block-spacing fix read correctly. */}
+                        {htmlToText(blog.content) || blog.excerpt}</p>
 
                       <Link
                         to={`/blog/${blog.id}`}
-                        className="mt-auto inline-flex items-center gap-1 font-semibold text-neo-accent transition-transform group-hover:translate-x-0.5 hover:underline focus-visible:outline-none focus-visible:shadow-neo-focus rounded-md w-fit"
+                        className="mt-auto min-h-11 inline-flex items-center gap-1 font-semibold text-neo-accent-deep transition-transform group-hover:translate-x-0.5 hover:underline focus-visible:outline-none focus-visible:shadow-neo-focus rounded-md w-fit"
                       >
                         Read More →
                       </Link>

@@ -46,11 +46,9 @@ const CCNavbar: React.FC<CCNavbarProps> = ({ user }) => {
         {/* Left: Back link + Logo */}
         <div className="cc-nav-left" style={{ display: "flex", alignItems: "center", gap: "14px", minWidth: 0 }}>
           {/* Back to main site */}
-          <Link to="/">
-            <button className="cc-btn-back" type="button">
-              <ArrowLeft size={12} />
-              TCA
-            </button>
+          <Link to="/" className="cc-btn-back" aria-label="Back to The Consistent Academy site">
+            <ArrowLeft size={12} aria-hidden="true" />
+            TCA
           </Link>
 
           {/* Logo */}

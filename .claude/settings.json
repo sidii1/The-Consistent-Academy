@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "unslop": {
+      "source": {
+        "source": "github",
+        "repo": "0design/unslop-skill"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "unslop@unslop": true
+  }
+}

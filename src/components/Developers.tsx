@@ -21,9 +21,9 @@ export const Developers = () => {
             }
           : undefined
       }
-      /* Mobile (<md): absolute so it scrolls away with the hero and sits below
-         the navbar instead of permanently covering the logo. md+: unchanged. */
-      className="absolute md:fixed left-0 top-32 md:top-8 z-40 md:z-[60] flex items-center
+      /* Desktop only. On phones the tab covered the hero heading, so the credit
+         lives at the bottom of the mobile menu instead (DevelopersCredit). */
+      className="hidden md:flex fixed left-0 top-8 z-[60] items-center
       bg-[#E0E5EC]/95 backdrop-blur-md
       border border-l-0 border-primary/15
       rounded-r-full rounded-l-none
@@ -98,3 +98,39 @@ export const Developers = () => {
     </motion.div>
   );
 };
+
+const DEVELOPERS = [
+  { name: "Nakul Bhadade", href: "https://www.linkedin.com/in/nakul-bhadade/" },
+  { name: "Siddhi Dhoke", href: "https://www.linkedin.com/in/siddhi-dhoke-53b7b432b/" },
+];
+
+/** Compact, readable credit for the mobile menu (replaces the floating tab below md). */
+export const DevelopersCredit = () => (
+  <div className="flex items-center gap-3 rounded-neo-btn neo-inset-sm px-3 py-2">
+    <img
+      src="/developers.webp"
+      alt=""
+      width={48}
+      height={36}
+      loading="lazy"
+      decoding="async"
+      className="h-10 w-12 flex-shrink-0 rounded-neo-inner object-cover"
+    />
+    <div className="min-w-0 text-xs text-neo-muted">
+      <p>Designed &amp; developed by</p>
+      <p className="flex flex-wrap gap-x-3">
+        {DEVELOPERS.map((d) => (
+          <a
+            key={d.name}
+            href={d.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-neo-accent-deep hover:underline underline-offset-4"
+          >
+            {d.name}
+          </a>
+        ))}
+      </p>
+    </div>
+  </div>
+);

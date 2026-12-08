@@ -18,6 +18,7 @@ import { trackEvent } from "@/lib/analytics";
 import { FAQ } from "@/components/FAQ";
 import { GENERAL_FAQS } from "@/data/faqs";
 import { courses, kidsCourses } from "@/data/courses";
+import { cn } from "@/lib/utils";
 
 // TODO(owner): confirm this number is on WhatsApp.
 const WHATSAPP_URL =
@@ -43,6 +44,18 @@ const contactInfo = [
     href: "https://www.google.com/maps/search/?api=1&query=Pune%2C+Maharashtra",
   },
 ];
+
+/* DESIGN.md "Text fields" recipe: carved-in well, accent ring on focus. */
+const fieldClass =
+  "w-full min-h-11 px-4 py-3 rounded-neo-btn bg-neo-base neo-inset text-neo-fg placeholder:text-neo-placeholder outline-none focus-visible:shadow-neo-focus transition-shadow duration-200";
+const labelClass = "block text-sm font-semibold text-neo-fg mb-2";
+
+const RequiredMark = () => (
+  <>
+    <span aria-hidden="true" className="text-neo-accent-deep">*</span>
+    <span className="sr-only">(required)</span>
+  </>
+);
 
 const Contact = () => {
   const { toast } = useToast();
@@ -140,7 +153,7 @@ const Contact = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-neo-base overflow-x-hidden">
       <SEO 
         {...routeSeo("/contact")}
       />
@@ -187,68 +200,101 @@ const Contact = () => {
                 <form onSubmit={handleSubmit} className="space-y-6">
                   {/* Name & Email */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <input
-                      name="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      required
-                      placeholder="Your name"
-                      className="w-full px-4 py-3 rounded-xl bg-background shadow-neu-inset-sm"
-                    />
-                    <input
-                      type="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      required
-                      placeholder="your@email.com"
-                      className="w-full px-4 py-3 rounded-xl bg-background shadow-neu-inset-sm"
-                    />
+                    <div>
+                      <label htmlFor="contact-name" className={labelClass}>
+                        Name <RequiredMark />
+                      </label>
+                      <input
+                        id="contact-name"
+                        name="name"
+                        autoComplete="name"
+                        value={formData.name}
+                        onChange={handleChange}
+                        required
+                        placeholder="Your name"
+                        className={fieldClass}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="contact-email" className={labelClass}>
+                        Email <RequiredMark />
+                      </label>
+                      <input
+                        id="contact-email"
+                        type="email"
+                        name="email"
+                        autoComplete="email"
+                        value={formData.email}
+                        onChange={handleChange}
+                        required
+                        placeholder="your@email.com"
+                        className={fieldClass}
+                      />
+                    </div>
                   </div>
 
                   {/* Phone & Course */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <input
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      placeholder="+91 00000-00000"
-                      className="w-full px-4 py-3 rounded-xl bg-background shadow-neu-inset-sm"
-                    />
+                    <div>
+                      <label htmlFor="contact-phone" className={labelClass}>
+                        Phone
+                      </label>
+                      <input
+                        id="contact-phone"
+                        type="tel"
+                        name="phone"
+                        autoComplete="tel"
+                        value={formData.phone}
+                        onChange={handleChange}
+                        placeholder="+91 00000-00000"
+                        className={fieldClass}
+                      />
+                    </div>
 
-                   <select
-                    name="course"
-                    value={formData.course}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3 rounded-xl bg-background shadow-neu-inset-sm"
-                  >
-                    <option value="">Select a course</option>
-                    <optgroup label="Adults &amp; professionals">
-                      {courses.map((c) => (
-                        <option key={c.slug} value={c.title}>{c.title}</option>
-                      ))}
-                    </optgroup>
-                    <optgroup label="Kids">
-                      {kidsCourses.map((c) => (
-                        <option key={c.slug} value={c.title}>{c.title}</option>
-                      ))}
-                    </optgroup>
-                    <option value="Leadership Programme (LBFP)">Leadership Programme (LBFP)</option>
-                    <option value="Not sure yet">Not sure yet, please advise</option>
-                  </select>
-
+                    <div>
+                      <label htmlFor="contact-course" className={labelClass}>
+                        Course
+                      </label>
+                      <select
+                        id="contact-course"
+                        name="course"
+                        value={formData.course}
+                        onChange={handleChange}
+                        className={fieldClass}
+                      >
+                        <option value="">Select a course</option>
+                        <optgroup label="Adults &amp; professionals">
+                          {courses.map((c) => (
+                            <option key={c.slug} value={c.title}>{c.title}</option>
+                          ))}
+                        </optgroup>
+                        <optgroup label="Kids">
+                          {kidsCourses.map((c) => (
+                            <option key={c.slug} value={c.title}>{c.title}</option>
+                          ))}
+                        </optgroup>
+                        <option value="Leadership Programme (LBFP)">Leadership Programme (LBFP)</option>
+                        <option value="Not sure yet">Not sure yet, please advise</option>
+                      </select>
+                    </div>
                   </div>
 
                   {/* Message */}
-                  <textarea
-                    name="message"
-                    value={formData.message}
-                    onChange={handleChange}
-                    rows={5}
-                    required
-                    placeholder="Tell us about your learning goals..."
-                    className="w-full px-4 py-3 rounded-xl bg-background shadow-neu-inset-sm resize-none"
-                  />
+                  <div>
+                    <label htmlFor="contact-message" className={labelClass}>
+                      Message <RequiredMark />
+                    </label>
+                    <textarea
+                      id="contact-message"
+                      name="message"
+                      value={formData.message}
+                      onChange={handleChange}
+                      rows={5}
+                      required
+                      placeholder="Tell us about your learning goals..."
+                      className={cn(fieldClass, "resize-none")}
+                    />
+                  </div>
 
                   <NeumorphicButton
                     type="submit"

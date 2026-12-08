@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { ArrowRight, Mail, User, Briefcase, Phone } from "lucide-react";
+import { Fragment, useState } from "react";
+import { ArrowRight, Mail, User, Briefcase, Phone, FileText, ChevronDown } from "lucide-react";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Navbar } from "@/components/layout/Navbar";
@@ -8,9 +8,9 @@ import { SectionWrapper } from "@/components/ui/section-wrapper";
 import { NeumorphicButton } from "@/components/ui/neumorphic-button";
 import { NeumorphicCard } from "@/components/ui/neumorphic-card";
 import { AnimatedHeading, AnimatedText } from "@/components/ui/animated-text";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { SEO } from "@/components/SEO";
 import { routeSeo } from "@/seo/routes";
+import { cn } from "@/lib/utils";
 
 /* ---------------- TYPES ---------------- */
 
@@ -110,6 +110,15 @@ const roleDetails: RoleDetails[] = [
   }
 ];
 
+/* DESIGN.md "Text fields" recipe: carved-in well, accent ring on focus. */
+const fieldClass =
+  "w-full min-h-11 px-4 py-3 rounded-neo-btn bg-neo-base neo-inset text-neo-fg placeholder:text-neo-placeholder outline-none focus-visible:shadow-neo-focus transition-shadow duration-200";
+const labelClass = "block text-sm font-semibold text-neo-fg mb-1.5";
+const fieldIconClass = "pointer-events-none absolute left-3 top-3.5 text-neo-muted";
+
+const roleSlug = (title: string) =>
+  title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+
 /* ---------------- PAGE ---------------- */
 
 const Careers = () => {
@@ -124,6 +133,14 @@ const Careers = () => {
   });
 
   const [loading, setLoading] = useState(false);
+  const [openRole, setOpenRole] = useState<string | null>(null);
+
+  const applyForRole = (title: string) => {
+    setForm((prev) => ({ ...prev, role: title }));
+    setTimeout(() => {
+      document.getElementById("careers-apply")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 100);
+  };
 
   const handleChange = (
     e: React.ChangeEvent<
@@ -166,7 +183,7 @@ const Careers = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-neo-base overflow-x-hidden">
       <SEO 
         {...routeSeo("/careers")}
       />
@@ -174,7 +191,7 @@ const Careers = () => {
       <main>
       {/* HERO */}
       <div className="pt-28 pb-2">
-        <div className="text-center max-w-6xl mx-auto">
+        <div className="text-center max-w-6xl mx-auto max-sm:px-6">
           <AnimatedHeading>
             Join The <span className="text-gradient">Consistent</span> Academy
           </AnimatedHeading>
@@ -189,94 +206,89 @@ const Careers = () => {
       {/* ROLES */}
       <div className="py-6">
         <div className="max-w-7xl mx-auto px-6 lg:px-12">
-          <TooltipProvider delayDuration={100}>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-              {roleDetails.map((role) => (
-                <Tooltip key={role.title}>
-                  <TooltipTrigger asChild>
-                    <div>
-                      <NeumorphicCard 
-                        className="text-center p-4 cursor-pointer transition-all duration-300 ease-out hover:scale-105"
-                        onClick={() => {
-                          setForm(prev => ({ ...prev, role: role.title }));
-                          setTimeout(() => {
-                            document.querySelector('form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                          }, 100);
-                        }}
-                      >
-                        <div className="flex flex-col items-center justify-center gap-1.5">
-                          <Briefcase className="text-primary transition-all duration-300" size={20} />
-                          <h3 className="font-semibold text-sm">{role.title}</h3>
-                        </div>
-                        
-                        <p className="text-muted-foreground text-xs mt-2">
-                          Part-time / Full-time
-                        </p>
-                      </NeumorphicCard>
-                    </div>
-                  </TooltipTrigger>
-                  
-                  <TooltipContent 
-                    side="bottom" 
-                    className="max-w-md p-4 bg-popover border border-border shadow-xl z-[100]"
-                    sideOffset={10}
+          {/* Tap / Enter on a role reveals its details inline (no hover-only content). */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 grid-flow-row-dense">
+            {roleDetails.map((role) => {
+              const slug = roleSlug(role.title);
+              const isOpen = openRole === role.title;
+              return (
+                <Fragment key={role.title}>
+                  <button
+                    type="button"
+                    id={`role-${slug}`}
+                    aria-expanded={isOpen}
+                    aria-controls={`role-${slug}-details`}
+                    onClick={() => setOpenRole(isOpen ? null : role.title)}
+                    className={cn(
+                      "w-full min-h-11 rounded-neo-card p-4 text-center text-neo-fg outline-none transition-shadow duration-200 focus-visible:shadow-neo-focus",
+                      isOpen ? "neo-inset" : "neo-surface hover:shadow-neo-lifted"
+                    )}
                   >
-                    <div className="space-y-3">
-                      {/* Header */}
-                      <div className="pb-2 border-b border-border/50">
-                        <div className="flex items-center gap-2 mb-1">
-                          <Briefcase className="text-primary" size={18} />
-                          <h3 className="text-sm font-bold text-gradient">{role.title}</h3>
+                    <span className="flex flex-col items-center justify-center gap-1.5">
+                      <Briefcase className="text-neo-accent" size={20} aria-hidden="true" />
+                      <span className="font-semibold text-sm">{role.title}</span>
+                    </span>
+                    <span className="mt-2 flex items-center justify-center gap-1 text-xs text-neo-muted">
+                      Part-time / Full-time
+                      <ChevronDown
+                        size={14}
+                        aria-hidden="true"
+                        className={cn("transition-transform duration-200", isOpen && "rotate-180")}
+                      />
+                    </span>
+                  </button>
+
+                  <div
+                    id={`role-${slug}-details`}
+                    role="region"
+                    aria-labelledby={`role-${slug}`}
+                    hidden={!isOpen}
+                    className="col-span-full neo-inset rounded-neo-card p-5 md:p-6 text-left"
+                  >
+                    <div className="space-y-4 max-w-3xl">
+                      <div>
+                        <h3 className="text-base font-bold text-neo-fg">{role.title}</h3>
+                        <p className="text-xs text-neo-muted">Part-time / Full-time</p>
+                      </div>
+
+                      <p className="text-sm leading-relaxed text-neo-fg">{role.description}</p>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-1.5">
+                          <h4 className="font-semibold text-neo-accent-deep text-sm">Key Responsibilities</h4>
+                          <ul className="list-disc space-y-1 pl-5 text-sm text-neo-muted marker:text-neo-accent">
+                            {role.responsibilities.map((item, idx) => (
+                              <li key={idx}>{item}</li>
+                            ))}
+                          </ul>
                         </div>
-                        <p className="text-xs text-muted-foreground">Part-time / Full-time</p>
+
+                        <div className="space-y-1.5">
+                          <h4 className="font-semibold text-neo-accent-deep text-sm">Requirements</h4>
+                          <ul className="list-disc space-y-1 pl-5 text-sm text-neo-muted marker:text-neo-accent">
+                            {role.requirements.map((item, idx) => (
+                              <li key={idx}>{item}</li>
+                            ))}
+                          </ul>
+                        </div>
                       </div>
 
-                      {/* Description */}
-                      <p className="text-xs leading-relaxed font-semibold">{role.description}</p>
-
-                      {/* Responsibilities */}
-                      <div className="space-y-1.5">
-                        <h4 className="font-semibold text-primary text-xs flex items-center gap-1.5">
-                          <span className="w-0.5 h-3 bg-primary rounded-full"></span>
-                          Key Responsibilities
-                        </h4>
-                        <ul className="space-y-1 pl-2">
-                          {role.responsibilities.map((item, idx) => (
-                            <li key={idx} className="text-xs font-semibold flex items-start gap-1.5">
-                              <span className="text-primary mt-0.5 text-[10px]">•</span>
-                              <span className="flex-1">{item}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      {/* Requirements */}
-                      <div className="space-y-1.5">
-                        <h4 className="font-semibold text-primary text-xs flex items-center gap-1.5">
-                          <span className="w-0.5 h-3 bg-primary rounded-full"></span>
-                          Requirements
-                        </h4>
-                        <ul className="space-y-1 pl-2">
-                          {role.requirements.map((item, idx) => (
-                            <li key={idx} className="text-xs font-semibold flex items-start gap-1.5">
-                              <span className="text-primary mt-0.5 text-[10px]">•</span>
-                              <span className="flex-1">{item}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
+                      <NeumorphicButton type="button" onClick={() => applyForRole(role.title)}>
+                        Apply for this role
+                        <ArrowRight size={16} />
+                      </NeumorphicButton>
                     </div>
-                  </TooltipContent>
-                </Tooltip>
-              ))}
-            </div>
-          </TooltipProvider>
+                  </div>
+                </Fragment>
+              );
+            })}
+          </div>
         </div>
       </div>
 
       {/* FORM */}
-      <div className="py-6">
-        <div className="max-w-3xl mx-auto">
+      <div className="py-6" id="careers-apply">
+        <div className="max-w-3xl mx-auto max-sm:px-6">
           <NeumorphicCard className="p-8">
             <div className="text-center mb-6">
               <AnimatedHeading className="text-primary">
@@ -296,69 +308,75 @@ const Careers = () => {
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Name */}
               <div>
-                <label className="block text-sm font-medium mb-1">
+                <label htmlFor="career-name" className={labelClass}>
                   Full Name
                 </label>
                 <div className="relative">
-                  <User className="absolute left-3 top-3 text-muted-foreground" size={18} />
+                  <User className={fieldIconClass} size={18} aria-hidden="true" />
                   <input
                     type="text"
+                    id="career-name"
                     name="name"
                     required
                     value={form.name}
                     onChange={handleChange}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl bg-background shadow-neu-sm focus:outline-none"
+                    className={cn(fieldClass, "pl-10")}
                   />
                 </div>
               </div>
 
               {/* Email */}
               <div>
-                <label className="block text-sm font-medium mb-1">
+                <label htmlFor="career-email" className={labelClass}>
                   Email Address
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-3 text-muted-foreground" size={18} />
+                  <Mail className={fieldIconClass} size={18} aria-hidden="true" />
                   <input
                     type="email"
+                    id="career-email"
                     name="email"
                     required
                     value={form.email}
                     onChange={handleChange}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl bg-background shadow-neu-sm focus:outline-none"
+                    className={cn(fieldClass, "pl-10")}
                   />
                 </div>
               </div>
 
               {/* Contact */}
               <div>
-                <label className="block text-sm font-medium mb-1">
+                <label htmlFor="career-contact" className={labelClass}>
                   Contact Number
                 </label>
                 <div className="relative">
-                  <Phone className="absolute left-3 top-3 text-muted-foreground" size={18} />
+                  <Phone className={fieldIconClass} size={18} aria-hidden="true" />
                   <input
-                    type="number"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    id="career-contact"
                     name="contact"
                     required
                     value={form.contact}
                     onChange={handleChange}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl bg-background shadow-neu-sm focus:outline-none"
+                    className={cn(fieldClass, "pl-10")}
                   />
                 </div>
               </div>
 
               {/* Role */}
               <div>
-                <label className="block text-sm font-medium mb-1">
+                <label htmlFor="career-role" className={labelClass}>
                   Applying For
                 </label>
                 <select
+                  id="career-role"
                   name="role"
                   required
                   value={form.role}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 rounded-xl bg-background shadow-neu-sm focus:outline-none"
+                  className={fieldClass}
                 >
                   <option value="">Select a role</option>
                   {roleDetails.map((role) => (
@@ -369,53 +387,57 @@ const Careers = () => {
 
               {/* Experience */}
               <div>
-                <label className="block text-sm font-medium mb-1">
+                <label htmlFor="career-experience" className={labelClass}>
                   Years of Experience
                 </label>
                 <input
                   type="text"
+                  id="career-experience"
                   name="experience"
                   required
                   value={form.experience}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 rounded-xl bg-background shadow-neu-sm focus:outline-none"
+                  className={fieldClass}
                 />
               </div>
 
               {/* Resume Link */}
               <div>
-                <label className="block text-sm font-medium mb-1">
-                  Resume Link(make sure the link is accessible)
+                <label htmlFor="career-resumeLink" className={labelClass}>
+                  Resume Link (make sure the link is accessible)
                 </label>
                 <div className="relative">
-                  <Briefcase className="absolute left-3 top-3 text-muted-foreground" size={18} />
+                  <FileText className={fieldIconClass} size={18} aria-hidden="true" />
                   <input
                     type="url"
+                    id="career-resumeLink"
                     name="resumeLink"
                     required
                     placeholder="https://drive.google.com/..."
+                    aria-describedby="career-resumeLink-hint"
                     value={form.resumeLink}
                     onChange={handleChange}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl bg-background shadow-neu-sm focus:outline-none"
+                    className={cn(fieldClass, "pl-10")}
                   />
                 </div>
-                <p className="text-xs text-muted-foreground mt-1">
+                <p id="career-resumeLink-hint" className="text-xs text-neo-muted mt-1">
                   Upload your resume to Google Drive and paste the link here
                 </p>
               </div>
 
               {/* Message */}
               <div>
-                <label className="block text-sm font-medium mb-1">
+                <label htmlFor="career-message" className={labelClass}>
                   Brief Introduction
                 </label>
                 <textarea
+                  id="career-message"
                   name="message"
                   rows={4}
                   required
                   value={form.message}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 rounded-xl bg-background shadow-neu-sm focus:outline-none"
+                  className={fieldClass}
                 />
               </div>
 

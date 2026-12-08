@@ -2,6 +2,9 @@
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { ReactNode } from "react";
+import { Link } from "react-router-dom";
+
+const MotionLink = motion.create(Link);
 
 interface NeumorphicButtonProps {
   children: ReactNode;
@@ -11,6 +14,9 @@ interface NeumorphicButtonProps {
   onClick?: () => void;
   type?: "button" | "submit" | "reset";
   disabled?: boolean;
+  /** Render as a router link (one interactive element, full hit area) instead of a button. */
+  to?: string;
+  "aria-label"?: string;
 }
 
 export const NeumorphicButton = ({
@@ -21,6 +27,8 @@ export const NeumorphicButton = ({
   onClick,
   type = "button",
   disabled = false,
+  to,
+  "aria-label": ariaLabel,
 }: NeumorphicButtonProps) => {
   const base =
     "relative font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden focus-visible:outline-none";
@@ -55,39 +63,49 @@ export const NeumorphicButton = ({
   // max-sm: overrides keep long labels from clipping on phones (they may wrap
   // onto two centred lines instead); ≥640px sizing is unchanged.
   const sizes = {
-    sm: "h-9 px-6 py-2 text-sm",
+    sm: "h-9 px-6 py-2 text-sm max-md:h-11",
     md: "h-11 px-9 py-2.5 text-base max-sm:h-auto max-sm:min-h-11 max-sm:px-6 max-sm:leading-snug",
     lg: "h-12 px-12 py-3 text-lg max-sm:h-auto max-sm:min-h-12 max-sm:px-7 max-sm:text-base max-sm:leading-snug",
   };
+
+  const hover = !disabled
+    ? { scale: 1.02, y: -2, transition: { type: "spring" as const, stiffness: 400, damping: 20 } }
+    : undefined;
+  const tap = !disabled
+    ? { scale: 0.98, y: 0.5, transition: { type: "spring" as const, stiffness: 600, damping: 25 } }
+    : undefined;
+  const content = (
+    <span className={cn("relative z-10 flex items-center justify-center gap-2.5 max-sm:text-center", variant === "primary" && "text-white")}>
+      {children}
+    </span>
+  );
+
+  if (to) {
+    return (
+      <MotionLink
+        to={to}
+        aria-label={ariaLabel}
+        className={cn(base, "inline-flex items-center justify-center", variants[variant], sizes[size], className)}
+        whileHover={hover}
+        whileTap={tap}
+        onClick={onClick}
+      >
+        {content}
+      </MotionLink>
+    );
+  }
 
   return (
     <motion.button
       type={type}
       disabled={disabled}
+      aria-label={ariaLabel}
       className={cn(base, variants[variant], sizes[size], className)}
-      whileHover={
-        !disabled
-          ? {
-              scale: 1.02,
-              y: -2,
-              transition: { type: "spring", stiffness: 400, damping: 20 },
-            }
-          : undefined
-      }
-      whileTap={
-        !disabled
-          ? {
-              scale: 0.98,
-              y: 0.5,
-              transition: { type: "spring", stiffness: 600, damping: 25 },
-            }
-          : undefined
-      }
+      whileHover={hover}
+      whileTap={tap}
       onClick={onClick}
     >
-      <span className={cn("relative z-10 flex items-center justify-center gap-2.5 max-sm:text-center", variant === "primary" && "text-white")}>
-        {children}
-      </span>
+      {content}
     </motion.button>
   );
 };

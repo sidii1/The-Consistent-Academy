@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { ExternalLink } from "lucide-react";
-import { useState } from "react";
-import { IS_TOUCH, reveal } from "@/lib/device";
+import { useId, useState } from "react";
+import { IS_TOUCH, PREFERS_REDUCED_MOTION, reveal } from "@/lib/device";
 
 interface BookLink {
   label: string;
@@ -16,39 +16,39 @@ interface BookCardProps {
   index: number;
 }
 
+const hoverFlips = () =>
+  !IS_TOUCH && typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches;
+
 export const BookCard = ({ title, description, imagePath, links, index }: BookCardProps) => {
   const [isFlipped, setIsFlipped] = useState(false);
+  const backId = useId();
+  // Phones / touch: an explicit toggle replaces hover. Desktop keeps the hover flip.
+  const toggleClass = IS_TOUCH ? "" : "md:hidden";
 
   return (
     <motion.div
-      className="relative h-[500px] perspective-1000"
+      className="relative h-auto md:h-[500px] perspective-1000"
       {...reveal({
         initial: { opacity: 0, y: 50 },
         whileInView: { opacity: 1, y: 0 },
         viewport: { once: true },
         transition: { duration: 0.6, delay: index * 0.2 },
       })}
-      onHoverStart={() => setIsFlipped(true)}
-      onHoverEnd={() => setIsFlipped(false)}
+      // Hover flips only where there is no toggle button (desktop, fine pointer, md+).
+      onHoverStart={() => hoverFlips() && setIsFlipped(true)}
+      onHoverEnd={() => hoverFlips() && setIsFlipped(false)}
     >
       <motion.div
-        // Touch devices have no hover: tap the card to flip (links still work).
-        onClick={
-          IS_TOUCH
-            ? (e) => {
-                if ((e.target as HTMLElement).closest("a")) return;
-                setIsFlipped((f) => !f);
-              }
-            : undefined
-        }
-        className="relative w-full h-full preserve-3d transition-transform duration-700"
+        className="relative w-full h-full preserve-3d transition-transform duration-700 motion-reduce:transition-none"
         animate={{ rotateY: isFlipped ? 180 : 0 }}
+        transition={PREFERS_REDUCED_MOTION ? { duration: 0 } : undefined}
         style={{ transformStyle: "preserve-3d" }}
       >
-        {/* Front Side - Book Cover */}
+        {/* Front Side - Book Cover (in flow below md so the card takes the cover's height) */}
         <div
-          className="absolute inset-0 backface-hidden rounded-2xl overflow-hidden shadow-2xl"
+          className="max-md:relative md:absolute md:inset-0 backface-hidden rounded-2xl overflow-hidden shadow-neo-flat"
           style={{ backfaceVisibility: "hidden" }}
+          aria-hidden={isFlipped || undefined}
         >
           <div className="relative w-full h-full bg-gradient-to-br from-card via-background to-secondary/30 p-6">
             {/* Glowing border effect */}
@@ -73,9 +73,11 @@ export const BookCard = ({ title, description, imagePath, links, index }: BookCa
                 <h3 className="text-xl font-bold text-foreground mb-2 leading-tight">
                   {title}
                 </h3>
-                <p className="text-sm text-primary/70 font-medium">
-                  {IS_TOUCH ? "Tap to explore" : "Hover to explore"}
-                </p>
+                {!IS_TOUCH && (
+                  <p className="max-md:hidden text-sm text-primary/70 font-medium">Hover to explore</p>
+                )}
+                {/* Reserves room for the toggle button pinned to the card's foot */}
+                <div className={`${toggleClass} h-[3.75rem]`} aria-hidden="true" />
               </div>
             </div>
           </div>
@@ -83,25 +85,27 @@ export const BookCard = ({ title, description, imagePath, links, index }: BookCa
 
         {/* Back Side - Details & Links */}
         <div
-          className="absolute inset-0 backface-hidden rounded-2xl overflow-hidden shadow-2xl"
+          id={backId}
+          className="absolute inset-0 backface-hidden rounded-2xl overflow-hidden shadow-neo-flat"
           style={{ 
             backfaceVisibility: "hidden",
             transform: "rotateY(180deg)"
           }}
+          aria-hidden={!isFlipped}
         >
-          <div className="relative w-full h-full bg-gradient-to-br from-primary/10 via-background to-accent/10 p-6 flex flex-col">
+          <div className={`relative w-full h-full bg-gradient-to-br from-primary/10 via-background to-accent/10 p-6 flex flex-col overflow-y-auto ${IS_TOUCH ? "pb-[4.25rem]" : "max-md:pb-[4.25rem]"}`}>
             {/* Decorative corner accents */}
             <div className="absolute top-0 left-0 w-20 h-20 border-t-2 border-l-2 border-primary/30 rounded-tl-2xl" />
             <div className="absolute bottom-0 right-0 w-20 h-20 border-b-2 border-r-2 border-primary/30 rounded-br-2xl" />
             
             <div className="relative flex flex-col h-full">
               {/* Title */}
-              <h3 className="text-2xl font-bold text-gradient mb-4 leading-tight">
+              <h3 className="text-xl md:text-2xl font-bold text-gradient mb-4 leading-tight">
                 {title}
               </h3>
 
               {/* Description */}
-              <p className="text-sm text-muted-foreground leading-relaxed mb-6 flex-shrink-0">
+              <p className="text-sm text-muted-foreground leading-relaxed mb-6 max-md:mb-4 flex-shrink-0">
                 {description}
               </p>
 
@@ -110,14 +114,15 @@ export const BookCard = ({ title, description, imagePath, links, index }: BookCa
                 <p className="text-xs uppercase tracking-wider text-primary/60 font-semibold mb-3">
                   Available on:
                 </p>
-                <div className="space-y-3">
+                <div className="space-y-3 max-md:grid max-md:grid-cols-2 max-md:gap-2 max-md:space-y-0">
                   {links.map((link, j) => (
                     <motion.a
                       key={j}
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group/link flex items-center justify-between p-3 rounded-lg bg-card/50 backdrop-blur-sm shadow-neu hover:shadow-neu-lg transition-all duration-300 hover:bg-card/80"
+                      tabIndex={isFlipped ? undefined : -1}
+                      className="group/link min-h-11 flex items-center justify-between gap-1 p-3 max-md:px-2.5 max-md:py-2 rounded-lg bg-card/50 backdrop-blur-sm shadow-neu hover:shadow-neu-lg transition-all duration-300 hover:bg-card/80"
                       whileHover={{ x: 5 }}
                       whileTap={{ scale: 0.98 }}
                     >
@@ -126,7 +131,7 @@ export const BookCard = ({ title, description, imagePath, links, index }: BookCa
                       </span>
                       <ExternalLink 
                         size={16} 
-                        className="text-primary/60 group-hover/link:text-primary group-hover/link:scale-110 transition-all" 
+                        className="shrink-0 text-primary/60 group-hover/link:text-primary group-hover/link:scale-110 transition-all" 
                       />
                     </motion.a>
                   ))}
@@ -137,11 +142,14 @@ export const BookCard = ({ title, description, imagePath, links, index }: BookCa
         </div>
       </motion.div>
 
-      {/* Hover indicator for mobile */}
-      <div className={`${IS_TOUCH ? "" : "md:hidden "}absolute -bottom-8 left-0 right-0 text-center`}>
+      {/* One flip toggle for touch / phones, pinned inside the card's foot (not rotated). */}
+      <div className={`${toggleClass} absolute bottom-4 left-0 right-0 z-10 flex justify-center pointer-events-none`}>
         <button
-          onClick={() => setIsFlipped(!isFlipped)}
-          className="text-xs text-primary/70 hover:text-primary transition-colors"
+          type="button"
+          onClick={() => setIsFlipped((f) => !f)}
+          aria-expanded={isFlipped}
+          aria-controls={backId}
+          className="pointer-events-auto inline-flex min-h-11 items-center rounded-neo-btn neo-surface-sm bg-neo-base px-5 text-sm font-semibold text-neo-accent-deep active:neo-inset-sm focus-visible:outline-none focus-visible:shadow-neo-focus"
         >
           {isFlipped ? "Show cover" : "Show details"}
         </button>

@@ -7,6 +7,11 @@ import { SectionWrapper } from "@/components/ui/section-wrapper";
 import { BookCard } from "@/components/ui/book-card";
 import AdvisoryBoard from "./team/AdvisoryBoard";
 import ExperientialLearningExperts from "./team/ExperientialLearningExperts";
+import PeopleTabsMobile from "./team/PeopleTabsMobile";
+import { ReadMore, SnapRail } from "@/components/mobile";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { useId, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { sub } from "date-fns";
 
 const milestones = [
@@ -56,7 +61,14 @@ const books = [
   },
 ];
 
+/** Phones (vertical timeline, below sm) show this many milestones until expanded. */
+const MILESTONES_PREVIEW = 3;
+
 const Founder = () => {
+  const isMobile = useIsMobile();
+  const [journeyOpen, setJourneyOpen] = useState(false);
+  const journeyId = useId();
+
   return (
     <section id="founder" className="relative overflow-hidden">
       <div className="absolute inset-0 bg-section-purple" />
@@ -83,6 +95,7 @@ const Founder = () => {
                 <span className="text-gradient">Wankhade</span>
               </AnimatedHeading>
 
+              <ReadMore lines={3} className="mb-6 md:mb-0">
               <AnimatedText className="text-muted-foreground text-lg mb-6" delay={0.2}>
                 Author, IELTS full course (speaking + reading + writing) & Interview Coach, and Founder of{" "}
                 <strong>The Consistent Academy</strong>. With over{" "}
@@ -106,6 +119,7 @@ const Founder = () => {
                 <strong>TESOL/TEFL certified</strong>, bringing global standards into
                 every classroom she leads.
               </AnimatedText>
+              </ReadMore>
 
             </motion.div>
 
@@ -157,11 +171,13 @@ const Founder = () => {
               <div className="absolute top-6 sm:top-8 left-4 sm:left-8 right-4 sm:right-8 h-0.5 sm:h-1 bg-gradient-to-r from-primary/20 via-primary/40 to-primary/20 rounded-full shadow-[inset_0_2px_4px_rgba(0,0,0,0.1)] max-sm:left-[31px] max-sm:right-auto max-sm:top-6 max-sm:bottom-6 max-sm:h-auto max-sm:w-0.5 max-sm:bg-gradient-to-b" />
               
               {/* Timeline Items */}
-              <div className="relative flex justify-between items-start gap-1 sm:gap-2 md:gap-4 max-sm:flex-col max-sm:items-stretch max-sm:gap-4">
+              <div id={journeyId} className="relative flex justify-between items-start gap-1 sm:gap-2 md:gap-4 max-sm:flex-col max-sm:items-stretch max-sm:gap-4">
                 {milestones.map((milestone, index) => (
                   <motion.div
                     key={milestone.year}
-                    className="flex flex-col items-center flex-1 min-w-0 max-sm:flex-row max-sm:gap-4"
+                    className={`flex flex-col items-center flex-1 min-w-0 max-sm:flex-row max-sm:gap-4${
+                      !journeyOpen && index >= MILESTONES_PREVIEW ? " max-sm:hidden" : ""
+                    }`}
                     {...reveal({
                       initial: { opacity: 0, y: 30 },
                       whileInView: { opacity: 1, y: 0 },
@@ -196,6 +212,23 @@ const Founder = () => {
                   </motion.div>
                 ))}
               </div>
+            </div>
+
+            {/* Phones: the vertical timeline starts with the first milestones only */}
+            <div className="sm:hidden mt-4 flex justify-center">
+              <button
+                type="button"
+                aria-expanded={journeyOpen}
+                aria-controls={journeyId}
+                onClick={() => setJourneyOpen((o) => !o)}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-neo-btn neo-surface-sm px-5 text-sm font-semibold text-neo-accent-deep active:neo-inset-sm focus-visible:outline-none focus-visible:shadow-neo-focus"
+              >
+                {journeyOpen ? "Show less" : "Show full journey"}
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform duration-200 ${journeyOpen ? "rotate-180" : ""}`}
+                  aria-hidden="true"
+                />
+              </button>
             </div>
           </motion.div>
 
@@ -235,26 +268,48 @@ const Founder = () => {
               </motion.div>
             </div>
 
-            {/* Books Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 md:gap-8 lg:gap-12 group">
-              {books.map((book, i) => (
-                <BookCard
-                  key={i}
-                  title={book.title}
-                  description={book.description}
-                  imagePath={book.imagePath}
-                  links={book.links}
-                  index={i}
-                />
-              ))}
-            </div>
+            {/* Books: swipe row on phones, grid from md up */}
+            {isMobile ? (
+              <SnapRail label="Books by Vidya Wankhade" slideClassName="w-[78%]">
+                {books.map((book, i) => (
+                  <BookCard
+                    key={i}
+                    title={book.title}
+                    description={book.description}
+                    imagePath={book.imagePath}
+                    links={book.links}
+                    index={i}
+                  />
+                ))}
+              </SnapRail>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 md:gap-8 lg:gap-12 group">
+                {books.map((book, i) => (
+                  <BookCard
+                    key={i}
+                    title={book.title}
+                    description={book.description}
+                    imagePath={book.imagePath}
+                    links={book.links}
+                    index={i}
+                  />
+                ))}
+              </div>
+            )}
           </motion.div>
 
-          {/* ================= BOARD OF VISIONARIES ================= */}
-          <AdvisoryBoard />
+          {isMobile ? (
+            /* Phones: both teams in one tabbed section (keeps #visionaries and #experts) */
+            <PeopleTabsMobile />
+          ) : (
+            <>
+              {/* ================= BOARD OF VISIONARIES ================= */}
+              <AdvisoryBoard />
 
-          {/* ================= EXPERIENTIAL LEARNING EXPERTS ================= */}
-          <ExperientialLearningExperts />
+              {/* ================= EXPERIENTIAL LEARNING EXPERTS ================= */}
+              <ExperientialLearningExperts />
+            </>
+          )}
         </div>
       </SectionWrapper>
     </section>

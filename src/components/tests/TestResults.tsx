@@ -16,6 +16,14 @@ import {
 import { cn } from "@/lib/utils";
 import type { TestData, Question } from "@/lib/tests/testData";
 import { Navbar } from "@/components/layout/Navbar";
+import { PREFERS_REDUCED_MOTION } from "@/lib/device";
+
+/** Badge pop-in; skipped entirely under reduced motion. */
+const popIn = {
+  initial: PREFERS_REDUCED_MOTION ? false : { scale: 0.9, opacity: 0 },
+  animate: { scale: 1, opacity: 1 },
+  transition: { delay: 0.2, type: "spring", stiffness: 200 },
+} as const;
 
 interface TestResultsProps {
   testData: TestData;
@@ -53,9 +61,9 @@ const TestResults = ({
   };
 
   const getLevel = (percentage: number) => {
-    if (percentage >= 85) return { label: "Advanced", color: "from-green-500 to-emerald-500" };
-    if (percentage >= 60) return { label: "Intermediate", color: "from-blue-500 to-cyan-500" };
-    return { label: "Basic", color: "from-orange-500 to-amber-500" };
+    if (percentage >= 85) return { label: "Advanced" };
+    if (percentage >= 60) return { label: "Intermediate" };
+    return { label: "Basic" };
   };
 
   const generateAIReview = () => {
@@ -96,14 +104,12 @@ const TestResults = ({
               {/* Header */}
               <div className="text-center mb-6">
                 <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-                  className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center shadow-neu-lg"
+                  {...popIn}
+                  className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-neu-lg"
                 >
                   <Brain className="w-8 h-8 text-white" />
                 </motion.div>
-                <h2 className="text-3xl font-bold mb-2 bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
+                <h2 className="text-3xl font-bold mb-2 text-gradient">
                   AI Performance Analysis
                 </h2>
                 <p className="text-sm text-muted-foreground">
@@ -116,24 +122,24 @@ const TestResults = ({
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
-                className="mb-6 p-4 rounded-xl bg-gradient-to-br from-purple-50 to-blue-50 border-2 border-purple-200"
+                className="mb-6 p-4 neo-inset rounded-neo-card"
               >
                 <div className="flex items-start gap-3">
-                  <Award className="w-6 h-6 text-purple-600 flex-shrink-0 mt-1" />
+                  <Award className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
                   <div className="flex-1">
                     <h3 className="font-bold text-lg text-foreground mb-2">Overall Performance</h3>
                     <p className="text-sm text-muted-foreground leading-relaxed">
                       {score.percentage >= 80 && (
-                        <>Outstanding work! You've demonstrated <strong className="text-purple-600">excellent mastery</strong> of grammar concepts with a {score.percentage}% score. Your strong performance across {Object.keys(errorsBySection).length > 0 ? "most" : "all"} sections shows solid understanding. {incorrectQuestions.length > 0 ? "Let's refine those few areas that need attention." : "Keep up this exceptional level!"}</>
+                        <>Outstanding work! You've demonstrated <strong className="text-neo-accent-deep">excellent mastery</strong> of grammar concepts with a {score.percentage}% score. Your strong performance across {Object.keys(errorsBySection).length > 0 ? "most" : "all"} sections shows solid understanding. {incorrectQuestions.length > 0 ? "Let's refine those few areas that need attention." : "Keep up this exceptional level!"}</>
                       )}
                       {score.percentage >= 60 && score.percentage < 80 && (
-                        <>Good effort! You've scored {score.percentage}%, showing <strong className="text-purple-600">solid foundational knowledge</strong>. There are {incorrectQuestions.length} areas where focused practice will boost your confidence. You're on the right track—let's identify specific patterns to improve.</>
+                        <>Good effort! You've scored {score.percentage}%, showing <strong className="text-neo-accent-deep">solid foundational knowledge</strong>. There are {incorrectQuestions.length} areas where focused practice will boost your confidence. You're on the right track—let's identify specific patterns to improve.</>
                       )}
                       {score.percentage >= 40 && score.percentage < 60 && (
-                        <>You're building your skills with a {score.percentage}% score. I've identified <strong className="text-purple-600">{incorrectQuestions.length} key learning opportunities</strong> that will significantly improve your grammar proficiency. With targeted practice on these concepts, you'll see rapid improvement.</>
+                        <>You're building your skills with a {score.percentage}% score. I've identified <strong className="text-neo-accent-deep">{incorrectQuestions.length} key learning opportunities</strong> that will significantly improve your grammar proficiency. With targeted practice on these concepts, you'll see rapid improvement.</>
                       )}
                       {score.percentage < 40 && (
-                        <>Thank you for completing this test! With {score.percentage}%, there's substantial room for growth. I've prepared a <strong className="text-purple-600">personalized learning roadmap</strong> focusing on {Object.keys(errorsBySection).length} core areas. Consistent practice with these fundamentals will build a strong foundation.</>
+                        <>Thank you for completing this test! With {score.percentage}%, there's substantial room for growth. I've prepared a <strong className="text-neo-accent-deep">personalized learning roadmap</strong> focusing on {Object.keys(errorsBySection).length} core areas. Consistent practice with these fundamentals will build a strong foundation.</>
                       )}
                     </p>
                   </div>
@@ -149,7 +155,7 @@ const TestResults = ({
                   className="mb-6"
                 >
                   <h3 className="text-xl font-bold mb-4 text-foreground flex items-center gap-2">
-                    <TrendingUp className="w-5 h-5 text-purple-600" />
+                    <TrendingUp className="w-5 h-5 text-primary" />
                     Area-Specific Insights
                   </h3>
                   <div className="space-y-3">
@@ -162,7 +168,7 @@ const TestResults = ({
                         className="p-4 rounded-xl shadow-neu bg-gradient-to-br from-card to-secondary/20"
                       >
                         <div className="flex items-start gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center flex-shrink-0">
+                          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center flex-shrink-0">
                             <span className="text-white text-sm font-bold">{questions.length}</span>
                           </div>
                           <div className="flex-1">
@@ -182,7 +188,7 @@ const TestResults = ({
                                 <>Found {questions.length} area{questions.length > 1 ? "s" : ""} needing attention. Review the fundamental concepts and practice with varied examples.</>
                               )}
                             </p>
-                            <div className="flex items-center gap-2 text-xs text-purple-600">
+                            <div className="flex items-center gap-2 text-xs text-neo-accent-deep">
                               <Sparkles className="w-3 h-3" />
                               <span>Priority: {questions.length >= 3 ? "High" : questions.length >= 2 ? "Medium" : "Low"}</span>
                             </div>
@@ -203,7 +209,7 @@ const TestResults = ({
                   className="mb-6"
                 >
                   <h3 className="text-xl font-bold mb-4 text-foreground flex items-center gap-2">
-                    <AlertCircle className="w-5 h-5 text-purple-600" />
+                    <AlertCircle className="w-5 h-5 text-primary" />
                     Detailed Mistake Analysis
                   </h3>
                   <div className="space-y-3 max-h-96 overflow-y-auto">
@@ -216,29 +222,29 @@ const TestResults = ({
                           initial={{ opacity: 0, x: -20 }}
                           animate={{ opacity: 1, x: 0 }}
                           transition={{ delay: 0.5 + idx * 0.05 }}
-                          className="p-4 rounded-xl bg-red-50 border-2 border-red-200"
+                          className="p-4 neo-inset-sm rounded-neo-btn"
                         >
                           <div className="flex items-start gap-3">
-                            <XCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+                            <XCircle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" aria-hidden="true" />
                             <div className="flex-1">
                               <p className="font-medium text-foreground text-sm mb-2">
                                 Q{questionIndex + 1}: {question.question}
                               </p>
                               <div className="space-y-2 text-xs">
                                 <div className="flex items-start gap-2">
-                                  <span className="text-red-700 font-medium min-w-[90px]">Your answer:</span>
-                                  <span className="text-red-700">{question.options[userAnswer.charCodeAt(0) - 97]}</span>
+                                  <span className="text-neo-fg font-semibold min-w-[90px]">Your answer:</span>
+                                  <span className="text-neo-fg">{question.options[userAnswer.charCodeAt(0) - 97]}</span>
                                 </div>
                                 <div className="flex items-start gap-2">
-                                  <span className="text-green-700 font-medium min-w-[90px]">Correct answer:</span>
-                                  <span className="text-green-700">{question.options[question.correctAnswer.charCodeAt(0) - 97]}</span>
+                                  <span className="text-neo-fg font-semibold min-w-[90px]">Correct answer:</span>
+                                  <span className="text-neo-fg">{question.options[question.correctAnswer.charCodeAt(0) - 97]}</span>
                                 </div>
-                                <div className="mt-3 p-2 bg-blue-50 rounded-lg border border-blue-200">
+                                <div className="mt-3 p-3 neo-surface-sm rounded-neo-inner">
                                   <div className="flex items-start gap-2">
-                                    <Brain className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
+                                    <Brain className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
                                     <div>
-                                      <p className="text-blue-900 font-medium mb-1">AI Explanation:</p>
-                                      <p className="text-blue-800 leading-relaxed">
+                                      <p className="text-neo-fg font-medium mb-1">AI Explanation:</p>
+                                      <p className="text-neo-muted leading-relaxed">
                                         {question.section === "Grammar" || question.section === "Fill in the Blanks" ? (
                                           <>This tests your understanding of proper grammar structure. The correct answer "{question.options[question.correctAnswer.charCodeAt(0) - 97]}" follows the grammatical rule, while your choice may have violated tense agreement, subject-verb consistency, or proper word form.</>
                                         ) : question.section === "Analogy" ? (
@@ -271,31 +277,31 @@ const TestResults = ({
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.6 }}
-                className="mb-6 p-4 rounded-xl bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-200"
+                className="mb-6 p-4 neo-inset rounded-neo-card"
               >
                 <div className="flex items-start gap-3">
-                  <TrendingUp className="w-6 h-6 text-green-600 flex-shrink-0 mt-1" />
+                  <TrendingUp className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
                   <div className="flex-1">
                     <h3 className="font-bold text-lg text-foreground mb-2">Personalized Action Plan</h3>
                     <ul className="space-y-2 text-sm text-muted-foreground">
                       {score.percentage < 60 && (
                         <li className="flex items-start gap-2">
-                          <span className="text-green-600 mt-1">•</span>
+                          <span className="text-primary mt-1" aria-hidden="true">•</span>
                           <span><strong>Daily Practice:</strong> Dedicate 15-20 minutes daily to grammar exercises focusing on your weak areas</span>
                         </li>
                       )}
                       <li className="flex items-start gap-2">
-                        <span className="text-green-600 mt-1">•</span>
+                        <span className="text-primary mt-1" aria-hidden="true">•</span>
                         <span><strong>Review Mistakes:</strong> Revisit each incorrect answer and understand the underlying rule or concept</span>
                       </li>
                       {Object.keys(errorsBySection).length > 0 && (
                         <li className="flex items-start gap-2">
-                          <span className="text-green-600 mt-1">•</span>
+                          <span className="text-primary mt-1" aria-hidden="true">•</span>
                           <span><strong>Targeted Study:</strong> Focus on {Object.keys(errorsBySection)[0]} as your primary improvement area</span>
                         </li>
                       )}
                       <li className="flex items-start gap-2">
-                        <span className="text-green-600 mt-1">•</span>
+                        <span className="text-primary mt-1" aria-hidden="true">•</span>
                         <span><strong>Read Actively:</strong> Read diverse content and note grammar patterns, new vocabulary, and sentence structures</span>
                       </li>
                     </ul>
@@ -341,15 +347,13 @@ const TestResults = ({
           <NeumorphicCard className="w-full">
             <div className="p-6 md:p-4 max-sm:p-1 text-center">
               <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+                {...popIn}
                 className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-neu-lg"
               >
                 <Trophy className="w-10 h-10 text-white" />
               </motion.div>
 
-              <h2 className="text-3xl md:text-4xl font-bold mb-3 bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+              <h2 className="text-3xl md:text-4xl font-bold mb-3 text-gradient">
                 Test Completed!
               </h2>
 
@@ -361,13 +365,12 @@ const TestResults = ({
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.3 }}
                 onClick={() => setShowAIReview(true)}
-                className="mb-6 px-6 py-3 rounded-2xl font-medium text-white bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 shadow-neu-lg hover:shadow-neu-xl transition-all duration-300 flex items-center gap-2 mx-auto relative overflow-hidden group"
+                className="mb-6 min-h-11 px-6 py-3 rounded-neo-btn font-medium text-white bg-gradient-to-r from-primary to-accent shadow-neu-lg hover:shadow-neu-xl focus-visible:outline-none focus-visible:shadow-neo-focus transition-shadow duration-300 flex items-center gap-2 mx-auto"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
               >
-                <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-blue-400 opacity-0 group-hover:opacity-20 transition-opacity" />
-                <Sparkles className="w-5 h-5 animate-pulse" />
-                <span className="relative z-10">Get AI Review & Insights</span>
+                <Sparkles className="w-5 h-5 motion-safe:animate-pulse" aria-hidden="true" />
+                <span>Get AI Review & Insights</span>
                 <Brain className="w-5 h-5" />
               </motion.button>
 
@@ -397,7 +400,7 @@ const TestResults = ({
                     transition={{ delay: 0.4 }}
                     className="mb-6"
                   >
-                    <span className={`inline-block px-6 py-2 rounded-full text-white font-bold text-lg bg-gradient-to-r ${level.color} shadow-neu-lg`}>
+                    <span className="inline-block px-6 py-2 rounded-full text-white font-bold text-lg bg-gradient-to-r from-primary to-accent shadow-neu-lg">
                       {level.label} Level
                     </span>
                   </motion.div>
@@ -433,22 +436,17 @@ const TestResults = ({
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: index * 0.05 }}
                         className={cn(
-                          "p-3 rounded-lg text-left",
-                          isCorrect
-                            ? "bg-green-50 border-2 border-green-200"
-                            : wasAnswered
-                            ? "bg-red-50 border-2 border-red-200"
-                            : "bg-gray-50 border-2 border-gray-200"
+                          "p-3 rounded-neo-inner text-left neo-inset-sm"
                         )}
                       >
                         <div className="flex items-start gap-2">
                           <div className="flex-shrink-0 mt-0.5">
                             {isCorrect ? (
-                              <CheckCircle2 className="w-4 h-4 text-green-600" />
+                              <CheckCircle2 className="w-4 h-4 text-neo-success" aria-label="Correct" />
                             ) : wasAnswered ? (
-                              <XCircle className="w-4 h-4 text-red-600" />
+                              <XCircle className="w-4 h-4 text-destructive" aria-label="Incorrect" />
                             ) : (
-                              <div className="w-4 h-4 rounded-full border-2 border-gray-400" />
+                              <div className="w-4 h-4 rounded-full border-2 border-neo-muted" aria-label="Not answered" role="img" />
                             )}
                           </div>
                           <div className="flex-1">
@@ -457,12 +455,12 @@ const TestResults = ({
                             </p>
                             <div className="text-xs space-y-0.5">
                               {wasAnswered && (
-                                <p className={isCorrect ? "text-green-700" : "text-red-700"}>
+                                <p className="text-neo-fg">
                                   Your answer: {question.options[userAnswer.charCodeAt(0) - 97]}
                                 </p>
                               )}
                               {!isCorrect && (
-                                <p className="text-green-700">
+                                <p className="text-neo-fg font-semibold">
                                   Correct answer: {question.options[question.correctAnswer.charCodeAt(0) - 97]}
                                 </p>
                               )}

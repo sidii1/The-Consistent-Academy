@@ -48,7 +48,7 @@ const priceOf = (course: Course) => {
 };
 
 /** Primary button with a slightly squarer, more compact shape than the pill default. */
-const enrollClass = "rounded-2xl";
+const enrollClass = "rounded-neo-btn";
 
 export default function ExpandableCourseCard({ courses, initialVisible = 6 }: ExpandableCourseCardProps) {
   const [active, setActive] = useState<Course | null>(null);
@@ -432,7 +432,11 @@ export default function ExpandableCourseCard({ courses, initialVisible = 6 }: Ex
                   <Link
                     to={`/courses/${course.slug}`}
                     onClick={(e) => e.stopPropagation()}
-                    className="self-start mb-4 text-xs font-semibold text-neo-accent hover:underline"
+                    className={cn(
+                      "self-start mb-4 inline-flex min-h-11 items-center rounded-neo-btn neo-surface-sm px-4",
+                      "text-sm font-semibold text-neo-accent-deep transition-all duration-200",
+                      "hover:-translate-y-px active:shadow-neo-inset-sm focus-visible:outline-none focus-visible:shadow-neo-focus",
+                    )}
                   >
                     Full course page →
                   </Link>
@@ -443,7 +447,7 @@ export default function ExpandableCourseCard({ courses, initialVisible = 6 }: Ex
                   <button
                     type="button"
                     className={cn(
-                      "neo-surface-sm rounded-neo-btn flex-1 h-9 inline-flex items-center justify-center gap-1.5",
+                      "neo-surface-sm rounded-neo-btn flex-1 min-h-11 inline-flex items-center justify-center gap-1.5",
                       "text-sm font-semibold text-neo-fg transition-all duration-200",
                       "hover:-translate-y-px active:shadow-neo-inset-sm active:translate-y-0.5",
                     )}
@@ -455,7 +459,7 @@ export default function ExpandableCourseCard({ courses, initialVisible = 6 }: Ex
                     <div className="flex-1" onClick={(e) => e.stopPropagation()}>
                       <NeumorphicButton
                         size="sm"
-                        className={cn(enrollClass, "w-full px-4")}
+                        className={cn(enrollClass, "w-full min-h-11 px-4")}
                         onClick={() => handleEnroll(course)}
                       >
                         Enroll Now

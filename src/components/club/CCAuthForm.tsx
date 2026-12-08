@@ -55,7 +55,7 @@ const inputStyle: React.CSSProperties = {
   boxShadow: "var(--cc-neu-inset-sm)",
   border: "none",
   color: "var(--cc-text)",
-  fontSize: "0.92rem",
+  fontSize: "1rem", // ≥16px stops iOS Safari zooming the page on focus
   outline: "none",
   transition: "box-shadow 250ms cubic-bezier(0.16, 1, 0.3, 1)",
   boxSizing: "border-box",
@@ -228,9 +228,11 @@ const CCAuthForm: React.FC<CCAuthFormProps> = ({ onSignedUp }) => {
                 <button
                   key={tab}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setIsLogin(tab === "Sign In")}
                   style={{
                     flex: 1,
+                    minHeight: "44px",
                     padding: "9px",
                     borderRadius: "9px",
                     border: "none",
@@ -332,27 +334,34 @@ const CCAuthForm: React.FC<CCAuthFormProps> = ({ onSignedUp }) => {
                   placeholder="Min. 6 characters"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  style={{ ...inputStyle, paddingRight: "44px" }}
+                  style={{ ...inputStyle, paddingRight: "52px" }}
                   onFocus={(e) => (e.target.style.boxShadow = "var(--cc-neu-inset-md), var(--cc-glow-purple-sm)")}
                   onBlur={(e) => (e.target.style.boxShadow = "var(--cc-neu-inset-sm)")}
                 />
                 <button
                   type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
                   onClick={() => setShowPassword((p) => !p)}
                   style={{
                     position: "absolute",
-                    right: "12px",
+                    right: "2px",
                     top: "50%",
                     transform: "translateY(-50%)",
+                    width: "44px",
+                    height: "44px",
                     background: "none",
                     border: "none",
+                    borderRadius: "10px",
                     cursor: "pointer",
                     color: "var(--cc-text-faint)",
                     padding: 0,
                     display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
                   }}
                 >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  {showPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
                 </button>
               </div>
             </Field>

@@ -1,11 +1,11 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Quote, Star, ChevronLeft, ChevronRight } from "lucide-react";
 import { AnimatedText, AnimatedHeading } from "@/components/ui/animated-text";
 import { NeumorphicCard } from "@/components/ui/neumorphic-card";
 import { NeumorphicButton } from "@/components/ui/neumorphic-button";
 import { SectionWrapper } from "@/components/ui/section-wrapper";
-import { IS_TOUCH } from "@/lib/device";
+import { IS_TOUCH, PREFERS_REDUCED_MOTION } from "@/lib/device";
 
 const testimonials = [
   {
@@ -83,34 +83,26 @@ const testimonials = [
 
 const Testimonials = () => {
   const [current, setCurrent] = useState(0);
-  const autoSlideRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Auto-advance pauses while the pointer is over the slider or focus is inside it,
+  // and never runs for people who asked the OS to reduce motion.
+  const [hovered, setHovered] = useState(false);
+  const [focusWithin, setFocusWithin] = useState(false);
+  const paused = hovered || focusWithin;
 
   /* ---------- Auto Slide ---------- */
   useEffect(() => {
-    startAutoSlide();
-    return stopAutoSlide;
-  }, [current]);
-
-  const startAutoSlide = () => {
-    stopAutoSlide();
-    autoSlideRef.current = setTimeout(() => {
-      next();
-    }, 5000); 
-  };
-
-  const stopAutoSlide = () => {
-    if (autoSlideRef.current) {
-      clearTimeout(autoSlideRef.current);
-    }
-  };
+    if (PREFERS_REDUCED_MOTION || paused) return;
+    const t = setTimeout(() => {
+      setCurrent((prev) => (prev + 1) % testimonials.length);
+    }, 5000);
+    return () => clearTimeout(t);
+  }, [current, paused]);
 
   const next = () => {
-    stopAutoSlide();
     setCurrent((prev) => (prev + 1) % testimonials.length);
   };
 
   const prev = () => {
-    stopAutoSlide();
     setCurrent((prev) => (prev - 1 + testimonials.length) % testimonials.length);
   };
 
@@ -134,15 +126,25 @@ const Testimonials = () => {
           </div>
 
           {/* SLIDER */}
-          <div className="max-w-4xl mx-auto">
+          <div
+            className="max-w-4xl mx-auto max-md:pb-16"
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+            onFocus={() => setFocusWithin(true)}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocusWithin(false);
+            }}
+          >
+            {/* Crossfade: the outgoing card is taken out of flow (popLayout) and fades
+                while the next one fades in, so the slot is never empty. */}
             <div className="relative">
-              <AnimatePresence mode="wait">
+              <AnimatePresence mode="popLayout" initial={false}>
                 <motion.div
                   key={current}
-                  initial={{ opacity: 0, x: 80 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -80 }}
-                  transition={{ duration: 0.45, ease: "easeInOut" }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: PREFERS_REDUCED_MOTION ? 0 : 0.35, ease: "easeInOut" }}
                   // Touch: swipe left/right to change testimonial.
                   {...(IS_TOUCH && {
                     drag: "x" as const,
@@ -191,28 +193,33 @@ const Testimonials = () => {
   </div>
 
   {/* CONTROLS */}
-  <div className="flex justify-center items-center gap-4 mt-6">
-    <NeumorphicButton variant="secondary" onClick={prev}>
-      <ChevronLeft />
+  <div className="flex flex-wrap justify-center items-center gap-4 max-sm:gap-y-3 mt-6">
+    <NeumorphicButton variant="secondary" onClick={prev} aria-label="Previous testimonial">
+      <ChevronLeft aria-hidden="true" />
     </NeumorphicButton>
 
-    <div className="flex gap-2">
+    <div className="flex justify-center max-sm:order-first max-sm:basis-full">
       {testimonials.map((_, i) => (
         <button
           key={i}
-          onClick={() => {
-            stopAutoSlide();
-            setCurrent(i);
-          }}
-          className={`h-2 rounded-full transition-all ${
-            i === current ? "w-8 bg-primary" : "w-2 bg-primary/30"
-          }`}
-        />
+          type="button"
+          onClick={() => setCurrent(i)}
+          aria-label={`Show testimonial ${i + 1} of ${testimonials.length}`}
+          aria-current={i === current ? "true" : undefined}
+          className="group flex h-6 min-w-6 items-center justify-center rounded-full focus-visible:outline-none focus-visible:shadow-neo-focus"
+        >
+          <span
+            aria-hidden="true"
+            className={`block h-2 rounded-full transition-all ${
+              i === current ? "w-8 bg-primary" : "w-2 bg-primary/30 group-hover:bg-primary/60"
+            }`}
+          />
+        </button>
       ))}
     </div>
 
-    <NeumorphicButton variant="secondary" onClick={next}>
-      <ChevronRight />
+    <NeumorphicButton variant="secondary" onClick={next} aria-label="Next testimonial">
+      <ChevronRight aria-hidden="true" />
     </NeumorphicButton>
   </div>
 </div>

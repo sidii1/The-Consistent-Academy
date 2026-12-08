@@ -1011,10 +1011,12 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.82rem;
+  min-height: 44px;
+  font-size: 0.875rem;
   padding: 8px 14px;
   border-radius: 10px;
   letter-spacing: 0.02em;
+  text-decoration: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1124,7 +1126,7 @@
   box-shadow: var(--cc-neu-inset-sm);
   color: var(--cc-text);
   font-family: inherit;
-  font-size: 0.85rem;
+  font-size: 1rem; /* ≥16px stops iOS Safari zooming the page on focus */
   line-height: 1.5;
   outline: none;
   transition: box-shadow 250ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -1136,7 +1138,7 @@
 }
 .cc-club-scope .cc-input:disabled { opacity: 0.5; cursor: not-allowed; }
 .cc-club-scope textarea.cc-input { resize: vertical; }
-.cc-club-scope .cc-input-num { width: 64px; text-align: center; padding: 6px 8px; border-radius: 10px; }
+.cc-club-scope .cc-input-num { width: 64px; text-align: center; padding: 10px; border-radius: 10px; }
 
 /* Field + trailing submit button row */
 .cc-club-scope .cc-input-row { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
@@ -1172,13 +1174,14 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
+  min-height: 44px;
   padding: 9px 14px;
   border: none;
   border-radius: 10px;
   background: var(--cc-bg);
   color: var(--cc-text-muted);
   font-family: inherit;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   font-weight: 700;
   cursor: pointer;
   box-shadow: var(--cc-neu-sm);
@@ -1507,6 +1510,10 @@
     inset -8px -8px 10px hsl(var(--hue) 20% 96%);
 }
 .skeu-switch:focus-visible { outline: 2px solid #A855F7; outline-offset: 4px; }
+/* Narrow screens: smaller switch so it and its two labels fit without sideways scroll. */
+@media (max-width: 639px) {
+  .skeu-switch { --width: 8.5rem; }
+}
 
 .skeu-indicator {
   position: absolute;

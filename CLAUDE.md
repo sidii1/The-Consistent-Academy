@@ -22,6 +22,8 @@ Backend is split across three places:
 - **Vercel API routes** in `api/` (`contact`, `lbfp-enquiry`, `webinar-registration`) send email through Resend using the server-only `RESEND_API_KEY`. Non-`VITE_` env vars must never be referenced from `src/`.
 - **Firebase Cloud Functions** in `functions/src/index.ts` for Firestore-triggered logic (e.g. `sendBlogForApproval`, using nodemailer).
 
+Mobile-only (below `md`) patterns live in `src/components/mobile/` (`MobileSectionNav`, `SnapRail`, `BottomSheet`, `PersonCard`, `ReadMore`, `useActiveSection`); reuse them instead of stacking long content on phones. Fixed page furniture listens to `body[data-sticky-cta]` / `body[data-menu-open]`.
+
 Routing is in `src/App.tsx` (`AnimatedRoutes`, framer-motion page transitions). Admin pages are wrapped in `AdminRoute`. `/club` (the CC Club portal) is standalone: no main navbar, self-managed auth gate, and a separate dark "warm clay" theme scoped under `.cc-club-scope`; the rest of the site uses the light cool-clay theme.
 
 ### CC Club module
@@ -43,3 +45,4 @@ After a UI change, verify it in the browser (Claude in Chrome tools) instead of 
 make sure `npm run dev` is running (port 8080), open the affected route on `http://localhost:8080` in a new tab,
 and check it once at desktop width and once at mobile width. Prefer reading page text / console errors over
 screenshots where that answers the question, and take only the screenshots needed. If no browser tool is connected, say so rather than claiming the change was viewed.
+Work by spinning up multiple parallel subagents whenever possible, in order to speed things up, ensuring that they do not conflict or cause chaos.

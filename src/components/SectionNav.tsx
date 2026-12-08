@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useActiveSection } from "@/components/mobile/useActiveSection";
 import LineSidebar from "@/components/ui/LineSidebar";
 
 export interface NavSection {
@@ -26,32 +26,7 @@ export const SectionNav = ({
   offset = 0,
   showAfter = 0.5,
 }: SectionNavProps) => {
-  const [active, setActive] = useState(0);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => {
-      setVisible(window.scrollY > window.innerHeight * showAfter);
-      let current = 0;
-      sections.forEach((s, i) => {
-        const el = document.getElementById(s.id);
-        if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.35) current = i;
-      });
-      setActive(current);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [sections, showAfter]);
-
-  const go = (index: number) => {
-    const el = document.getElementById(sections[index].id);
-    if (index === 0 || !el) return window.scrollTo({ top: 0, behavior: "smooth" });
-    window.scrollTo({
-      top: el.getBoundingClientRect().top + window.scrollY - offset,
-      behavior: "smooth",
-    });
-  };
+  const { active, visible, go } = useActiveSection(sections, { offset, showAfter });
 
   return (
     <div

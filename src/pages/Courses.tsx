@@ -10,7 +10,8 @@ import { SectionWrapper } from "@/components/ui/section-wrapper";
 import { AnimatedHeading, AnimatedText } from "@/components/ui/animated-text";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import ExpandableCourseCard, { Course } from "@/components/ui/expandable-course-card";
+import ExpandableCourseCard from "@/components/ui/expandable-course-card";
+import { CourseFinder } from "@/components/courses/CourseFinder";
 import { SEO } from "@/components/SEO";
 import { routeSeo } from "@/seo/routes";
 import { PaymentModal } from "@/components/payments/PaymentModal";
@@ -29,7 +30,7 @@ const Courses = () => {
   const schema = courseListJsonLd();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-neo-base overflow-x-hidden">
       <SEO 
         {...routeSeo("/courses")}
         schema={schema}
@@ -65,16 +66,16 @@ const Courses = () => {
 
       {/* Audience toggle */}
       <section className="pb-2 pt-7">
-        <div className="container mx-auto px-4 flex items-center justify-center gap-5">
+        <div className="container mx-auto px-4 flex items-center justify-center gap-3 sm:gap-5">
           <button
             type="button"
             onClick={() => setAudience("professional")}
             className={cn(
-              "text-base sm:text-xl font-bold transition-colors duration-300",
+              "min-h-11 text-sm sm:text-xl font-bold transition-colors duration-300",
               audience === "professional" ? "text-neo-accent" : "text-neo-muted hover:text-neo-fg",
             )}
           >
-            Professional <br></br> Courses
+            Professional Courses
           </button>
           <button
             type="button"
@@ -92,15 +93,23 @@ const Courses = () => {
             type="button"
             onClick={() => setAudience("kids")}
             className={cn(
-              "text-base sm:text-xl font-bold transition-colors duration-300",
+              "min-h-11 text-sm sm:text-xl font-bold transition-colors duration-300",
               audience === "kids" ? "text-neo-accent" : "text-neo-muted hover:text-neo-fg",
             )}
           >
-            Kids <br></br> Courses
+            Kids Courses
           </button>
         </div>
       </section>
 
+      {/* Phones: compact rows (thumbnail + details in a bottom sheet) instead of the card stack. */}
+      <section className="md:hidden pt-4 pb-4">
+        <div className="container mx-auto px-6">
+          <CourseFinder audience={audience} />
+        </div>
+      </section>
+
+      <div className="hidden md:block">
       <AnimatePresence mode="wait">
         {audience === "professional" ? (
           <motion.div
@@ -177,8 +186,9 @@ const Courses = () => {
             {/* Expand toggle */}
             <button
               type="button"
+              aria-expanded={expanded}
               onClick={() => setExpandedKids((prev) => ({ ...prev, [index]: !expanded }))}
-              className="inline-flex items-center gap-1 text-s font-semibold text-neo-accent mb-3 hover:opacity-75 transition-opacity"
+              className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-neo-accent-deep mb-3 hover:opacity-75 transition-opacity"
             >
               <motion.span
                 animate={{ rotate: expanded ? 180 : 0 }}
@@ -222,7 +232,7 @@ const Courses = () => {
 
             <Link
               to={`/courses/${course.slug}`}
-              className="self-start mb-3 text-xs font-semibold text-neo-accent hover:underline"
+              className="self-start mb-3 inline-flex min-h-11 items-center rounded-neo-btn neo-surface-sm px-4 text-sm font-semibold text-neo-accent-deep transition-all duration-200 hover:-translate-y-px active:shadow-neo-inset-sm focus-visible:outline-none focus-visible:shadow-neo-focus"
             >
               Full course page →
             </Link>
@@ -243,6 +253,7 @@ const Courses = () => {
           </motion.div>
         )}
       </AnimatePresence>
+      </div>
 </main>
 
       <FAQ items={GENERAL_FAQS} />
@@ -267,12 +278,10 @@ const Courses = () => {
                 transition: { delay: 0.2 },
               })}
             >
-              <Link to="/contact">
-                <NeumorphicButton variant="primary" size="lg">
-                  Book Free Consultation
-                  <ArrowRight size={18} />
-                </NeumorphicButton>
-              </Link>
+              <NeumorphicButton to="/contact" variant="primary" size="lg">
+                Book Free Consultation
+                <ArrowRight size={18} aria-hidden="true" />
+              </NeumorphicButton>
             </motion.div>
           </div>
         </div>

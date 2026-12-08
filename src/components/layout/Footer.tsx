@@ -42,7 +42,7 @@ export const Footer = () => {
       <div className="absolute bottom-0 left-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl" />
       <div className="absolute bottom-0 right-0 w-48 h-48 bg-accent/10 rounded-full blur-3xl" />
       
-      <div className="container mx-auto px-4 py-16 max-sm:py-12 relative z-10">
+      <div className="container mx-auto px-4 max-sm:px-6 py-16 max-sm:pt-12 max-sm:pb-24 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-12 max-sm:gap-10">
           {/* Brand */}
           <motion.div
@@ -54,7 +54,7 @@ export const Footer = () => {
             })}
           >
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent shadow-neu flex items-center justify-center overflow-hidden">
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-primary to-accent shadow-neu flex items-center justify-center overflow-hidden">
                 <img src="/logo.png" alt="The Consistent Academy" className="w-full h-full object-cover" />
               </div>
               <span className="font-bold text-lg text-foreground">
@@ -76,7 +76,7 @@ export const Footer = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 shadow-neu-sm flex items-center justify-center text-primary hover:text-accent transition-colors"
+                  className="w-11 h-11 rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 shadow-neu-sm flex items-center justify-center text-primary hover:text-accent transition-colors"
                   whileHover={{ y: -2, scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                 >
@@ -96,20 +96,20 @@ export const Footer = () => {
             })}
           >
             <h4 className="font-semibold text-foreground mb-6 max-sm:mb-4">Quick Links</h4>
-            <ul className="space-y-3 max-sm:space-y-0 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-6 max-sm:gap-y-3">
+            <ul className="space-y-3 max-sm:space-y-0 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-6 max-sm:gap-y-0">
               {footerLinks.pages.map((link, index) => (
                 <li key={index}>
                   {link.path ? (
                     <Link
                       to={link.path}
-                      className="text-muted-foreground hover:text-primary transition-colors text-sm"
+                      className="inline-flex items-center min-h-11 text-muted-foreground hover:text-primary transition-colors text-sm"
                     >
                       {link.name}
                     </Link>
                   ) : (
                     <button
                       onClick={link.onClick}
-                      className="text-muted-foreground hover:text-primary transition-colors text-sm"
+                      className="inline-flex items-center min-h-11 text-muted-foreground hover:text-primary transition-colors text-sm"
                     >
                       {link.name}
                     </button>
@@ -133,15 +133,15 @@ export const Footer = () => {
             <ul className="space-y-4">
               <li className="flex items-start gap-3 text-sm text-muted-foreground">
                 <MapPin size={18} className="text-primary mt-0.5 flex-shrink-0" />
-                <a href="https://www.google.com/maps/search/?api=1&query=Pune%2C+Maharashtra" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">Pune, Maharashtra</a>
+                <a href="https://www.google.com/maps/search/?api=1&query=Pune%2C+Maharashtra" target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-11 -my-3 hover:text-primary transition-colors">Pune, Maharashtra</a>
               </li>
               <li className="flex items-center gap-3 text-sm text-muted-foreground">
                 <Phone size={18} className="text-primary flex-shrink-0" />
-                <a href="tel:+917709109830" className="hover:text-primary transition-colors">+91 77091 09830</a>
+                <a href="tel:+917709109830" className="inline-flex items-center min-h-11 -my-3 hover:text-primary transition-colors">+91 77091 09830</a>
               </li>
               <li className="flex items-center gap-3 text-sm text-muted-foreground">
                 <Mail size={18} className="text-primary flex-shrink-0" />
-                <a href="mailto:theconsistentacademy@gmail.com" className="hover:text-primary transition-colors [overflow-wrap:anywhere]">theconsistentacademy@gmail.com</a>
+                <a href="mailto:theconsistentacademy@gmail.com" className="inline-flex items-center min-h-11 -my-3 hover:text-primary transition-colors [overflow-wrap:anywhere]">theconsistentacademy@gmail.com</a>
               </li>
             </ul>
           </motion.div>
@@ -164,19 +164,19 @@ export const Footer = () => {
 
           </div>
           <div className="flex gap-6 max-sm:flex-wrap max-sm:justify-center max-sm:gap-x-6 max-sm:gap-y-2">
-            <Link to="/login?redirect=admin" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+            <Link to="/login?redirect=admin" className="inline-flex items-center min-h-11 text-sm text-muted-foreground hover:text-primary transition-colors">
               Admin Login
             </Link>
-            <Link to="/privacy-policy" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+            <Link to="/privacy-policy" className="inline-flex items-center min-h-11 text-sm text-muted-foreground hover:text-primary transition-colors">
               Privacy Policy
             </Link>
-            <Link to="/terms" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+            <Link to="/terms" className="inline-flex items-center min-h-11 text-sm text-muted-foreground hover:text-primary transition-colors">
               Terms of Service
             </Link>
-            <Link to="/refund-policy" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+            <Link to="/refund-policy" className="inline-flex items-center min-h-11 text-sm text-muted-foreground hover:text-primary transition-colors">
               Refund Policy
             </Link>
-            <Link to="/shipping-policy" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+            <Link to="/shipping-policy" className="inline-flex items-center min-h-11 text-sm text-muted-foreground hover:text-primary transition-colors">
               Service Delivery
             </Link>
           </div>

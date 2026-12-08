@@ -97,11 +97,9 @@ const CCHero: React.FC<CCHeroProps> = ({ onScrollToAuth }) => {
           zIndex: 10,
         }}
       >
-        <Link to="/">
-          <button className="cc-btn-back" type="button">
-            <ArrowLeft size={13} />
-            Back to TCA
-          </button>
+        <Link to="/" className="cc-btn-back">
+          <ArrowLeft size={14} aria-hidden="true" />
+          Back to TCA
         </Link>
       </div>
 
