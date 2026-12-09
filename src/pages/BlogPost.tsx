@@ -7,6 +7,11 @@ import { ArrowLeft, User, CalendarDays } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import DOMPurify from 'dompurify';
 import { SEO } from "@/components/SEO";
+import { htmlToText, parseSpaced } from "@/lib/htmlText";
+
+
+/** Article HTML with spacing repaired, sanitised last so nothing added here bypasses DOMPurify. */
+const articleHtml = (html: string): string => DOMPurify.sanitize(parseSpaced(html).innerHTML);
 
 interface BlogPostData {
   id: string;
@@ -130,7 +135,7 @@ const BlogPost: React.FC = () => {
     }
   } : undefined;
 
-  const plainTextContent = blog ? blog.content.replace(/<[^>]*>?/gm, '').substring(0, 160).trim() : "";
+  const plainTextContent = blog ? htmlToText(blog.content).substring(0, 160).trim() : "";
 
   return (
     <>
@@ -151,7 +156,7 @@ const BlogPost: React.FC = () => {
       >
         <Link
           to="/blog"
-          className="inline-flex items-center gap-2 text-primary font-semibold hover:underline mb-8"
+          className="inline-flex items-center gap-2 min-h-11 text-primary font-semibold hover:underline mb-8 max-sm:mb-5 rounded-md focus-visible:outline-none focus-visible:shadow-neo-focus"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Blog
@@ -187,7 +192,7 @@ const BlogPost: React.FC = () => {
 
           <div
             className="blog-content max-w-none text-foreground leading-relaxed"
-            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(blog.content) }}
+            dangerouslySetInnerHTML={{ __html: articleHtml(blog.content) }}
           />
         </article>
       </motion.div>

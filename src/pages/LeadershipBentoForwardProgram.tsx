@@ -113,7 +113,7 @@ const ModeRadioGroup = ({
             onKeyDown={(e) => onKeyDown(e, i)}
             className={cn(
               "flex-1 min-h-11 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-neo-btn text-sm font-semibold transition-all duration-300 outline-none focus-visible:shadow-neo-focus",
-              checked ? "neo-inset text-neo-accent" : "neo-surface-sm text-neo-muted hover:text-neo-fg"
+              checked ? "neo-inset text-primary-dark" : "neo-surface-sm text-neo-muted hover:text-neo-fg"
             )}
           >
             {m === "Online" ? <Wifi size={14} aria-hidden="true" /> : <Building2 size={14} aria-hidden="true" />}
@@ -633,11 +633,11 @@ const LeadershipBentoForwardProgram = () => {
         )}
       >
         {featured && (
-          <span className="absolute -top-3 left-1/2 -translate-x-1/2 neo-inset rounded-full px-4 py-1 text-xs font-bold uppercase tracking-widest text-neo-accent bg-neo-base">
+          <span className="absolute -top-3 left-1/2 -translate-x-1/2 neo-inset rounded-full px-4 py-1 text-xs font-bold uppercase tracking-widest text-primary-dark bg-neo-base">
             Most complete
           </span>
         )}
-        <p className="text-neo-accent text-xs font-bold uppercase tracking-widest">{meta.label}</p>
+        <p className="text-primary-dark text-xs font-bold uppercase tracking-widest">{meta.label}</p>
         <h3 className="text-neo-fg font-bold text-2xl mt-2 leading-tight">{pkg.name}</h3>
         <p className="text-neo-muted text-sm mt-1">{pkg.tagline}</p>
 
@@ -780,7 +780,7 @@ const LeadershipBentoForwardProgram = () => {
               className="inline-flex items-center gap-2 neo-inset rounded-full px-5 py-2 mb-6"
             >
               <Award size={15} className="text-neo-accent" />
-              <span className="text-neo-accent text-sm font-semibold tracking-wide uppercase">
+              <span className="text-primary-dark text-sm font-semibold tracking-wide uppercase">
                 Lead with Unparalleled Confidence
               </span>
             </motion.div> */}
@@ -813,7 +813,7 @@ const LeadershipBentoForwardProgram = () => {
           {/* Section label */}
           <AnimatedText
             as="span"
-            className="text-neo-accent text-sm uppercase tracking-widest font-semibold mb-3 block"
+            className="text-primary-dark text-sm uppercase tracking-widest font-semibold mb-3 block"
           >
             Section 01
           </AnimatedText>
@@ -846,7 +846,7 @@ const LeadershipBentoForwardProgram = () => {
                   <li key={i} className="flex items-start gap-2 text-sm">
                     <ChevronRight
                       size={14}
-                      className="text-neo-accent mt-0.5 shrink-0"
+                      className="text-primary-dark mt-0.5 shrink-0"
                     />
                     {item}
                   </li>
@@ -864,7 +864,7 @@ const LeadershipBentoForwardProgram = () => {
                   <li key={i} className="flex items-start gap-2 text-sm">
                     <CheckCircle2
                       size={14}
-                      className="text-neo-accent mt-0.5 shrink-0"
+                      className="text-primary-dark mt-0.5 shrink-0"
                     />
                     {obj}
                   </li>
@@ -928,7 +928,7 @@ const LeadershipBentoForwardProgram = () => {
                   className={cn(
                     "min-h-11 px-6 py-2.5 rounded-neo-btn font-semibold text-sm transition-all duration-300",
                     activeDay === day
-                      ? "neo-inset text-neo-accent"
+                      ? "neo-inset text-primary-dark"
                       : "neo-surface text-neo-muted hover:text-neo-fg"
                   )}
                 >
@@ -1044,7 +1044,7 @@ const LeadershipBentoForwardProgram = () => {
                   className="neo-surface rounded-neo-btn p-4 flex items-start gap-3"
                 >
                   <div className="neo-inset rounded-full w-9 h-9 flex items-center justify-center shrink-0">
-                    <span className="text-neo-accent">{detail.icon}</span>
+                    <span className="text-primary-dark">{detail.icon}</span>
                   </div>
                   <div>
                     <p className="text-neo-muted text-xs font-medium uppercase tracking-wide mb-0.5">
@@ -1078,13 +1078,13 @@ const LeadershipBentoForwardProgram = () => {
           <div className="max-w-6xl mx-auto">
             <AnimatedText
               as="span"
-              className="text-neo-accent text-sm uppercase tracking-widest font-semibold mb-3 block"
+              className="text-primary-dark text-sm uppercase tracking-widest font-semibold mb-3 block"
             >
               Section 02
             </AnimatedText>
 
             <NeumorphicCard className="p-6 md:p-10">
-              <span className="inline-flex neo-inset rounded-full px-4 py-1.5 text-neo-accent text-xs font-bold uppercase tracking-widest mb-4">
+              <span className="inline-flex neo-inset rounded-full px-4 py-1.5 text-primary-dark text-xs font-bold uppercase tracking-widest mb-4">
                 TCA Flagship Programme
               </span>
               <h2 className="text-neo-fg font-bold text-3xl md:text-5xl tracking-tight">
@@ -1147,7 +1147,7 @@ const LeadershipBentoForwardProgram = () => {
                   <ol className="space-y-3">
                     {llfResults.map((r, i) => (
                       <li key={r.title} className="flex items-start gap-3 text-sm">
-                        <span className="neo-inset rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold text-neo-accent shrink-0">
+                        <span className="neo-inset rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold text-primary-dark shrink-0">
                           {i + 1}
                         </span>
                         <span className="text-neo-muted">
@@ -1178,7 +1178,7 @@ const LeadershipBentoForwardProgram = () => {
             <div className="max-w-6xl mx-auto">
               <AnimatedText
                 as="span"
-                className="text-neo-accent text-sm uppercase tracking-widest font-semibold mb-3 block"
+                className="text-primary-dark text-sm uppercase tracking-widest font-semibold mb-3 block"
               >
                 Section 03
               </AnimatedText>
@@ -1213,7 +1213,7 @@ const LeadershipBentoForwardProgram = () => {
               <div className="max-sm:hidden grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-12">
                 {passionJourney.map((j, i) => (
                   <div key={j.word} className="neo-surface rounded-neo-btn p-4 text-center">
-                    <span className="neo-inset rounded-full w-8 h-8 inline-flex items-center justify-center text-xs font-bold text-neo-accent mb-2">
+                    <span className="neo-inset rounded-full w-8 h-8 inline-flex items-center justify-center text-xs font-bold text-primary-dark mb-2">
                       {i + 1}
                     </span>
                     <p className="text-neo-fg font-bold text-sm tracking-wide">{j.word}</p>
@@ -1266,7 +1266,7 @@ const LeadershipBentoForwardProgram = () => {
           <div className="max-w-6xl mx-auto">
             <AnimatedText
               as="span"
-              className="text-neo-accent text-sm uppercase tracking-widest font-semibold mb-3 block text-center"
+              className="text-primary-dark text-sm uppercase tracking-widest font-semibold mb-3 block text-center"
             >
               Section 04
             </AnimatedText>
@@ -1300,7 +1300,7 @@ const LeadershipBentoForwardProgram = () => {
                   <li><strong className="text-neo-fg">Early Bird:</strong> registration and advance payment before the announced deadline{isEarlyBirdOpen() ? "" : " (now closed)"}.</li>
                   <li><strong className="text-neo-fg">Twins / Siblings:</strong> both children must enrol in the same programme; the discount applies to both.</li>
                   <li><strong className="text-neo-fg">School Discount:</strong> minimum 10 students from one school, based on confirmed registrations and advance payments.</li>
-                  <li><strong className="text-neo-fg">Institutional Partnership:</strong> custom quotation for 20+ students — <a href="/contact" className="text-neo-accent underline">contact us</a>.</li>
+                  <li><strong className="text-neo-fg">Institutional Partnership:</strong> custom quotation for 20+ students — <a href="/contact" className="text-primary-dark underline">contact us</a>.</li>
                   <li>Discounts are not cumulative — only one can be availed. Taxes, if applicable, are communicated separately.</li>
                 </ul>
                 </MobileCollapsible>
@@ -1312,7 +1312,7 @@ const LeadershipBentoForwardProgram = () => {
                 <p className="text-neo-muted text-sm">
                   The annual package is a significant commitment, so flexible instalment options are
                   being finalised. To discuss an instalment plan, please{" "}
-                  <a href="/contact" className="text-neo-accent underline">get in touch</a>.
+                  <a href="/contact" className="text-primary-dark underline">get in touch</a>.
                 </p>
                 </MobileCollapsible>
               </NeumorphicCard>
@@ -1338,7 +1338,7 @@ const LeadershipBentoForwardProgram = () => {
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
               {/* ——— Left: programme summary ——— */}
               <NeumorphicCard className="lg:col-span-2 p-6 lg:sticky lg:top-28">
-                <span className="inline-flex neo-inset rounded-full px-3 py-1 text-neo-accent text-xs font-bold uppercase tracking-widest mb-3">
+                <span className="inline-flex neo-inset rounded-full px-3 py-1 text-primary-dark text-xs font-bold uppercase tracking-widest mb-3">
                   Yearly Package
                 </span>
                 <h3 className="text-neo-fg font-bold text-xl leading-tight">{PACKAGES[2].name}</h3>
@@ -1379,7 +1379,7 @@ const LeadershipBentoForwardProgram = () => {
                         Thank you for your interest in the Leadership Bento Forward Program. Our team will
                         review your submission and get back to you shortly.
                       </p>
-                      <p className="mt-3 text-sm text-neo-accent flex justify-center items-center gap-1.5">
+                      <p className="mt-3 text-sm text-primary-dark flex justify-center items-center gap-1.5">
                         <Mail size={15} />
                         theconsistentacademy@gmail.com
                       </p>
@@ -1404,7 +1404,7 @@ const LeadershipBentoForwardProgram = () => {
                       <legend className="sr-only">Contact details</legend>
                         <div>
                           <label htmlFor="lbfp-name" className={labelClass}>
-                            Full Name <span aria-hidden="true" className="text-neo-accent">*</span>
+                            Full Name <span aria-hidden="true" className="text-primary-dark">*</span>
                           </label>
                           <div className="relative">
                             <User className={fieldIconClass} size={15} aria-hidden="true" />
@@ -1413,7 +1413,7 @@ const LeadershipBentoForwardProgram = () => {
                         </div>
                         <div>
                           <label htmlFor="lbfp-email" className={labelClass}>
-                            Email Address <span aria-hidden="true" className="text-neo-accent">*</span>
+                            Email Address <span aria-hidden="true" className="text-primary-dark">*</span>
                           </label>
                           <div className="relative">
                             <Mail className={fieldIconClass} size={15} aria-hidden="true" />
@@ -1422,7 +1422,7 @@ const LeadershipBentoForwardProgram = () => {
                         </div>
                         <div>
                           <label htmlFor="lbfp-phone" className={labelClass}>
-                            Phone Number <span aria-hidden="true" className="text-neo-accent">*</span>
+                            Phone Number <span aria-hidden="true" className="text-primary-dark">*</span>
                           </label>
                           <div className="relative">
                             <Phone className={fieldIconClass} size={15} aria-hidden="true" />
@@ -1431,7 +1431,7 @@ const LeadershipBentoForwardProgram = () => {
                         </div>
                         <div>
                           <label htmlFor="lbfp-city" className={labelClass}>
-                            City <span aria-hidden="true" className="text-neo-accent">*</span>
+                            City <span aria-hidden="true" className="text-primary-dark">*</span>
                           </label>
                           <div className="relative">
                             <MapPin className={fieldIconClass} size={15} aria-hidden="true" />
@@ -1442,7 +1442,7 @@ const LeadershipBentoForwardProgram = () => {
                       {/* Mode */}
                       <div>
                         <span id="lbfp-form-mode-label" className={labelClass}>
-                          Mode <span aria-hidden="true" className="text-neo-accent">*</span>
+                          Mode <span aria-hidden="true" className="text-primary-dark">*</span>
                         </span>
                         <ModeRadioGroup value={form.mode} onChange={setMode} labelledBy="lbfp-form-mode-label" />
                       </div>

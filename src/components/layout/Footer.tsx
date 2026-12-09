@@ -96,7 +96,7 @@ export const Footer = () => {
             })}
           >
             <h4 className="font-semibold text-foreground mb-6 max-sm:mb-4">Quick Links</h4>
-            <ul className="space-y-3 max-sm:space-y-0 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-6 max-sm:gap-y-0">
+            <ul className="grid grid-cols-2 gap-x-6 sm:w-fit sm:gap-x-12">
               {footerLinks.pages.map((link, index) => (
                 <li key={index}>
                   {link.path ? (

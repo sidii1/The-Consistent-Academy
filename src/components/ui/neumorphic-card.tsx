@@ -40,7 +40,7 @@ export const NeumorphicCard = ({
         // Shape (slimmer padding on phones; ≥640px unchanged)
         "rounded-neo-card p-8 max-sm:p-5",
         // Transitions
-        "transition-shadow transition-transform duration-300 ease-out",
+        "transition-[box-shadow,transform] duration-200 ease-out motion-reduce:hover:translate-y-0",
         // Surface state: extruded or inset
         pressed
           ? "neo-inset bg-neo-base"

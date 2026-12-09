@@ -174,8 +174,8 @@ export default function ExpandableCourseCard({ courses, initialVisible = 6 }: Ex
                     exit={{ opacity: 0, scale: 0.8 }}
                     onClick={handleClose}
                     className={cn(
-                      "absolute top-7 right-7 md:top-8 md:right-8 z-10 flex h-9 w-9 items-center justify-center rounded-full",
-                      "bg-neo-base text-neo-muted shadow-neo-flat-sm transition-all duration-300",
+                      "absolute top-7 right-7 md:top-8 md:right-8 z-10 flex h-11 w-11 items-center justify-center rounded-full",
+                      "bg-neo-base text-neo-muted shadow-neo-flat-sm transition-[color,box-shadow,transform] duration-200",
                       "hover:shadow-neo-flat hover:-translate-y-px hover:text-neo-fg",
                       "active:shadow-neo-inset-sm active:translate-y-0.5 focus-visible:outline-none focus-visible:shadow-neo-focus",
                     )}
@@ -188,11 +188,11 @@ export default function ExpandableCourseCard({ courses, initialVisible = 6 }: Ex
                 {/* Title block */}
                 <div className="px-6 md:px-8 pt-6">
                   <div className="flex flex-wrap items-center gap-3 mb-4">
-                    <div className="neo-inset-sm rounded-full flex items-center gap-2 px-3 py-1.5 text-neo-accent">
+                    <div className="neo-inset-sm rounded-full flex items-center gap-2 px-3 py-1.5 text-primary-dark">
                       <Clock size={14} />
                       <span className="text-sm font-semibold">{active.hours}</span>
                     </div>
-                    <div className="neo-inset-sm rounded-full flex items-center gap-2 px-3 py-1.5 text-neo-accent">
+                    <div className="neo-inset-sm rounded-full flex items-center gap-2 px-3 py-1.5 text-primary-dark">
                       <BookOpen size={14} />
                       <span className="text-sm font-semibold">{active.modules} Modules</span>
                     </div>
@@ -205,7 +205,7 @@ export default function ExpandableCourseCard({ courses, initialVisible = 6 }: Ex
                     >
                       {active.title}
                     </motion.h2>
-                    <div className="neo-surface-sm rounded-full px-5 py-2 text-neo-accent text-base font-bold whitespace-nowrap">
+                    <div className="neo-surface-sm rounded-full px-5 py-2 text-primary-dark text-base font-bold whitespace-nowrap">
                       {priceOf(active)}
                     </div>
                   </div>
@@ -258,7 +258,7 @@ export default function ExpandableCourseCard({ courses, initialVisible = 6 }: Ex
                       <div className="neo-surface-sm rounded-neo-card p-5">
                         <div className="flex items-center gap-2 mb-3">
                           <Target className="w-4 h-4 text-neo-accent" />
-                          <h3 className="text-sm font-semibold text-neo-accent uppercase tracking-wider">
+                          <h3 className="text-sm font-semibold text-primary-dark uppercase tracking-wider">
                             Course Promise
                           </h3>
                         </div>
@@ -285,7 +285,7 @@ export default function ExpandableCourseCard({ courses, initialVisible = 6 }: Ex
                             key={i}
                             className="neo-surface-sm rounded-neo-btn flex items-center gap-3 px-4 py-3"
                           >
-                            <div className="w-2 h-2 rounded-full shrink-0" style={{ background: "#42106F" }} />
+                            <div className="w-2 h-2 rounded-full shrink-0 bg-neo-accent-deep" />
                             <span className="text-sm text-neo-fg">{highlight}</span>
                           </div>
                         ))}
@@ -314,7 +314,7 @@ export default function ExpandableCourseCard({ courses, initialVisible = 6 }: Ex
                           className="neo-surface-sm rounded-neo-card p-5"
                         >
                           <div className="flex items-start gap-3 mb-4">
-                            <div className="neo-inset-sm rounded-full flex items-center justify-center w-8 h-8 shrink-0 text-neo-accent font-bold text-sm">
+                            <div className="neo-inset-sm rounded-full flex items-center justify-center w-8 h-8 shrink-0 text-primary-dark font-bold text-sm">
                               {i + 1}
                             </div>
                             <div>
@@ -382,7 +382,7 @@ export default function ExpandableCourseCard({ courses, initialVisible = 6 }: Ex
               onClick={() => handleCardClick(course)}
               className={cn(
                 "group cursor-pointer rounded-neo-card p-4 h-full flex flex-col",
-                "neo-surface transition-shadow duration-300 ease-out",
+                "neo-surface transition-shadow duration-200 ease-out",
                 "hover:shadow-neo-lifted",
               )}
             >
@@ -397,7 +397,7 @@ export default function ExpandableCourseCard({ courses, initialVisible = 6 }: Ex
                     alt={course.title}
                     loading="lazy"
                     decoding="async"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[250ms] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                   />
                 </div>
               </motion.div>
@@ -405,11 +405,11 @@ export default function ExpandableCourseCard({ courses, initialVisible = 6 }: Ex
               {/* Content */}
               <div className="pt-4 px-1 flex-1 flex flex-col">
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="neo-inset-sm rounded-full inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-neo-accent">
+                  <span className="neo-inset-sm rounded-full inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-primary-dark">
                     <Clock size={12} />
                     {course.hours}
                   </span>
-                  <span className="neo-inset-sm rounded-full inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-neo-accent">
+                  <span className="neo-inset-sm rounded-full inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-primary-dark">
                     <BookOpen size={12} />
                     {course.modules} Modules
                   </span>
@@ -422,7 +422,7 @@ export default function ExpandableCourseCard({ courses, initialVisible = 6 }: Ex
                   >
                     {course.title}
                   </motion.h3>
-                  <span className="text-sm font-bold text-neo-accent whitespace-nowrap mt-0.5">
+                  <span className="text-sm font-bold text-primary-dark whitespace-nowrap mt-0.5">
                     {priceOf(course)}
                   </span>
                 </div>
@@ -434,7 +434,7 @@ export default function ExpandableCourseCard({ courses, initialVisible = 6 }: Ex
                     onClick={(e) => e.stopPropagation()}
                     className={cn(
                       "self-start mb-4 inline-flex min-h-11 items-center rounded-neo-btn neo-surface-sm px-4",
-                      "text-sm font-semibold text-neo-accent-deep transition-all duration-200",
+                      "text-sm font-semibold text-neo-accent-deep transition-[box-shadow,transform] duration-200",
                       "hover:-translate-y-px active:shadow-neo-inset-sm focus-visible:outline-none focus-visible:shadow-neo-focus",
                     )}
                   >
@@ -448,7 +448,7 @@ export default function ExpandableCourseCard({ courses, initialVisible = 6 }: Ex
                     type="button"
                     className={cn(
                       "neo-surface-sm rounded-neo-btn flex-1 min-h-11 inline-flex items-center justify-center gap-1.5",
-                      "text-sm font-semibold text-neo-fg transition-all duration-200",
+                      "text-sm font-semibold text-neo-fg transition-[box-shadow,transform] duration-200",
                       "hover:-translate-y-px active:shadow-neo-inset-sm active:translate-y-0.5",
                     )}
                   >

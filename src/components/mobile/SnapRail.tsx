@@ -68,7 +68,10 @@ export const SnapRail = ({ children, label, slideClassName = "w-[82%]", classNam
       <ul
         ref={trackRef}
         id={id}
-        className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-6 px-6 pb-6 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        // Keyboard users can focus the track and scroll it with the arrow keys (also when the
+        // slides themselves hold nothing focusable).
+        tabIndex={0}
+        className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-6 px-6 pb-6 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline-none focus-visible:shadow-neo-focus"
       >
         {slides.map((child, i) => (
           <li

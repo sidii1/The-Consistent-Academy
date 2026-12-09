@@ -77,7 +77,7 @@ export default {
         neo: {
           base:          '#E0E5EC', // cool-clay surface — ALL elements molded from this
           fg:            '#3D4852', // primary text — 7.5:1 contrast (WCAG AAA)
-          muted:         '#6B7280', // secondary text — 4.6:1 contrast (WCAG AA)
+          muted:         '#5C6370', // secondary text — 4.8:1 on the clay ground #E0E5EC (WCAG AA)
           // ── Purple palette (strongest → lightest) ──
           'accent-deep': '#391B49', // Russian Violet — deepest, text on light / dark surfaces
           'accent-mid':  '#795690', // Dark Lavender — secondary buttons, borders
@@ -85,7 +85,8 @@ export default {
           'accent-light':'#C29CE4', // Bright Lavender — gradient end, hover highlights
           'accent-soft': '#999ECF', // Ceil — muted purple tints, decorative
           // ────────────────────────────────────────────
-          success:       '#38B2AC', // teal — success indicators
+          success:       '#38B2AC', // teal — success indicators (icons, dots)
+          'success-deep':'#1D6B66', // teal for small success text — 5:1 on the clay ground
           placeholder:   '#A0AEC0', // input placeholder only (not body text)
         },
       },

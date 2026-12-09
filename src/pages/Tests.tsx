@@ -10,19 +10,7 @@ import {
   signOut,
   User,
 } from "firebase/auth";
-import {
-  Mail,
-  Lock,
-  LogIn,
-  UserPlus,
-  Baby,
-  GraduationCap,
-  Sparkles,
-  Award,
-  TrendingUp,
-  User as UserIcon,
-  Building2,
-} from "lucide-react";
+import { Baby, GraduationCap, Award, TrendingUp } from "lucide-react";
 
 import { db, auth } from "@/lib/firebase";
 import { saveTestResult } from "@/lib/saveTestResult"; // ← single source of truth
@@ -31,6 +19,7 @@ import { leadershipTestData } from "@/lib/tests/leadershipTestData";
 import { NeumorphicButton } from "@/components/ui/neumorphic-button";
 import { NeumorphicCard } from "@/components/ui/neumorphic-card";
 import { Navbar } from "@/components/layout/Navbar";
+import { AuthCard, type AuthField } from "@/components/auth/AuthCard";
 import TestInterface from "@/components/tests/TestInterface";
 import LeadershipTestInterface from "@/components/tests/LeadershipTestInterface";
 import { SEO } from "@/components/SEO";
@@ -93,10 +82,6 @@ const Tests = () => {
     }
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") handleAuth();
-  };
-
   const switchMode = () => {
     setIsRegister((p) => !p);
     setAuthError("");
@@ -156,9 +141,12 @@ const Tests = () => {
     );
   }
 
-  /* ── Input shared class ── */
-  const inputClass =
-    "w-full px-4 py-3 rounded-xl shadow-neu-inset bg-gradient-to-br from-card to-secondary/20 border-2 border-transparent focus:border-primary outline-none transition-all text-foreground placeholder:text-muted-foreground";
+  const authSetters: Record<AuthField, (v: string) => void> = {
+    name: setName,
+    company: setCompany,
+    email: setEmail,
+    password: setPassword,
+  };
 
   return (
     <>
@@ -166,173 +154,35 @@ const Tests = () => {
         {...routeSeo("/tests")}
       />
       <Navbar />
-      <main className="min-h-screen pt-24 px-4">
-        <div className="max-w-6xl mx-auto">
+      {/* Signed out: same centred neo shell as /login so the two sign-in screens match. */}
+      <main
+        className={
+          user
+            ? "min-h-screen pt-24 px-4"
+            : "min-h-screen bg-neo-base overflow-x-hidden flex items-center justify-center px-4 pt-28 pb-16 max-md:pb-24"
+        }
+      >
+        <div className="max-w-6xl mx-auto w-full">
           <AnimatePresence mode="wait">
             {!user ? (
               /* ── Auth Screen ── */
               <motion.div
                 key="auth"
-                initial={{ opacity: 0, y: 20 }}
+                initial={PREFERS_REDUCED_MOTION ? false : { opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.5 }}
+                exit={PREFERS_REDUCED_MOTION ? { opacity: 0 } : { opacity: 0, y: -20 }}
+                transition={{ duration: PREFERS_REDUCED_MOTION ? 0.15 : 0.4 }}
                 className="max-w-md mx-auto"
               >
-                <div className="text-center mb-4">
-                  <motion.div
-                    initial={PREFERS_REDUCED_MOTION ? false : { scale: 0.9, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-                    className="w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-neu-lg"
-                  >
-                    <Sparkles className="w-10 h-10 text-white" />
-                  </motion.div>
-                  <h1 className="text-4xl font-bold mb-2 text-gradient">
-                    Welcome to Tests
-                  </h1>
-                  <p className="text-muted-foreground">
-                    {isRegister ? "Create an account to get started" : "Sign in to continue"}
-                  </p>
-                </div>
-
-                <NeumorphicCard>
-                  <div className="p-6 max-sm:p-1 space-y-5">
-
-                    {/* Registration-only fields — animated */}
-                    <AnimatePresence>
-                      {isRegister && (
-                        <motion.div
-                          key="register-fields"
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.25 }}
-                          className="space-y-4 overflow-hidden"
-                        >
-                          {/* Full Name */}
-                          <div className="space-y-2">
-                            <label className="text-sm font-medium text-foreground flex items-center gap-2">
-                              <UserIcon className="w-4 h-4 text-primary" />
-                              Full Name
-                            </label>
-                            <input
-                              type="text"
-                              placeholder="Enter your full name"
-                              value={name}
-                              onChange={(e) => setName(e.target.value)}
-                              onKeyPress={handleKeyPress}
-                              className={inputClass}
-                            />
-                          </div>
-
-                          {/* Company */}
-                          <div className="space-y-2">
-                            <label className="text-sm font-medium text-foreground flex items-center gap-2">
-                              <Building2 className="w-4 h-4 text-primary" />
-                              Company / Organisation
-                            </label>
-                            <input
-                              type="text"
-                              placeholder="Enter your company name"
-                              value={company}
-                              onChange={(e) => setCompany(e.target.value)}
-                              onKeyPress={handleKeyPress}
-                              className={inputClass}
-                            />
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-
-                    {/* Email */}
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium text-foreground flex items-center gap-2">
-                        <Mail className="w-4 h-4 text-primary" />
-                        Email Address
-                      </label>
-                      <input
-                        type="email"
-                        placeholder="Enter your email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        onKeyPress={handleKeyPress}
-                        className={inputClass}
-                      />
-                    </div>
-
-                    {/* Password */}
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium text-foreground flex items-center gap-2">
-                        <Lock className="w-4 h-4 text-primary" />
-                        Password
-                      </label>
-                      <input
-                        type="password"
-                        placeholder="Enter your password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        onKeyPress={handleKeyPress}
-                        className={inputClass}
-                      />
-                    </div>
-
-                    {/* Error */}
-                    {authError && (
-                      <motion.p
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="text-sm text-destructive font-medium"
-                      >
-                        {authError}
-                      </motion.p>
-                    )}
-
-                    {/* Submit */}
-                    <NeumorphicButton
-                      variant="primary"
-                      onClick={handleAuth}
-                      disabled={isLoading}
-                      className="w-full"
-                    >
-                      {isLoading ? (
-                        <span className="flex items-center gap-2">
-                          <motion.div
-                            animate={{ rotate: 360 }}
-                            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                          >
-                            <Sparkles className="w-4 h-4" />
-                          </motion.div>
-                          Processing...
-                        </span>
-                      ) : isRegister ? (
-                        <span className="flex items-center gap-2">
-                          <UserPlus className="w-4 h-4" />
-                          Create Account
-                        </span>
-                      ) : (
-                        <span className="flex items-center gap-2">
-                          <LogIn className="w-4 h-4" />
-                          Sign In
-                        </span>
-                      )}
-                    </NeumorphicButton>
-
-                    {/* Toggle mode */}
-                    <div className="text-center">
-                      <button
-                        onClick={switchMode}
-                        className="text-sm text-muted-foreground hover:text-primary transition-colors"
-                      >
-                        {isRegister ? (
-                          <span>Already have an account? <strong>Sign In</strong></span>
-                        ) : (
-                          <span>Don't have an account? <strong>Create One</strong></span>
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                </NeumorphicCard>
+                <AuthCard
+                  isRegistering={isRegister}
+                  values={{ name, company, email, password }}
+                  onFieldChange={(f, v) => authSetters[f](v)}
+                  onSubmit={handleAuth}
+                  onSwitchMode={switchMode}
+                  isLoading={isLoading}
+                  error={authError}
+                />
               </motion.div>
             ) : (
               /* ── Test Selection Screen ── */
@@ -364,7 +214,7 @@ const Tests = () => {
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
                   {/* Kids Test */}
                   <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }}>
-                    <NeumorphicCard className="h-full hover:shadow-neu-xl transition-all duration-300">
+                    <NeumorphicCard className="h-full hover:shadow-neu-xl">
                       <div className="p-8 max-sm:p-2 h-full flex flex-col">
                         <div className="flex items-center gap-4 mb-6">
                           <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-neu-lg">
@@ -392,7 +242,7 @@ const Tests = () => {
 
                   {/* Adults Test */}
                   <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 }}>
-                    <NeumorphicCard className="h-full hover:shadow-neu-xl transition-all duration-300">
+                    <NeumorphicCard className="h-full hover:shadow-neu-xl">
                       <div className="p-8 max-sm:p-2 h-full flex flex-col">
                         <div className="flex items-center gap-4 mb-6">
                           <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-neu-lg">
@@ -420,7 +270,7 @@ const Tests = () => {
 
                   {/* Leadership Test */}
                   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
-                    <NeumorphicCard className="h-full hover:shadow-neu-xl transition-all duration-300">
+                    <NeumorphicCard className="h-full hover:shadow-neu-xl">
                       <div className="p-8 max-sm:p-2 h-full flex flex-col">
                         <div className="flex items-center gap-4 mb-6">
                           <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-neu-lg">
@@ -449,8 +299,9 @@ const Tests = () => {
 
                 <div className="mt-8 text-center">
                   <button
+                    type="button"
                     onClick={() => { signOut(auth); setUser(null); }}
-                    className="text-sm text-muted-foreground hover:text-destructive transition-colors"
+                    className="inline-flex items-center min-h-11 px-4 rounded-full text-sm text-muted-foreground hover:text-destructive transition-colors duration-200 focus-visible:outline-none focus-visible:shadow-neo-focus"
                   >
                     Sign Out
                   </button>

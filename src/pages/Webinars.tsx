@@ -27,7 +27,7 @@ import { Footer } from "@/components/layout/Footer";
 import { SectionWrapper } from "@/components/ui/section-wrapper";
 import { NeumorphicButton } from "@/components/ui/neumorphic-button";
 import { NeumorphicCard } from "@/components/ui/neumorphic-card";
-import { AnimatedHeading, AnimatedText } from "@/components/ui/animated-text";
+import { AnimatedEyebrow, AnimatedHeading, AnimatedText } from "@/components/ui/animated-text";
 import { SEO } from "@/components/SEO";
 import { routeSeo } from "@/seo/routes";
 import { trackEvent } from "@/lib/analytics";
@@ -59,13 +59,13 @@ const getInitials = (name: string): string => {
 const statusConfig = {
   upcoming: {
     label: "Upcoming",
-    textClass: "text-neo-success",
+    textClass: "text-neo-success-deep",
     bgClass: "bg-neo-base",
     dotClass: "bg-neo-success",
   },
   registration_open: {
     label: "Registration Open",
-    textClass: "text-neo-accent",
+    textClass: "text-primary-dark",
     bgClass: "bg-neo-base",
     dotClass: "bg-neo-accent",
   },
@@ -109,7 +109,7 @@ const SpeakerAvatar = ({
           className="w-full h-full rounded-full object-cover"
         />
       ) : (
-        <span className="font-bold text-neo-accent select-none">
+        <span className="font-bold text-primary-dark select-none">
           {getInitials(speaker.name)}
         </span>
       )}
@@ -236,7 +236,7 @@ const RegistrationForm = ({
       {/* Name */}
       <div>
         <label className="block text-xs font-semibold text-neo-muted uppercase tracking-widest mb-1.5">
-          Full Name <span className="text-neo-accent">*</span>
+          Full Name <span className="text-primary-dark">*</span>
         </label>
         <div className="relative">
           <User
@@ -264,7 +264,7 @@ const RegistrationForm = ({
       {/* Email */}
       <div>
         <label className="block text-xs font-semibold text-neo-muted uppercase tracking-widest mb-1.5">
-          Email Address <span className="text-neo-accent">*</span>
+          Email Address <span className="text-primary-dark">*</span>
         </label>
         <div className="relative">
           <Mail
@@ -292,7 +292,7 @@ const RegistrationForm = ({
       {/* Phone */}
       <div>
         <label className="block text-xs font-semibold text-neo-muted uppercase tracking-widest mb-1.5">
-          Phone Number <span className="text-neo-accent">*</span>
+          Phone Number <span className="text-primary-dark">*</span>
         </label>
         <div className="relative">
           <Phone
@@ -351,7 +351,7 @@ const RegistrationForm = ({
               w-full h-11 px-6 rounded-neo-btn
               neo-surface border-2 border-dashed
               border-neo-accent/40
-              text-neo-accent font-semibold text-sm
+              text-primary-dark font-semibold text-sm
               flex items-center justify-center gap-2
               opacity-70 cursor-not-allowed
               transition-all duration-300
@@ -413,7 +413,7 @@ const WebinarDetailPanel = ({
             <h4 className="font-bold text-neo-fg text-lg leading-tight">
               {webinar.speaker.name}
             </h4>
-            <p className="text-neo-accent text-sm font-medium mt-0.5">
+            <p className="text-primary-dark text-sm font-medium mt-0.5">
               {webinar.speaker.designation}
             </p>
             <p className="text-neo-muted text-sm mt-2 leading-relaxed">
@@ -479,7 +479,7 @@ const WebinarDetailPanel = ({
               key={label}
               className="flex items-start gap-3 neo-surface-sm rounded-neo-inner p-3"
             >
-              <span className="text-neo-accent mt-0.5 flex-shrink-0">{icon}</span>
+              <span className="text-primary-dark mt-0.5 flex-shrink-0">{icon}</span>
               <div>
                 <p className="text-xs text-neo-muted uppercase tracking-wider font-semibold">
                   {label}
@@ -490,7 +490,7 @@ const WebinarDetailPanel = ({
           ))}
           {webinar.prerequisites && (
             <div className="flex items-start gap-3 neo-surface-sm rounded-neo-inner p-3 sm:col-span-2">
-              <span className="text-neo-accent mt-0.5 flex-shrink-0">
+              <span className="text-primary-dark mt-0.5 flex-shrink-0">
                 <MapPin size={15} />
               </span>
               <div>
@@ -562,7 +562,7 @@ const WebinarCard = ({
       <motion.div
         className={`
           rounded-neo-card overflow-hidden cursor-pointer
-          transition-shadow duration-300
+          transition-shadow duration-300 outline-none focus-visible:shadow-neo-focus
           ${isSelected ? "neo-inset" : "neo-surface hover:shadow-neo-lifted"}
         `}
         {...reveal({
@@ -576,6 +576,16 @@ const WebinarCard = ({
           },
         })}
         onClick={onSelect}
+        role="button"
+        tabIndex={0}
+        aria-expanded={isSelected}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget) return;
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onSelect();
+          }
+        }}
       >
 
         <div className="p-6">
@@ -631,7 +641,7 @@ const WebinarCard = ({
           <div className="flex items-center justify-between">
             <span
               className={`text-xs font-semibold uppercase tracking-widest ${
-                isCompleted ? "text-neo-muted" : "text-neo-accent"
+                isCompleted ? "text-neo-muted" : "text-primary-dark"
               }`}
             >
               {isCompleted ? "View Details" : "Learn More & Register"}
@@ -643,7 +653,7 @@ const WebinarCard = ({
             >
               <ChevronDown
                 size={16}
-                className={isCompleted ? "text-neo-muted" : "text-neo-accent"}
+                className={isCompleted ? "text-neo-muted" : "text-primary-dark"}
               />
             </motion.div>
           </div>
@@ -705,10 +715,8 @@ const Webinars = () => {
       <main>
         {/* ── HERO ───────────────────────────────────────────── */}
         <div className="pt-28 pb-4">
-          <div className="container mx-auto px-4 max-w-4xl text-center">
-            <AnimatedText className="text-neo-accent text-sm uppercase tracking-widest font-semibold mb-4">
-              Live Learning Sessions
-            </AnimatedText>
+          <div className="container mx-auto px-4 max-sm:px-6 max-w-5xl text-center">
+            <AnimatedEyebrow>Live Learning Sessions</AnimatedEyebrow>
             <AnimatedHeading delay={0.1}>
               Expert{" "}
               <span className="text-gradient">Webinars</span>{" "}
@@ -736,7 +744,7 @@ const Webinars = () => {
                     setSelectedWebinarId(null);
                   }}
                   className={`
-                    relative px-7 py-2.5 rounded-full font-semibold text-sm
+                    relative inline-flex items-center min-h-11 px-7 py-2.5 rounded-full font-semibold text-sm
                     transition-all duration-300 capitalize
                     focus:outline-none focus-visible:shadow-neo-focus
                     ${
@@ -756,8 +764,8 @@ const Webinars = () => {
                       <span
                         className="
                           ml-2 inline-flex items-center justify-center
-                          w-5 h-5 rounded-full text-[10px] font-bold
-                          bg-neo-base text-neo-accent neo-inset-sm
+                          min-w-6 h-6 px-1.5 rounded-full text-xs font-bold tabular-nums
+                          bg-neo-base text-primary-dark neo-inset-sm
                         "
                       >
                         {upcomingWebinars.length}
@@ -769,7 +777,7 @@ const Webinars = () => {
                       <span
                         className="
                           ml-2 inline-flex items-center justify-center
-                          w-5 h-5 rounded-full text-[10px] font-bold
+                          min-w-6 h-6 px-1.5 rounded-full text-xs font-bold tabular-nums
                           bg-neo-base text-neo-muted neo-inset-sm
                         "
                       >
@@ -805,24 +813,32 @@ const Webinars = () => {
                     </p>
                   </div>
                 ) : (
+                  /* Wrapping rows centred, so a lone card (or a short last row) sits in
+                     the middle instead of hugging the left edge. */
                   <div
                     className={`
-                      grid gap-6
-                      ${
-                        activeTab === "past"
-                          ? "grid-cols-1 sm:grid-cols-2 max-w-3xl mx-auto opacity-80"
-                          : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-                      }
+                      flex flex-wrap justify-center gap-6 mx-auto
+                      ${activeTab === "past" ? "max-w-3xl opacity-80" : "max-w-5xl"}
                     `}
                   >
                     {displayedWebinars.map((webinar, i) => (
-                      <WebinarCard
+                      <div
                         key={webinar.id}
-                        webinar={webinar}
-                        index={i}
-                        isSelected={selectedWebinarId === webinar.id}
-                        onSelect={() => handleCardSelect(webinar.id)}
-                      />
+                        className={
+                          displayedWebinars.length === 1
+                            ? "w-full max-w-md"
+                            : `w-full sm:w-[calc((100%-1.5rem)/2)] ${
+                                activeTab === "past" ? "" : "lg:w-[calc((100%-3rem)/3)]"
+                              }`
+                        }
+                      >
+                        <WebinarCard
+                          webinar={webinar}
+                          index={i}
+                          isSelected={selectedWebinarId === webinar.id}
+                          onSelect={() => handleCardSelect(webinar.id)}
+                        />
+                      </div>
                     ))}
                   </div>
                 )}

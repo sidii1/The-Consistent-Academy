@@ -81,16 +81,17 @@ const LeadershipResults = ({
 
   const getColorForStyle = (style: LeadershipStyle) => {
     const colors = {
-      autocratic: "from-red-500 to-orange-500",
-      democratic: "from-blue-500 to-cyan-500",
-      laissezFaire: "from-emerald-500 to-green-500",
-      transformational: "from-purple-500 to-pink-500",
-      transactional: "from-amber-500 to-yellow-500",
-      servant: "from-teal-500 to-emerald-500",
-      situational: "from-indigo-500 to-blue-500",
-      coaching: "from-sky-500 to-cyan-500",
-      visionary: "from-violet-500 to-purple-500",
-      bureaucratic: "from-gray-600 to-slate-600",
+      // Shades of the brand primary only (see --primary / --primary-dark / --primary-light).
+      autocratic: "from-primary-dark to-primary",
+      democratic: "from-primary to-primary-light",
+      laissezFaire: "from-primary-dark to-primary-light",
+      transformational: "from-primary-dark to-primary",
+      transactional: "from-primary to-primary-light",
+      servant: "from-primary-dark to-primary-light",
+      situational: "from-primary-dark to-primary",
+      coaching: "from-primary to-primary-light",
+      visionary: "from-primary-dark to-primary-light",
+      bureaucratic: "from-primary-dark to-primary",
     };
     return colors[style] || "from-primary to-accent";
   };
@@ -193,7 +194,7 @@ const LeadershipResults = ({
                       <TrendingUp className="w-4 h-4 text-primary" />
                     </div>
                     <div>
-                      <h3 className="text-base font-bold text-foreground">Leadership Style Breakdown</h3>
+                      <h2 className="text-base font-bold text-foreground">Leadership Style Breakdown</h2>
                       <p className="text-xs text-muted-foreground">Key characteristics and development insights</p>
                     </div>
                   </div>
@@ -206,7 +207,7 @@ const LeadershipResults = ({
                         <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-500/20 to-green-500/20 flex items-center justify-center">
                           <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />
                         </div>
-                        <h4 className="text-m font-bold text-foreground">Key Strengths</h4>
+                        <h3 className="text-base font-bold text-foreground">Key Strengths</h3>
                       </div>
                       <div className="grid md:grid-cols-2 gap-2">
                         {dominantInfo.strengths.map((strength, index) => (
@@ -232,7 +233,7 @@ const LeadershipResults = ({
                         <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-500/20 to-orange-500/20 flex items-center justify-center">
                           <AlertCircle className="w-3.5 h-3.5 text-amber-500" />
                         </div>
-                        <h4 className="text-m font-bold text-foreground">Areas to Watch</h4>
+                        <h3 className="text-base font-bold text-foreground">Areas to Watch</h3>
                       </div>
                       <div className="grid md:grid-cols-2 gap-2">
                         {dominantInfo.limitations.map((limitation, index) => (
@@ -258,7 +259,7 @@ const LeadershipResults = ({
                         <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-500/20 to-cyan-500/20 flex items-center justify-center">
                           <Lightbulb className="w-3.5 h-3.5 text-sky-500" />
                         </div>
-                        <h4 className="text-m font-bold text-foreground">Growth Recommendations</h4>
+                        <h3 className="text-base font-bold text-foreground">Growth Recommendations</h3>
                       </div>
                       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
                         {dominantInfo.growthSuggestions.map((suggestion, index) => (
@@ -305,7 +306,7 @@ const LeadershipResults = ({
                         if (parent) {
                           parent.innerHTML = `
                             <div class="w-full h-full flex items-center justify-center">
-                              <div class="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-secondary to-secondary/80">
+                              <div class="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary-dark to-primary">
                                 ${secondaryInfo.name.split(' ').map(word => word[0]).join('')}
                               </div>
                             </div>
@@ -339,9 +340,9 @@ const LeadershipResults = ({
                     <div>
                       <div className="flex items-center gap-2 mb-2">
                         <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-secondary/20 to-secondary/10 flex items-center justify-center">
-                          <TrendingUp className="w-3.5 h-3.5 text-secondary" />
+                          <TrendingUp className="w-3.5 h-3.5 text-primary-dark" />
                         </div>
-                        <h4 className="text-sm font-bold text-foreground">Key Strengths</h4>
+                        <h3 className="text-sm font-bold text-foreground">Key Strengths</h3>
                       </div>
                       <ul className="space-y-1.5 pl-1">
                         {secondaryInfo.strengths.slice(0, 3).map((strength, index) => (
@@ -359,7 +360,7 @@ const LeadershipResults = ({
                         <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-500/20 to-cyan-500/20 flex items-center justify-center">
                           <Lightbulb className="w-3.5 h-3.5 text-sky-500" />
                         </div>
-                        <h4 className="text-sm font-bold text-foreground">Development Tips</h4>
+                        <h3 className="text-sm font-bold text-foreground">Development Tips</h3>
                       </div>
                       <ul className="space-y-1.5 pl-1">
                         {secondaryInfo.growthSuggestions.slice(0, 2).map((suggestion, index) => (
@@ -377,7 +378,7 @@ const LeadershipResults = ({
               {/* Quick Stats */}
               <NeumorphicCard>
                 <div className="p-4">
-                  <h3 className="font-bold text-foreground mb-3">Assessment Overview</h3>
+                  <h2 className="font-bold text-foreground mb-3">Assessment Overview</h2>
                   <div className="space-y-2.5">
                     <div className="flex justify-between items-center">
                       <span className="text-sm text-muted-foreground">Questions</span>
@@ -411,7 +412,7 @@ const LeadershipResults = ({
                     <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center">
                       <BarChart className="w-4 h-4 text-primary" />
                     </div>
-                    <h3 className="font-bold text-foreground">Complete Score Breakdown</h3>
+                    <h2 className="font-bold text-foreground">Complete Score Breakdown</h2>
                   </div>
                   <div className="text-xs text-muted-foreground">
                     {sortedStyles.length} Leadership Styles
@@ -434,7 +435,7 @@ const LeadershipResults = ({
                         className="flex items-center gap-3"
                       >
                         <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center flex-shrink-0">
-                          <div className={`text-xs font-bold ${isTop2 ? (index === 0 ? 'text-primary' : 'text-secondary') : 'text-muted-foreground'}`}>
+                          <div className={`text-xs font-bold ${isTop2 ? (index === 0 ? 'text-primary' : 'text-primary-dark') : 'text-muted-foreground'}`}>
                             {index + 1}
                           </div>
                         </div>

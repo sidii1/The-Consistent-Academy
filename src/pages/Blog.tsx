@@ -42,6 +42,7 @@ import { NeumorphicButton } from "@/components/ui/neumorphic-button";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { SEO } from "@/components/SEO";
 import { routeSeo } from "@/seo/routes";
+import { htmlToText } from "@/lib/htmlText";
 
 interface BlogPost {
   id: string;
@@ -68,21 +69,6 @@ const MAX_IMAGE_MB = 10;
 const DRAFT_KEY = "tca_blog_draft_v1";
 
 const EMPTY_FORM: BlogFormData = { title: "", content: "", author: "" };
-
-const BLOCK_SELECTOR =
-  "p,div,h1,h2,h3,h4,h5,h6,li,ul,ol,blockquote,pre,section,article,header,footer,figure,figcaption,table,tr,td,th,hr,br";
-
-/**
- * Plain text of an HTML string. DOMParser never executes scripts or loads images (innerHTML on a
- * detached div does). A text-node space is appended after every block element so adjacent
- * paragraphs don't run together ("10 daysPreparing"); nothing is ever written back as HTML.
- */
-const htmlToText = (html: string): string => {
-  const { body } = new DOMParser().parseFromString(html || "", "text/html");
-  body.querySelectorAll("script,style,template,noscript").forEach((el) => el.remove());
-  body.querySelectorAll(BLOCK_SELECTOR).forEach((el) => el.after(body.ownerDocument.createTextNode(" ")));
-  return (body.textContent ?? "").replace(/\s+/g, " ").trim();
-};
 
 const readMinutes = (html: string): number => {
   const words = htmlToText(html).split(/\s+/).filter(Boolean).length;
@@ -349,9 +335,9 @@ const Blog: React.FC = () => {
               transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
               className="text-center mb-10"
             >
-              <p className="text-neo-accent text-sm uppercase tracking-widest font-semibold mb-3">Community</p>
+              <p className="text-primary-dark text-sm uppercase tracking-widest font-semibold mb-3">Community</p>
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-neo-fg mb-4">
-                Community <span className="text-neo-accent">Blogs</span>
+                Community <span className="text-primary-dark">Blogs</span>
               </h1>
               <p className="text-neo-muted max-w-xl mx-auto">
                 Share insights, stories and learning experiences ✨
@@ -370,7 +356,7 @@ const Blog: React.FC = () => {
                   {isAdmin && (
                     <Link
                       to="/admin/blogs"
-                      className="inline-flex items-center justify-center gap-2.5 h-11 px-9 rounded-neo-btn neo-surface font-semibold text-neo-accent-deep transition-all hover:shadow-neo-lifted hover:-translate-y-0.5 active:neo-inset focus-visible:outline-none focus-visible:shadow-neo-focus"
+                      className="inline-flex items-center justify-center gap-2.5 h-11 px-9 rounded-neo-btn neo-surface font-semibold text-neo-accent-deep transition-[box-shadow,transform] duration-200 hover:shadow-neo-lifted hover:-translate-y-0.5 active:neo-inset focus-visible:outline-none focus-visible:shadow-neo-focus"
                     >
                       <Shield className="w-5 h-5" />
                       Admin Dashboard
@@ -442,7 +428,7 @@ const Blog: React.FC = () => {
                           type="button"
                           onClick={removeImage}
                           aria-label="Remove cover image"
-                          className="absolute top-4 right-4 p-2 rounded-full neo-surface-sm text-neo-fg transition-all hover:text-neo-accent active:neo-inset-sm focus-visible:outline-none focus-visible:shadow-neo-focus"
+                          className="absolute top-4 right-4 w-11 h-11 inline-flex items-center justify-center rounded-full neo-surface-sm text-neo-fg transition-[color,box-shadow] duration-200 hover:text-neo-accent active:neo-inset-sm focus-visible:outline-none focus-visible:shadow-neo-focus"
                         >
                           <X className="w-4 h-4" />
                         </button>
@@ -585,7 +571,8 @@ const Blog: React.FC = () => {
                         viewport: { once: true, amount: 0.1 },
                         transition: { delay: (index % 3) * 0.08, duration: 0.5 },
                       })}
-                      className="group neo-surface rounded-neo-card p-6 max-sm:p-5 flex flex-col transition-all duration-300 hover:shadow-neo-lifted hover:-translate-y-0.5"
+                      // Shadow only: framer leaves an inline transform after the reveal, so a CSS hover translate never applied.
+                      className="group neo-surface rounded-neo-card p-6 max-sm:p-5 flex flex-col transition-shadow duration-200 hover:shadow-neo-lifted"
                     >
                       {blog.coverImageUrl && (
                         <div className="neo-inset rounded-neo-inner p-1.5 mb-5">

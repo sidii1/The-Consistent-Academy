@@ -1,7 +1,9 @@
+import { KeyboardEvent, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { reveal } from "@/lib/device";
+import { cn } from "@/lib/utils";
 import { AnimatedHeading, AnimatedText } from "@/components/ui/animated-text";
-import { TeamMemberCard, TeamMember } from "./TeamMemberCard";
+import { TeamMember } from "./TeamMemberCard";
 
 export const advisoryBoardMembers: TeamMember[] = [
   {
@@ -41,7 +43,33 @@ export const advisoryBoardMembers: TeamMember[] = [
   },
 ];
 
+/**
+ * Board of Visionaries, tablet / desktop (phones use PeopleTabsMobile).
+ *
+ * Master-detail: a list of the five members on the left (photo, name, title),
+ * the selected member's full profile on the right. Every bio is reachable with
+ * one click or keypress and nothing hides behind hover. All five panels are
+ * stacked in one grid cell, so the section keeps the height of the longest bio
+ * and does not jump when the selection changes.
+ */
 export const AdvisoryBoard = () => {
+  const [active, setActive] = useState(0);
+  const buttonsRef = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const onListKey = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const last = advisoryBoardMembers.length - 1;
+    const next =
+      e.key === "ArrowDown" ? (index === last ? 0 : index + 1)
+      : e.key === "ArrowUp" ? (index === 0 ? last : index - 1)
+      : e.key === "Home" ? 0
+      : e.key === "End" ? last
+      : null;
+    if (next === null) return;
+    e.preventDefault();
+    setActive(next);
+    buttonsRef.current[next]?.focus();
+  };
+
   return (
     <div id="visionaries" className="mt-20 relative scroll-mt-24">
       {/* Background decorative glow */}
@@ -51,7 +79,7 @@ export const AdvisoryBoard = () => {
       </div>
 
       {/* Section Header */}
-      <div className="text-center mb-12">
+      <div className="text-center mb-10">
         <motion.div
           {...reveal({
             initial: { opacity: 0, y: 20 },
@@ -74,14 +102,119 @@ export const AdvisoryBoard = () => {
         </motion.div>
       </div>
 
-      <div className="space-y-6 md:space-y-8 max-w-5xl mx-auto">
-        {advisoryBoardMembers.map((member, index) => (
-          <TeamMemberCard key={member.id} member={member} variant="spread" index={index} />
-        ))}
-      </div>
+      <motion.div
+        className="grid gap-8 md:grid-cols-[16rem_1fr] lg:grid-cols-[19rem_1fr] max-w-6xl mx-auto items-start"
+        {...reveal({
+          initial: { opacity: 0, y: 24 },
+          whileInView: { opacity: 1, y: 0 },
+          viewport: { once: true, margin: "-60px" },
+          transition: { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] },
+        })}
+      >
+        {/* Master: member list. Raised = available, pressed in = selected. */}
+        <ul className="flex flex-col gap-3" aria-label="Board members">
+          {advisoryBoardMembers.map((member, index) => {
+            const selected = index === active;
+            return (
+              <li key={member.id}>
+                <button
+                  ref={(el) => (buttonsRef.current[index] = el)}
+                  type="button"
+                  id={`visionary-tab-${member.id}`}
+                  aria-controls={`visionary-panel-${member.id}`}
+                  aria-pressed={selected}
+                  onClick={() => setActive(index)}
+                  onKeyDown={(e) => onListKey(e, index)}
+                  className={cn(
+                    "group flex w-full min-h-[4.5rem] items-center gap-3 rounded-neo-btn p-2.5 pr-4 text-left",
+                    "transition-shadow duration-150 motion-reduce:transition-none",
+                    "focus-visible:outline-none focus-visible:shadow-neo-focus",
+                    selected ? "neo-inset" : "neo-surface-sm hover:shadow-neo-flat",
+                  )}
+                >
+                  <span className="block h-14 w-14 shrink-0 overflow-hidden rounded-neo-inner neo-inset-sm p-0.5">
+                    <img
+                      src={member.photo}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full rounded-[10px] object-cover object-top"
+                    />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span
+                      className={cn(
+                        "block font-display text-[0.95rem] font-bold leading-snug",
+                        selected ? "text-neo-accent-deep" : "text-neo-fg",
+                      )}
+                    >
+                      {member.name}
+                    </span>
+                    <span className="mt-0.5 block text-xs font-medium leading-snug text-neo-muted line-clamp-2">
+                      {member.designation}
+                    </span>
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "h-2 w-2 shrink-0 rounded-full transition-colors duration-150 motion-reduce:transition-none",
+                      selected ? "bg-neo-accent" : "bg-transparent",
+                    )}
+                  />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+
+        {/* Detail: every profile sits in the same grid cell; only the selected one is visible. */}
+        <div className="grid rounded-neo-card bg-neo-base shadow-neo-flat" aria-live="polite">
+          {advisoryBoardMembers.map((member, index) => {
+            const selected = index === active;
+            return (
+              <article
+                key={member.id}
+                id={`visionary-panel-${member.id}`}
+                aria-labelledby={`visionary-name-${member.id}`}
+                aria-hidden={!selected}
+                className={cn(
+                  "[grid-area:1/1] grid grid-cols-[7.5rem_1fr] content-start gap-x-6 gap-y-5 p-7",
+                  "xl:grid-cols-[13rem_1fr] xl:gap-x-8 xl:p-9",
+                  "transition-opacity duration-200 motion-reduce:transition-none",
+                  selected ? "visible opacity-100" : "invisible opacity-0",
+                )}
+              >
+                <div className="self-start overflow-hidden rounded-neo-card neo-inset p-1.5 xl:row-span-2">
+                  <img
+                    src={member.photo}
+                    alt={member.name}
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[4/5] w-full rounded-neo-btn object-cover object-[50%_20%]"
+                  />
+                </div>
+                <header className="min-w-0 self-center xl:self-start">
+                  <h3
+                    id={`visionary-name-${member.id}`}
+                    className="font-display text-2xl lg:text-[1.7rem] font-bold leading-tight text-neo-fg"
+                  >
+                    {member.name}
+                  </h3>
+                  <p className="mt-1.5 text-sm lg:text-base font-medium text-neo-accent-deep">
+                    {member.designation}
+                  </p>
+                  <div className="mt-4 h-px w-12 bg-neo-accent/40" aria-hidden="true" />
+                </header>
+                <p className="col-span-2 xl:col-span-1 xl:col-start-2 text-neo-fg/80 leading-relaxed text-[0.95rem] max-w-prose">
+                  {member.bio ?? member.description}
+                </p>
+              </article>
+            );
+          })}
+        </div>
+      </motion.div>
     </div>
   );
 };
 
 export default AdvisoryBoard;
-

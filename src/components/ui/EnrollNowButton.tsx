@@ -62,11 +62,13 @@ const EnrollNowButton: React.FC<EnrollNowButtonProps> = ({ to, ...props }) => {
   return (
     <StyledWrapper>
       {to ? (
-        <Link to={to} aria-label={label} className={`button ${props.className || ''}`}>
+        <Link to={to} className={`button ${props.className || ''}`}>
+          <span className="sr-only">{label}</span>
           {inner}
         </Link>
       ) : (
-        <button {...props} aria-label={label} className={`button ${props.className || ''}`} type={props.type || 'button'}>
+        <button {...props} aria-label={undefined} className={`button ${props.className || ''}`} type={props.type || 'button'}>
+          <span className="sr-only">{label}</span>
           {inner}
         </button>
       )}
@@ -123,7 +125,7 @@ const StyledWrapper = styled.div`
   }
   .bg::before {
     filter: blur(4px);
-    transition: all 0.3s ease;
+    transition: box-shadow 0.2s ease, filter 0.2s ease, opacity 0.2s ease;
     /* Neumorphic soft shadows: outer drop shadow and lighter glow combination */
     box-shadow:
       6px 6px 14px 0px rgba(45, 15, 66, 0.7), 
@@ -142,7 +144,7 @@ const StyledWrapper = styled.div`
       var(--purple-400) 100%
     );
     position: relative;
-    transition: all 0.3s ease;
+    transition: transform 0.2s ease;
   }
 
   .outline {
@@ -152,7 +154,7 @@ const StyledWrapper = styled.div`
     opacity: 0;
     outline: none;
     border-radius: inherit;
-    transition: all 0.4s ease;
+    transition: opacity 0.25s ease;
   }
   .outline::before {
     content: "";
@@ -182,7 +184,7 @@ const StyledWrapper = styled.div`
     gap: 16px;
     border-radius: calc(var(--radius) * 0.85);
     font-weight: 600;
-    transition: all 0.3s ease;
+    transition: box-shadow 0.2s ease;
     background: linear-gradient(
       to bottom,
       var(--purple-300) 0%,
@@ -208,7 +210,7 @@ const StyledWrapper = styled.div`
   }
 
   .char {
-    transition: all 0.3s ease;
+    transition: opacity 0.2s ease;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -266,7 +268,7 @@ const StyledWrapper = styled.div`
     transform-origin: center right;
     width: 14px;
     border-radius: 15px;
-    transition: all 0.3s ease;
+    transition: transform 0.2s ease;
   }
   .icon div {
     position: relative;
@@ -414,6 +416,22 @@ const StyledWrapper = styled.div`
 
   .button:focus .char.state-2 span::after {
     animation: charAppear 1s ease backwards calc(var(--i) * 0.03s);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .button *,
+    .button *::before,
+    .button *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+    .button:hover .wrap {
+      transform: none;
+    }
+    /* The "Join Now" swap is animation-driven; without motion keep the resting label only. */
+    .char.state-2 {
+      visibility: hidden;
+    }
   }
 
   @keyframes spin {

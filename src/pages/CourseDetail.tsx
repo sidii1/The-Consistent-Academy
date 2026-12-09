@@ -97,20 +97,20 @@ const CourseDetail = () => {
             <div className="grid md:grid-cols-5 gap-8 items-start">
               <div className="md:col-span-3">
                 <h1 className="text-3xl md:text-4xl font-bold text-neo-fg leading-tight">{entry.title}</h1>
-                {entry.subtitle && <p className="text-lg text-neo-accent mt-2">{entry.subtitle}</p>}
+                {entry.subtitle && <p className="text-lg text-primary-dark mt-2">{entry.subtitle}</p>}
                 <p className="text-neo-muted mt-4 leading-relaxed">{entry.description}</p>
 
                 <div className="flex flex-wrap items-center gap-3 mt-5 text-sm">
-                  <span className="neo-inset-sm rounded-full inline-flex items-center gap-1.5 px-3 py-1 font-semibold text-neo-accent">
+                  <span className="neo-inset-sm rounded-full inline-flex items-center gap-1.5 px-3 py-1 font-semibold text-primary-dark">
                     <Clock size={14} /> {entry.duration}
                   </span>
                   {pro && (
-                    <span className="neo-inset-sm rounded-full px-3 py-1 font-semibold text-neo-accent">
+                    <span className="neo-inset-sm rounded-full px-3 py-1 font-semibold text-primary-dark">
                       {pro.modules} Modules
                     </span>
                   )}
                   {kid && (
-                    <span className="neo-inset-sm rounded-full inline-flex items-center gap-1.5 px-3 py-1 font-semibold text-neo-accent">
+                    <span className="neo-inset-sm rounded-full inline-flex items-center gap-1.5 px-3 py-1 font-semibold text-primary-dark">
                       <Wifi size={14} /> Online
                     </span>
                   )}
@@ -190,7 +190,7 @@ const CourseDetail = () => {
                     <NeumorphicCard key={m.title} className="p-5">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <h3 className="text-lg font-semibold text-neo-fg">{m.title}</h3>
-                        {m.duration && <span className="text-sm text-neo-accent font-semibold">{m.duration}</span>}
+                        {m.duration && <span className="text-sm text-primary-dark font-semibold">{m.duration}</span>}
                       </div>
                       <ul className="mt-3 list-disc pl-5 space-y-1 text-neo-muted text-sm">
                         {m.topics.map((t) => (

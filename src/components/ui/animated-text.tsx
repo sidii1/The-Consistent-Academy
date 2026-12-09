@@ -30,6 +30,21 @@ export const AnimatedText = ({
   );
 };
 
+/**
+ * The one eyebrow style: the small uppercase label above a section heading.
+ * `primary-dark` (#5914D2) keeps the lavender cue and passes AA for small text on the
+ * clay ground (~6.7:1) and on the purple-tinted section backgrounds (~5.9:1);
+ * `text-neo-accent` is only ~3.7:1 there.
+ */
+export const EYEBROW_CLASS = "text-primary-dark text-sm font-semibold uppercase tracking-widest";
+
+/** Section eyebrow that reveals like AnimatedText. Spacing below defaults to mb-3. */
+export const AnimatedEyebrow = ({ children, className, delay = 0 }: Omit<AnimatedTextProps, "as">) => (
+  <AnimatedText className={cn(EYEBROW_CLASS, "mb-3", className)} delay={delay}>
+    {children}
+  </AnimatedText>
+);
+
 export const AnimatedHeading = ({
   children,
   className,

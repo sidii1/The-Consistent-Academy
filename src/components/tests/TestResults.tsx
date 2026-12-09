@@ -365,7 +365,7 @@ const TestResults = ({
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.3 }}
                 onClick={() => setShowAIReview(true)}
-                className="mb-6 min-h-11 px-6 py-3 rounded-neo-btn font-medium text-white bg-gradient-to-r from-primary to-accent shadow-neu-lg hover:shadow-neu-xl focus-visible:outline-none focus-visible:shadow-neo-focus transition-shadow duration-300 flex items-center gap-2 mx-auto"
+                className="mb-6 min-h-11 px-6 py-3 rounded-neo-btn font-medium text-white bg-gradient-to-r from-primary to-accent shadow-neu-lg hover:shadow-neu-xl focus-visible:outline-none focus-visible:shadow-neo-focus transition-shadow duration-200 flex items-center gap-2 mx-auto"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
               >

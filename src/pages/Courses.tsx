@@ -72,7 +72,7 @@ const Courses = () => {
             onClick={() => setAudience("professional")}
             className={cn(
               "min-h-11 text-sm sm:text-xl font-bold transition-colors duration-300",
-              audience === "professional" ? "text-neo-accent" : "text-neo-muted hover:text-neo-fg",
+              audience === "professional" ? "text-primary-dark" : "text-neo-muted hover:text-neo-fg",
             )}
           >
             Professional Courses
@@ -94,7 +94,7 @@ const Courses = () => {
             onClick={() => setAudience("kids")}
             className={cn(
               "min-h-11 text-sm sm:text-xl font-bold transition-colors duration-300",
-              audience === "kids" ? "text-neo-accent" : "text-neo-muted hover:text-neo-fg",
+              audience === "kids" ? "text-primary-dark" : "text-neo-muted hover:text-neo-fg",
             )}
           >
             Kids Courses
@@ -177,7 +177,7 @@ const Courses = () => {
                 <Clock size={14} />
                 {course.duration}
               </span>
-              <span className="inline-flex items-center gap-1.5 neo-inset rounded-full px-2.5 py-0.5 text-xs font-semibold text-neo-accent">
+              <span className="inline-flex items-center gap-1.5 neo-inset rounded-full px-2.5 py-0.5 text-xs font-semibold text-primary-dark">
                 <Wifi size={12} />
                 Online
               </span>

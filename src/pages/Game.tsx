@@ -30,7 +30,7 @@ const Game = () => (
             <div className="neo-inset rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-5">
               <Gamepad2 size={36} className="text-neo-accent" />
             </div>
-            <p className="inline-flex items-center gap-2 text-neo-accent font-bold uppercase tracking-widest text-sm">
+            <p className="inline-flex items-center gap-2 text-primary-dark font-bold uppercase tracking-widest text-sm">
               <Sparkles size={14} /> Coming soon
             </p>
             <p className="text-neo-muted text-sm mt-3">

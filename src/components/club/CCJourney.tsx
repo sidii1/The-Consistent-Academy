@@ -1,7 +1,8 @@
 import React from "react";
 import { motion } from "framer-motion";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { reveal } from "@/lib/device";
-import { CalendarCheck, Mic2, Users, Trophy } from "lucide-react";
+import { CalendarCheck, Mic2, Users, Trophy, Maximize2, X } from "lucide-react";
 
 /**
  * CC Club landing: "Consistent Communicator's Path" illustration, the weekly
@@ -24,7 +25,7 @@ const LEVELS = [
     subtitle: "Clarity, Fluency & Effective Communication",
     body: "Move beyond speaking to communicating with clarity and purpose. Learners develop structured expression, active listening, conversational skills, and the ability to communicate effectively in everyday and formal situations.",
     milestone: "I can communicate clearly and effectively.",
-    color: "hsl(30 80% 60%)",
+    color: "hsl(30 80% 63%)",
   },
   {
     n: 3,
@@ -32,7 +33,7 @@ const LEVELS = [
     subtitle: "Persuasion, Argumentation & Performance",
     body: "Develop the ability to present convincing arguments, defend opinions, participate in debates, and respond confidently under pressure. Learners strengthen critical thinking, persuasive language, and spontaneous speaking.",
     milestone: "I can persuade, argue, and perform under pressure.",
-    color: "hsl(12 65% 58%)",
+    color: "hsl(12 70% 66%)",
   },
   {
     n: 4,
@@ -40,7 +41,7 @@ const LEVELS = [
     subtitle: "Leadership Communication & Influence",
     body: "Master the art of inspiring and influencing audiences. Learners develop advanced public speaking, storytelling, presentation skills, audience engagement, and leadership presence.",
     milestone: "I can inspire, lead, and influence audiences.",
-    color: "hsl(340 38% 58%)",
+    color: "hsl(340 45% 68%)",
   },
   {
     n: 5,
@@ -48,7 +49,7 @@ const LEVELS = [
     subtitle: "Communication Excellence & Mentorship",
     body: "Achieve an exceptional level of communication competence through advanced speaking opportunities, competitive platforms, mentoring, and leadership roles. Learners become role models who guide others and represent the Consistent Communicators Club.",
     milestone: "I can compete at an exceptional level, mentor others, and represent the CC Club.",
-    color: "hsl(285 30% 60%)",
+    color: "hsl(285 32% 70%)",
   },
 ];
 
@@ -57,6 +58,122 @@ const MEETING_PARTS = [
   { icon: <Users size={16} />, title: "Speaking Activities", text: "Group discussions, role plays, extempore and games." },
   { icon: <Trophy size={16} />, title: "Competitions", text: "Inter-departmental / inter-college speech competitions." },
 ];
+
+const PATH_SRC = "/consistent%20communicator's%20path.webp";
+const PATH_ALT =
+  "Consistent Communicator's Path: Base Camp, The Ascent, High Camp, The Summit and Beyond the Summit";
+
+/**
+ * The path illustration has small hand-lettered labels that are unreadable at phone width, so the
+ * image is a button that opens it full-screen at its real size (pan / pinch to read). The same
+ * information is also in the "Five Levels" list below, so nothing is lost if it isn't opened.
+ */
+const PathIllustration: React.FC = () => (
+  <DialogPrimitive.Root>
+    <DialogPrimitive.Trigger
+      style={{
+        display: "block",
+        width: "100%",
+        padding: 0,
+        border: "none",
+        background: "none",
+        cursor: "zoom-in",
+        borderRadius: 16,
+        position: "relative",
+      }}
+    >
+      <img
+        src={PATH_SRC}
+        alt={PATH_ALT}
+        width={1400}
+        height={1183}
+        style={{ width: "min(100%, 800px)", display: "block", margin: "0 auto", height: "auto" }}
+        loading="lazy"
+      />
+      <span
+        aria-hidden="true"
+        className="md:!hidden"
+        style={{
+          position: "absolute",
+          right: 8,
+          bottom: 8,
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 6,
+          padding: "6px 12px",
+          borderRadius: 999,
+          background: "var(--cc-bg)",
+          boxShadow: "var(--cc-neu-sm)",
+          color: "var(--cc-text)",
+          fontSize: "0.8rem",
+          fontWeight: 600,
+        }}
+      >
+        <Maximize2 size={14} /> Tap to zoom
+      </span>
+    </DialogPrimitive.Trigger>
+    <DialogPrimitive.Portal>
+      <DialogPrimitive.Overlay style={{ position: "fixed", inset: 0, zIndex: 80, background: "rgba(10, 9, 18, 0.85)" }} />
+      <DialogPrimitive.Content
+        // The portal renders outside the club page, so re-apply the scope for the --cc-* tokens.
+        className="cc-club-scope"
+        data-lenis-prevent
+        style={{ position: "fixed", inset: 0, zIndex: 81, minHeight: 0, background: "transparent", display: "flex", flexDirection: "column" }}
+      >
+        <DialogPrimitive.Title className="sr-only">The Consistent Communicator&apos;s Path</DialogPrimitive.Title>
+        <DialogPrimitive.Description className="sr-only">
+          Full-size illustration. Scroll or pinch to explore; the five levels are also listed on the page.
+        </DialogPrimitive.Description>
+        <div
+          style={{
+            flex: 1,
+            overflow: "auto",
+            overscrollBehavior: "contain",
+            touchAction: "pan-x pan-y pinch-zoom",
+            display: "flex",
+            padding: "72px 16px 24px",
+          }}
+        >
+          <img
+            src={PATH_SRC}
+            alt={PATH_ALT}
+            width={1400}
+            height={1183}
+            // Phones: 1100px wide so the hand-lettered labels are legible (pan to read).
+            // md+: fit the whole illustration in the window (1.183 = 1400 / 1183 aspect).
+            className="w-[1100px] md:w-[min(100%,1400px,calc((100dvh_-_96px)*1.183))]"
+            style={{
+              maxWidth: "none",
+              height: "auto",
+              margin: "auto",
+              background: "#F1E6D8",
+              borderRadius: 20,
+              padding: 12,
+              boxSizing: "border-box",
+            }}
+          />
+        </div>
+        <DialogPrimitive.Close
+          aria-label="Close illustration"
+          className="cc-btn-ghost"
+          style={{
+            position: "absolute",
+            top: 14,
+            right: 14,
+            width: 44,
+            height: 44,
+            borderRadius: "50%",
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <X size={20} aria-hidden="true" />
+        </DialogPrimitive.Close>
+      </DialogPrimitive.Content>
+    </DialogPrimitive.Portal>
+  </DialogPrimitive.Root>
+);
 
 const CCJourney: React.FC = () => (
   <section id="cc-journey" style={{ padding: "72px 20px", maxWidth: 1100, margin: "0 auto" }}>
@@ -89,12 +206,7 @@ const CCJourney: React.FC = () => (
         marginBottom: 48,
       }}
     >
-      <img
-        src="/consistent%20communicator's%20path.webp"
-        alt="Consistent Communicator's Path: Base Camp, The Ascent, High Camp, The Summit and Beyond the Summit"
-        style={{ width: "80%", maxWidth: 800, display: "block", margin: "0 auto", height: "auto" }}
-        loading="lazy"
-      />
+      <PathIllustration />
     </motion.div>
 
     {/* Weekly offline meeting */}

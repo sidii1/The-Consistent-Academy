@@ -23,13 +23,16 @@ const COLLEGES = ["iFEEL"];
 
 interface FieldProps {
   label: string;
+  /** id of the control this label names (labels must be programmatically associated). */
+  htmlFor: string;
   icon: React.ReactNode;
   children: React.ReactNode;
 }
 
-const Field: React.FC<FieldProps> = ({ label, icon, children }) => (
+const Field: React.FC<FieldProps> = ({ label, htmlFor, icon, children }) => (
   <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
     <label
+      htmlFor={htmlFor}
       style={{
         fontSize: "0.78rem",
         fontWeight: 600,
@@ -239,7 +242,7 @@ const CCAuthForm: React.FC<CCAuthFormProps> = ({ onSignedUp }) => {
                     cursor: "pointer",
                     fontSize: "0.85rem",
                     fontWeight: 600,
-                    transition: "all 250ms cubic-bezier(0.16, 1, 0.3, 1)",
+                    transition: "background 200ms ease, color 200ms ease, box-shadow 200ms ease",
                     background: active ? "var(--cc-grad-accent)" : "transparent",
                     color: active ? "#F0EDFF" : "var(--cc-text-muted)",
                     boxShadow: active ? "var(--cc-neu-sm)" : "none",
@@ -264,8 +267,10 @@ const CCAuthForm: React.FC<CCAuthFormProps> = ({ onSignedUp }) => {
                   style={{ overflow: "hidden", display: "flex", flexDirection: "column", gap: "1.1rem" }}
                 >
                   {/* Name */}
-                  <Field label="Full Name" icon={<User size={13} />}>
+                  <Field label="Full Name" htmlFor="cc-auth-name" icon={<User size={13} />}>
                     <input
+                      id="cc-auth-name"
+                      autoComplete="name"
                       type="text"
                       placeholder="Your full name"
                       value={name}
@@ -277,8 +282,9 @@ const CCAuthForm: React.FC<CCAuthFormProps> = ({ onSignedUp }) => {
                   </Field>
 
                   {/* College */}
-                  <Field label="College" icon={<Building2 size={13} />}>
+                  <Field label="College" htmlFor="cc-auth-college" icon={<Building2 size={13} />}>
                     <select
+                      id="cc-auth-college"
                       value={college}
                       onChange={(e) => setCollege(e.target.value)}
                       style={{ ...inputStyle, cursor: "pointer" }}
@@ -294,8 +300,9 @@ const CCAuthForm: React.FC<CCAuthFormProps> = ({ onSignedUp }) => {
                   </Field>
 
                   {/* Role */}
-                  <Field label="Role" icon={<Shield size={13} />}>
+                  <Field label="Role" htmlFor="cc-auth-role" icon={<Shield size={13} />}>
                     <select
+                      id="cc-auth-role"
                       value={role}
                       onChange={(e) => setRole(e.target.value as CCRole)}
                       style={{ ...inputStyle, cursor: "pointer" }}
@@ -314,8 +321,10 @@ const CCAuthForm: React.FC<CCAuthFormProps> = ({ onSignedUp }) => {
             </AnimatePresence>
 
             {/* Email */}
-            <Field label="Email" icon={<Mail size={13} />}>
+            <Field label="Email" htmlFor="cc-auth-email" icon={<Mail size={13} />}>
               <input
+                id="cc-auth-email"
+                autoComplete="email"
                 type="email"
                 placeholder="you@example.com"
                 value={email}
@@ -327,9 +336,11 @@ const CCAuthForm: React.FC<CCAuthFormProps> = ({ onSignedUp }) => {
             </Field>
 
             {/* Password */}
-            <Field label="Password" icon={<Lock size={13} />}>
+            <Field label="Password" htmlFor="cc-auth-password" icon={<Lock size={13} />}>
               <div style={{ position: "relative" }}>
                 <input
+                  id="cc-auth-password"
+                  autoComplete={isLogin ? "current-password" : "new-password"}
                   type={showPassword ? "text" : "password"}
                   placeholder="Min. 6 characters"
                   value={password}
@@ -400,6 +411,11 @@ const CCAuthForm: React.FC<CCAuthFormProps> = ({ onSignedUp }) => {
                 fontWeight: 600,
                 cursor: "pointer",
                 fontSize: "0.78rem",
+                display: "inline-flex",
+                alignItems: "center",
+                minHeight: "44px",
+                padding: "0 6px",
+                borderRadius: "8px",
               }}
             >
               {isLogin ? "Sign Up" : "Sign In"}

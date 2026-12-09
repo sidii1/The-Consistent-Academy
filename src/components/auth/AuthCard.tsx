@@ -1,0 +1,179 @@
+import React, { useId } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { Mail, Lock, LogIn, UserPlus, User, Building2, Loader2 } from "lucide-react";
+import { NeumorphicButton } from "@/components/ui/neumorphic-button";
+import { cn } from "@/lib/utils";
+
+/**
+ * Shared email/password sign-in + registration card (light neumorphic system).
+ * Used by /login and the /tests sign-in gate so both screens look and read the same.
+ * Purely presentational: the parent owns state and the Firebase calls.
+ */
+
+export type AuthField = "name" | "company" | "email" | "password";
+
+export interface AuthCardProps {
+  isRegistering: boolean;
+  values: Record<AuthField, string>;
+  onFieldChange: (field: AuthField, value: string) => void;
+  onSubmit: () => void;
+  onSwitchMode: () => void;
+  isLoading?: boolean;
+  /** Inline error (announced to screen readers). Omit if the parent reports errors another way. */
+  error?: string;
+  className?: string;
+}
+
+// Carved into the surface; focus = accent ring, never a border (DESIGN.md › Community Blog).
+const fieldClass =
+  "w-full min-h-12 px-5 py-3 rounded-neo-btn bg-neo-base neo-inset text-base text-neo-fg placeholder:text-neo-placeholder outline-none transition-shadow duration-200 focus-visible:shadow-neo-focus";
+
+const labelClass = "text-sm font-semibold text-neo-fg flex items-center gap-2";
+
+export const AuthCard: React.FC<AuthCardProps> = ({
+  isRegistering,
+  values,
+  onFieldChange,
+  onSubmit,
+  onSwitchMode,
+  isLoading = false,
+  error,
+  className,
+}) => {
+  const uid = useId();
+  const id = (f: AuthField) => `${uid}-${f}`;
+  const errorId = `${uid}-error`;
+  const reduceMotion = useReducedMotion();
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isLoading) onSubmit();
+  };
+
+  const field = (
+    f: AuthField,
+    label: string,
+    icon: React.ReactNode,
+    props: React.InputHTMLAttributes<HTMLInputElement>,
+  ) => (
+    <div className="space-y-2">
+      <label htmlFor={id(f)} className={labelClass}>
+        {icon}
+        {label}
+      </label>
+      <input
+        id={id(f)}
+        name={f}
+        value={values[f]}
+        onChange={(e) => onFieldChange(f, e.target.value)}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
+        className={fieldClass}
+        {...props}
+      />
+    </div>
+  );
+
+  const iconClass = "w-4 h-4 text-neo-accent-mid";
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      aria-busy={isLoading || undefined}
+      className={cn("w-full max-w-md mx-auto neo-surface rounded-neo-card p-8 max-sm:p-5 space-y-5", className)}
+    >
+      <div className="text-center">
+        <div className="w-16 h-16 mx-auto mb-4 rounded-full neo-inset flex items-center justify-center text-primary-dark">
+          {isRegistering ? <UserPlus className="w-7 h-7" aria-hidden="true" /> : <LogIn className="w-7 h-7" aria-hidden="true" />}
+        </div>
+        <h1 className="text-3xl font-bold tracking-tight text-neo-fg">
+          {isRegistering ? "Create Account" : "Welcome Back"}
+        </h1>
+        <p className="text-neo-muted text-sm mt-1">
+          {isRegistering ? "Register to get started" : "Sign in to continue"}
+        </p>
+      </div>
+
+      <AnimatePresence initial={false}>
+        {isRegistering && (
+          <motion.div
+            key="register-fields"
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            animate={reduceMotion ? { opacity: 1 } : { opacity: 1, height: "auto" }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.2 }}
+            // Padding gives the inset fields' shadows room inside the clipped wrapper.
+            // (py-2 is cancelled out by !mt-3 / !-mb-2 so the vertical rhythm stays at space-y-5.)
+            className="space-y-5 overflow-hidden -mx-3 px-3 py-2 !mt-3 !-mb-2"
+          >
+            {field("name", "Full Name", <User className={iconClass} aria-hidden="true" />, {
+              type: "text",
+              placeholder: "Enter your full name",
+              autoComplete: "name",
+              required: true,
+            })}
+            {field("company", "Company / Organisation", <Building2 className={iconClass} aria-hidden="true" />, {
+              type: "text",
+              placeholder: "Enter your company name",
+              autoComplete: "organization",
+              required: true,
+            })}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {field("email", "Email Address", <Mail className={iconClass} aria-hidden="true" />, {
+        type: "email",
+        placeholder: "Enter your email",
+        autoComplete: "email",
+        inputMode: "email",
+        required: true,
+      })}
+      {field("password", "Password", <Lock className={iconClass} aria-hidden="true" />, {
+        type: "password",
+        placeholder: "Enter your password",
+        autoComplete: isRegistering ? "new-password" : "current-password",
+        required: true,
+      })}
+
+      {error && (
+        <p id={errorId} role="alert" className="rounded-neo-inner neo-inset-sm px-4 py-3 text-sm font-medium text-red-700">
+          {error}
+        </p>
+      )}
+
+      <NeumorphicButton type="submit" variant="primary" disabled={isLoading} className="w-full">
+        {isLoading ? (
+          <>
+            <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
+            Please wait...
+          </>
+        ) : isRegistering ? (
+          <>
+            <UserPlus className="w-4 h-4" aria-hidden="true" />
+            Create Account
+          </>
+        ) : (
+          <>
+            <LogIn className="w-4 h-4" aria-hidden="true" />
+            Login
+          </>
+        )}
+      </NeumorphicButton>
+
+      <p className="text-center text-sm text-neo-muted">
+        {isRegistering ? "Already have an account?" : "Don't have an account?"}{" "}
+        <button
+          type="button"
+          onClick={onSwitchMode}
+          className="inline-flex items-center min-h-11 px-2 -mx-2 rounded-neo-inner font-semibold text-neo-accent-deep underline-offset-4 transition-colors duration-200 hover:underline focus-visible:outline-none focus-visible:shadow-neo-focus"
+        >
+          {isRegistering ? "Login" : "Register"}
+        </button>
+      </p>
+    </form>
+  );
+};
+
+export default AuthCard;

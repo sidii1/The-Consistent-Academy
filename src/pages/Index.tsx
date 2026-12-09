@@ -1,4 +1,5 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import gsap from "gsap";
 import { motion, useInView } from "framer-motion";
 import { LITE_MOTION, PREFERS_REDUCED_MOTION, reveal } from "@/lib/device";
 import { Link } from "react-router-dom";
@@ -203,9 +204,14 @@ const HeroSection = ({ startAnim }: { startAnim: boolean }) => {
           )}
         </div>
 
-        <p className="mb-10 max-sm:mb-8 text-lg md:text-xl text-neo-muted font-medium">
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          animate={startAnim ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+          transition={{ delay: 0.45, duration: 0.8, ease: "easeOut" }}
+          className="mb-10 max-sm:mb-8 text-lg md:text-xl text-neo-muted font-medium"
+        >
           IELTS, communication &amp; leadership training in Pune
-        </p>
+        </motion.p>
 
         {/* CTA */}
         <EnrollButton delay={0.6} startAnim={startAnim} />
@@ -313,6 +319,35 @@ const Index = () => {
   const schema = ORGANIZATION;
   const isMobile = useIsMobile();
 
+  // While the intro plays, the fixed page furniture (navbar, developer tab, WhatsApp
+  // button) stays hidden via body[data-intro-playing]; when it ends, GSAP brings it in.
+  // Layout effects run before paint, so none of it flashes under the loader.
+  const introPlayed = useRef(false);
+  useLayoutEffect(() => {
+    if (loading) {
+      introPlayed.current = true;
+      document.body.dataset.introPlaying = "true";
+      return;
+    }
+    if (!introPlayed.current) return;
+    const ctx = gsap.context(() => {
+      const ease = "power3.out";
+      // The navbar and WhatsApp button carry CSS transitions that would smear the tween.
+      gsap.set("[data-intro]", { transition: "none" });
+      const done = { clearProps: "transform,opacity,visibility,transition" };
+      gsap.fromTo('[data-intro="navbar"]', { autoAlpha: 0, y: -100 }, { autoAlpha: 1, y: 0, duration: 0.7, ease, ...done });
+      gsap.fromTo('[data-intro="devtab"]', { autoAlpha: 0, x: -100 }, { autoAlpha: 1, x: 0, duration: 0.7, delay: 0.2, ease, ...done });
+      gsap.fromTo('[data-intro="whatsapp"]', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, delay: 0.9, ease, ...done });
+    });
+    delete document.body.dataset.introPlaying;
+    return () => ctx.revert();
+  }, [loading]);
+
+  // Leaving the page mid-intro must not leave the furniture hidden elsewhere.
+  useEffect(() => () => {
+    delete document.body.dataset.introPlaying;
+  }, []);
+
   return (
     <div className="min-h-screen bg-neo-base overflow-x-hidden">
       <SEO 
@@ -336,7 +371,7 @@ const Index = () => {
           {/* COURSES */}
           <SectionWrapper id="courses">
             <div className="text-center mb-10">
-              <AnimatedText className="text-neo-accent text-sm uppercase tracking-widest font-semibold mb-3">
+              <AnimatedText className="text-primary-dark text-sm uppercase tracking-widest font-semibold mb-3">
                 Learn with Clarity & Confidence
               </AnimatedText>
               <AnimatedHeading>

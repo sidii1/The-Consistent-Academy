@@ -1,19 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatedHeading } from "@/components/ui/animated-text";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PersonCard, ReadMore, SnapRail, type Person } from "@/components/mobile";
+import { PersonCard, ReadMore, SnapRail } from "@/components/mobile";
 import { advisoryBoardMembers } from "./AdvisoryBoard";
 import { eleTeamMembers } from "./ExperientialLearningExperts";
-import type { TeamMember } from "./TeamMemberCard";
-
-const toPerson = (m: TeamMember): Person => ({
-  name: m.name,
-  role: m.designation,
-  photo: m.photo,
-  bio: m.bio ?? m.description,
-  expertise: m.expertise ?? m.role,
-  linkedin: m.linkedin,
-});
+import { toPerson } from "./TeamMemberCard";
 
 type Tab = "visionaries" | "experts";
 

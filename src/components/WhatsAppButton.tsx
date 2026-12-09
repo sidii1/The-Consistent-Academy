@@ -15,6 +15,7 @@ const WhatsAppButton = () => {
 
   return (
     <a
+      data-intro="whatsapp"
       href={WHATSAPP_URL}
       target="_blank"
       rel="noopener noreferrer"

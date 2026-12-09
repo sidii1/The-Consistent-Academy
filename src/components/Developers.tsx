@@ -8,6 +8,7 @@ export const Developers = () => {
 
   return (
     <motion.div
+      data-intro="devtab"
       initial={{ x: -100 }}
       animate={{ x: 0 }}
       transition={{ duration: 0.6, type: "spring", stiffness: 100 }}

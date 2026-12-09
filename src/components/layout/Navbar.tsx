@@ -125,6 +125,7 @@ export const Navbar = () => {
   return (
     <>
       <motion.header
+        data-intro="navbar"
         className={cn(
           "fixed top-0 left-0 right-0 z-50 transition-all duration-500",
           isScrolled ? "py-3" : "py-5"
@@ -167,7 +168,7 @@ export const Navbar = () => {
                       className={cn(
                         "px-3 xl:px-4 py-2.5 rounded-neo-btn text-sm font-medium whitespace-nowrap transition-all duration-300 ease-out",
                         isActive(item)
-                          ? "neo-inset text-neo-accent"
+                          ? "neo-inset text-primary-dark"
                           : "text-neo-muted hover:text-neo-fg hover:neo-surface-sm active:neo-inset-sm"
                       )}
                       whileHover={{ scale: 1.02 }}
@@ -181,7 +182,7 @@ export const Navbar = () => {
                       <TooltipTrigger asChild>{button}</TooltipTrigger>
                       <TooltipContent
                         side="bottom"
-                        className="neo-surface-sm rounded-neo-btn border-0 bg-neo-base px-3 py-1.5 text-xs font-bold tracking-wide text-neo-accent"
+                        className="neo-surface-sm rounded-neo-btn border-0 bg-neo-base px-3 py-1.5 text-xs font-bold tracking-wide text-primary-dark"
                       >
                         {item.tooltip}
                       </TooltipContent>
@@ -250,13 +251,13 @@ export const Navbar = () => {
                       className={cn(
                         "block w-full text-left px-5 py-3.5 rounded-neo-btn text-base font-medium transition-all duration-300",
                         isActive(item)
-                          ? "neo-inset text-neo-accent"
+                          ? "neo-inset text-primary-dark"
                           : "text-neo-fg hover:neo-surface-sm active:neo-inset-sm"
                       )}
                     >
                       {item.name}
                       {item.tooltip && (
-                        <span className="block text-[11px] font-bold tracking-wide text-neo-accent">{item.tooltip}</span>
+                        <span className="block text-[11px] font-bold tracking-wide text-primary-dark">{item.tooltip}</span>
                       )}
                     </button>
                   </motion.div>

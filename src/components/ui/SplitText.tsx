@@ -102,6 +102,9 @@ const SplitText: React.FC<SplitTextProps> = ({
         wordsClass: 'split-word',
         charsClass: 'split-char',
         reduceWhiteSpace: false,
+        // aria-label is not allowed on a plain <span>; a span split is decorative, so hide it
+        // (the page must give the text another accessible form, e.g. an sr-only heading).
+        aria: tag === 'span' ? 'hidden' : 'auto',
         onSplit: (self: GSAPSplitText) => {
           assignTargets(self);
           // Clear the parent-level opacity/visibility that was suppressing the

@@ -62,7 +62,7 @@ export const LegalPage = ({ title, path, intro, sections }: LegalPageProps) => (
             {policyLinks
               .filter((l) => l.to !== path)
               .map((l) => (
-                <Link key={l.to} to={l.to} className="text-neo-accent hover:underline">
+                <Link key={l.to} to={l.to} className="text-primary-dark hover:underline">
                   {l.label}
                 </Link>
               ))}

@@ -111,7 +111,7 @@ export const BookCard = ({ title, description, imagePath, links, index }: BookCa
 
               {/* Links Section */}
               <div className="flex-1 flex flex-col justify-center">
-                <p className="text-xs uppercase tracking-wider text-primary/60 font-semibold mb-3">
+                <p className="text-xs uppercase tracking-wider text-primary-dark font-semibold mb-3">
                   Available on:
                 </p>
                 <div className="space-y-3 max-md:grid max-md:grid-cols-2 max-md:gap-2 max-md:space-y-0">

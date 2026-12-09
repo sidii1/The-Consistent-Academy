@@ -1,7 +1,8 @@
 import { motion } from "framer-motion";
 import { reveal } from "@/lib/device";
 import { AnimatedHeading, AnimatedText } from "@/components/ui/animated-text";
-import { TeamMemberCard, TeamMember } from "./TeamMemberCard";
+import { PersonCard } from "@/components/mobile/PersonCard";
+import { TeamMember, toPerson } from "./TeamMemberCard";
 
 // SAMPLE — replace with client-approved profiles
 export const eleTeamMembers: TeamMember[] = [
@@ -87,7 +88,7 @@ export const eleTeamMembers: TeamMember[] = [
 
 export const ExperientialLearningExperts = () => {
   return (
-    <div id="experts" className="mt-24 relative scroll-mt-24">
+    <div id="experts" className="mt-20 relative scroll-mt-24">
       {/* Background decorative glow */}
       <div className="absolute inset-0 -z-10 overflow-visible pointer-events-none">
         <div className="absolute top-1/2 -left-20 w-72 h-72 bg-accent/10 rounded-full blur-3xl" />
@@ -95,7 +96,7 @@ export const ExperientialLearningExperts = () => {
       </div>
 
       {/* Section Header */}
-      <div className="text-center mb-12">
+      <div className="text-center mb-10">
         <motion.div
           {...reveal({
             initial: { opacity: 0, y: 20 },
@@ -118,11 +119,24 @@ export const ExperientialLearningExperts = () => {
         </motion.div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 max-w-6xl mx-auto">
+      {/* Every card shows photo, name, focus area and a bio preview; the
+          whole card opens the full profile in a dialog (click, Enter or Space). */}
+      <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
         {eleTeamMembers.map((member, index) => (
-          <TeamMemberCard key={member.id} member={member} variant="flip" index={index} />
+          <motion.li
+            key={member.id}
+            className="h-full"
+            {...reveal({
+              initial: { opacity: 0, y: 24 },
+              whileInView: { opacity: 1, y: 0 },
+              viewport: { once: true, margin: "-40px" },
+              transition: { duration: 0.5, delay: (index % 4) * 0.06, ease: [0.25, 0.46, 0.45, 0.94] },
+            })}
+          >
+            <PersonCard person={toPerson(member)} layout="tile" presentation="dialog" />
+          </motion.li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 };

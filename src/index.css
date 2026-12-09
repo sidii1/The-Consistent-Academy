@@ -30,7 +30,7 @@
     --secondary-foreground: 262 30% 20%;
 
     --muted: 262 18% 90%;
-    --muted-foreground: 262 15% 45%;
+    --muted-foreground: 262 15% 40%;
 
     --accent: 280 70% 65%;
     --accent-foreground: 0 0% 100%;
@@ -773,7 +773,7 @@
      Lavender-tinted whites for warmth, not cold slate. */
   --cc-text:            #E8E6F0;
   --cc-text-muted:      #9B97AD;
-  --cc-text-faint:      #6E6A7C;
+  --cc-text-faint:      #9894A8; /* 4.7:1 on --cc-surface: small labels stay AA */
 
   /* ── Accent palette (Purple / Lavender — secondary, NOT primary surface) ──
      Used for: text highlights, icon colors, button glows, focus rings.
@@ -946,8 +946,8 @@
   border: none;
   cursor: pointer;
   transition:
-    box-shadow 300ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform  300ms cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform  220ms cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: var(--cc-neu-sm), var(--cc-glow-purple-sm);
 }
 
@@ -978,8 +978,8 @@
   font-weight: 600;
   box-shadow: var(--cc-neu-sm);
   transition:
-    box-shadow 300ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform  300ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform  220ms cubic-bezier(0.16, 1, 0.3, 1),
     color      200ms ease;
 }
 
@@ -1005,8 +1005,8 @@
   font-weight: 600;
   box-shadow: var(--cc-neu-xs);
   transition:
-    box-shadow 300ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform  300ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform  220ms cubic-bezier(0.16, 1, 0.3, 1),
     color      200ms ease;
   display: inline-flex;
   align-items: center;
@@ -1186,8 +1186,8 @@
   cursor: pointer;
   box-shadow: var(--cc-neu-sm);
   transition:
-    box-shadow 300ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform  300ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform  220ms cubic-bezier(0.16, 1, 0.3, 1),
     color      200ms ease;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -1208,6 +1208,16 @@
 @media (hover: hover) and (pointer: fine) {
   .cc-club-scope .cc-btn-action--success:hover:not(:disabled) { box-shadow: var(--cc-neu-md), var(--cc-glow-success); }
   .cc-club-scope .cc-btn-action--danger:hover:not(:disabled)  { box-shadow: var(--cc-neu-md), 0 0 14px rgba(248, 113, 113, 0.26); }
+}
+
+/* Reduced motion: buttons keep their shadow/colour feedback but don't move. */
+@media (prefers-reduced-motion: reduce) {
+  .cc-club-scope :is(.cc-btn-primary, .cc-btn-ghost, .cc-btn-back, .cc-btn-action) {
+    transition-property: box-shadow, color;
+  }
+  .cc-club-scope :is(.cc-btn-primary, .cc-btn-ghost, .cc-btn-back, .cc-btn-action):is(:hover, :active) {
+    transform: none;
+  }
 }
 
 /* Keyboard focus — accent ring replaces the browser outline on every interactive element */
@@ -1592,4 +1602,10 @@
     inset 0 0 5px hsl(var(--hue) 20% 15% / 100%),
     inset 14px 14px 10px hsl(var(--hue) 20% 15% / 100%),
     inset 14px 14px 15px hsl(var(--hue) 20% 45% / 100%);
+}
+
+/* Home intro: fixed page furniture waits for the loader, then GSAP brings it in (Index.tsx). */
+body[data-intro-playing="true"] [data-intro] {
+  opacity: 0;
+  visibility: hidden;
 }

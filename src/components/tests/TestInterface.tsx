@@ -281,7 +281,7 @@ const TestInterface = ({
                           key={index}
                           onClick={() => handleAnswerSelect(optionLetter)}
                           className={cn(
-                            "w-full p-3 rounded-xl text-left transition-all duration-300 flex items-center gap-3",
+                            "w-full p-3 rounded-xl text-left transition-[border-color,box-shadow] duration-200 flex items-center gap-3",
                             isSelected
                               ? "shadow-neu-inset bg-gradient-to-br from-primary/10 to-accent/10 border-2 border-primary"
                               : "shadow-neu hover:shadow-neu-lg bg-gradient-to-br from-card to-secondary/20 border-2 border-transparent"
@@ -291,7 +291,7 @@ const TestInterface = ({
                         >
                           <div
                             className={cn(
-                              "w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 font-bold text-sm transition-all",
+                              "w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 font-bold text-sm transition-[color,box-shadow] duration-200",
                               isSelected
                                 ? "bg-gradient-to-br from-primary to-accent text-white shadow-neu-lg"
                                 : "shadow-neu-inset text-muted-foreground"
@@ -374,7 +374,7 @@ const TestInterface = ({
                         stroke="url(#gradient)" strokeWidth="8" fill="none"
                         strokeDasharray={`${2 * Math.PI * 56}`}
                         strokeDashoffset={`${2 * Math.PI * 56 * (1 - progress / 100)}`}
-                        className="transition-all duration-500 ease-out"
+                        className="transition-[stroke-dashoffset] duration-500 ease-out motion-reduce:transition-none"
                         strokeLinecap="round"
                       />
                       <defs>

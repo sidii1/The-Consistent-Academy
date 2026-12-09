@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Quote, Star, ChevronLeft, ChevronRight } from "lucide-react";
-import { AnimatedText, AnimatedHeading } from "@/components/ui/animated-text";
+import { AnimatedEyebrow, AnimatedHeading } from "@/components/ui/animated-text";
 import { NeumorphicCard } from "@/components/ui/neumorphic-card";
 import { NeumorphicButton } from "@/components/ui/neumorphic-button";
 import { SectionWrapper } from "@/components/ui/section-wrapper";
@@ -117,9 +117,7 @@ const Testimonials = () => {
 
           {/* HEADER */}
           <div className="text-center mb-16 max-sm:mb-10">
-            <AnimatedText className="text-primary text-sm uppercase mb-3">
-              Testimonials
-            </AnimatedText>
+            <AnimatedEyebrow>Testimonials</AnimatedEyebrow>
             <AnimatedHeading>
               Stories of <span className="text-gradient">Success</span>
             </AnimatedHeading>
@@ -135,9 +133,25 @@ const Testimonials = () => {
               if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocusWithin(false);
             }}
           >
-            {/* Crossfade: the outgoing card is taken out of flow (popLayout) and fades
-                while the next one fades in, so the slot is never empty. */}
-            <div className="relative">
+            {/* The card frame stays put; only its content crossfades. The outgoing content is
+                taken out of flow (popLayout) and fades while the next fades in, so the frame is
+                never empty or half-transparent mid-transition. */}
+            <motion.div
+              className="relative rounded-3xl bg-gradient-to-br from-primary/10 via-card to-accent/10 p-8 max-sm:p-6 shadow-neu"
+              // Touch: swipe left/right to change testimonial.
+              {...(IS_TOUCH && {
+                drag: "x" as const,
+                dragConstraints: { left: 0, right: 0 },
+                dragElastic: 0.25,
+                dragDirectionLock: true,
+                style: { touchAction: "pan-y" },
+                onDragEnd: (_: unknown, info: { offset: { x: number } }) => {
+                  if (info.offset.x < -60) next();
+                  else if (info.offset.x > 60) prev();
+                },
+              })}
+            >
+              <Quote className="w-10 h-10 text-primary/30 mb-4" aria-hidden="true" />
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.div
                   key={current}
@@ -145,52 +159,23 @@ const Testimonials = () => {
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: PREFERS_REDUCED_MOTION ? 0 : 0.35, ease: "easeInOut" }}
-                  // Touch: swipe left/right to change testimonial.
-                  {...(IS_TOUCH && {
-                    drag: "x" as const,
-                    dragConstraints: { left: 0, right: 0 },
-                    dragElastic: 0.25,
-                    dragDirectionLock: true,
-                    style: { touchAction: "pan-y" },
-                    onDragEnd: (_: unknown, info: { offset: { x: number } }) => {
-                      if (info.offset.x < -60) next();
-                      else if (info.offset.x > 60) prev();
-                    },
-                  })}
                 >
-                  <div className="rounded-3xl bg-gradient-to-br from-primary/10 via-card to-accent/10 p-8 max-sm:p-6 shadow-neu flex flex-col">
+                  <p className="text-lg max-sm:text-base leading-relaxed mb-1">
+                    "{testimonials[current].text}"
+                  </p>
 
-                    <div>
-                      <Quote className="w-10 h-10 text-primary/30 mb-4" />
-                      <p className="text-lg max-sm:text-base leading-relaxed mb-1">
-                        "{testimonials[current].text}"
-                      </p>
+                  <div className="flex gap-1 mb-3">
+                    {Array.from({ length: testimonials[current].rating }).map((_, i) => (
+                      <Star key={i} size={16} className="text-yellow-500 fill-yellow-500" />
+                    ))}
+                  </div>
 
-            <div className="flex gap-1 mb-3">
-              {Array.from({ length: testimonials[current].rating }).map((_, i) => (
-                <Star
-                  key={i}
-                  size={16}
-                  className="text-yellow-500 fill-yellow-500"
-                />
-              ))}
-            </div>
-          </div>
-
-                    <div>
-                      <p className="font-semibold text-lg">{testimonials[current].name}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {testimonials[current].role}
-                      </p>
-                      <p className="text-sm text-primary">
-                        {testimonials[current].course}
-                      </p>
-                    </div>
-
-        </div>
-      </motion.div>
-    </AnimatePresence>
-  </div>
+                  <p className="font-semibold text-lg">{testimonials[current].name}</p>
+                  <p className="text-sm text-muted-foreground">{testimonials[current].role}</p>
+                  <p className="text-sm text-primary">{testimonials[current].course}</p>
+                </motion.div>
+              </AnimatePresence>
+            </motion.div>
 
   {/* CONTROLS */}
   <div className="flex flex-wrap justify-center items-center gap-4 max-sm:gap-y-3 mt-6">

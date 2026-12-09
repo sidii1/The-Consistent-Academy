@@ -299,7 +299,7 @@ const Careers = () => {
                 team.
               </AnimatedText>
 
-              <p className="mt-3 text-sm text-primary flex justify-center items-center gap-2">
+              <p className="mt-3 text-sm text-primary-dark flex justify-center items-center gap-2">
                 <Mail size={16} />
                 theconsistentacademy@gmail.com
               </p>

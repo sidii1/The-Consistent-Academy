@@ -273,7 +273,7 @@ const handleClearResponse = () => {
         case 2: return "bg-gradient-to-br from-orange-500/20 to-amber-600/20 border-orange-500";
         case 3: return "bg-gradient-to-br from-gray-500/20 to-slate-600/20 border-gray-500";
         case 4: return "bg-gradient-to-br from-emerald-500/20 to-green-600/20 border-emerald-500";
-        case 5: return "bg-gradient-to-br from-primary/20 to-violet-600/20 border-primary";
+        case 5: return "bg-gradient-to-br from-primary/20 to-primary-dark/20 border-primary";
         default: return "bg-gradient-to-br from-primary/20 to-accent/20 border-primary";
       }
     } else {
@@ -372,7 +372,7 @@ const handleClearResponse = () => {
                                 <motion.button
                                   onClick={() => handleResponseSelect(option.value)}
                                   className={cn(
-                                    "relative w-full h-20 rounded-full transition-all duration-200 flex flex-col items-center justify-center",
+                                    "relative w-full h-20 rounded-full transition-[background-color,border-color,box-shadow] duration-200 flex flex-col items-center justify-center",
                                     "border-2 shadow-neu hover:shadow-neu-lg",
                                     getOptionColor(option.value, isSelected),
                                     isSelected && "shadow-lg"
@@ -382,7 +382,7 @@ const handleClearResponse = () => {
                                 >
                                   <div
                                     className={cn(
-                                      "w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg transition-all",
+                                      "w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg transition-colors duration-200",
                                       "shadow-sm",
                                       getNumberColor(option.value, isSelected)
                                     )}
@@ -419,7 +419,7 @@ const handleClearResponse = () => {
                             key={option.value}
                             onClick={() => handleResponseSelect(option.value)}
                             className={cn(
-                              "w-full p-4 rounded-xl text-left transition-all duration-200 flex items-center gap-4",
+                              "w-full p-4 rounded-xl text-left transition-[background-color,border-color,box-shadow] duration-200 flex items-center gap-4",
                               "shadow-neu border-2",
                               getOptionColor(option.value, isSelected)
                             )}
@@ -525,7 +525,7 @@ const handleClearResponse = () => {
                         fill="none"
                         strokeDasharray={`${2 * Math.PI * 56}`}
                         strokeDashoffset={`${2 * Math.PI * 56 * (1 - progress / 100)}`}
-                        className="transition-all duration-500 ease-out"
+                        className="transition-[stroke-dashoffset] duration-500 ease-out motion-reduce:transition-none"
                         strokeLinecap="round"
                       />
                       <defs>
@@ -576,7 +576,7 @@ const handleClearResponse = () => {
                     onClick={handlePrevious}
                     disabled={currentQuestionIndex === 0}
                     className={cn(
-                      "w-full text-sm px-4 py-2 rounded-xl font-medium transition-all",
+                      "w-full text-sm min-h-11 px-4 py-2 rounded-xl font-medium transition-shadow duration-200",
                       "shadow-neu bg-gradient-to-br from-card to-secondary/20",
                       "active:shadow-neu-inset",
                       currentQuestionIndex === 0 && "opacity-50 cursor-not-allowed"
@@ -588,14 +588,14 @@ const handleClearResponse = () => {
                   {currentQuestionIndex === totalQuestions - 1 ? (
                     <button
                       onClick={() => setIsTestCompleted(true)}
-                      className="w-full text-sm px-4 py-2 rounded-xl font-medium transition-all shadow-neu bg-gradient-to-br from-primary to-accent text-white active:shadow-neu-inset"
+                      className="w-full text-sm min-h-11 px-4 py-2 rounded-xl font-medium transition-shadow duration-200 shadow-neu bg-gradient-to-br from-primary to-accent text-white active:shadow-neu-inset"
                     >
                       Submit
                     </button>
                   ) : (
                     <button
                       onClick={handleNext}
-                      className="w-full text-sm px-4 py-2 rounded-xl font-medium transition-all shadow-neu bg-gradient-to-br from-primary to-accent text-white active:shadow-neu-inset"
+                      className="w-full text-sm min-h-11 px-4 py-2 rounded-xl font-medium transition-shadow duration-200 shadow-neu bg-gradient-to-br from-primary to-accent text-white active:shadow-neu-inset"
                     >
                       Next →
                     </button>
@@ -605,7 +605,7 @@ const handleClearResponse = () => {
                   <div className="pt-2 border-t border-border/50">
                     <button
                       onClick={() => setIsTestCompleted(true)}
-                      className="w-full text-xs px-4 py-2 rounded-xl font-medium transition-all shadow-neu bg-gradient-to-br from-card to-secondary/20 active:shadow-neu-inset"
+                      className="w-full text-xs min-h-11 px-4 py-2 rounded-xl font-medium transition-shadow duration-200 shadow-neu bg-gradient-to-br from-card to-secondary/20 active:shadow-neu-inset"
                     >
                       Submit
                     </button>

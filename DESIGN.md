@@ -47,10 +47,11 @@ Also declared in `tailwind.config.ts` (available via utility class, not active o
 - `"Academy"` — `text-5xl sm:text-6xl md:text-7xl lg:text-8xl`, color `text-neo-fg`, char-split GSAP animation
 - All three stacked in a flex column with `leading-[1.0] tracking-tight`
 
-**Section Label Pattern** (AnimatedText):
+**Section Label Pattern** (eyebrow): use `<AnimatedEyebrow>` or `EYEBROW_CLASS` from `src/components/ui/animated-text.tsx`:
 ```
-text-neo-accent text-sm uppercase tracking-widest font-semibold mb-3
+text-primary-dark text-sm font-semibold uppercase tracking-widest mb-3
 ```
+`text-neo-accent` (#9C37FC) is only ~3.8:1 on the clay ground, so it is for icons, focus rings, CTA fills and large display text (24px+, or 18.5px+ bold). Small accent-coloured text uses `text-primary-dark` (#5914D2, ~6.8:1).
 
 **Section Heading Pattern** (AnimatedHeading):
 ```
@@ -87,13 +88,14 @@ Used directly in neumorphic classes — not CSS vars.
 |---|---|---|
 | `bg-neo-base` / `text-neo-base` | `#E0E5EC` | **THE neumorphic surface** — all light-mode molded elements |
 | `text-neo-fg` | `#3D4852` | Primary text on neo surfaces (7.5:1 AAA) |
-| `text-neo-muted` | `#6B7280` | Secondary text (4.6:1 AA) |
+| `text-neo-muted` | `#5C6370` | Secondary text (4.8:1 AA on `neo-base`) |
 | `text-neo-accent-deep` | `#391B49` | Russian Violet — deepest text on light |
 | `text-neo-accent-mid` | `#795690` | Dark Lavender — secondary buttons |
 | `text-neo-accent` | `#9C37FC` | Lavender — primary CTA + focus rings |
 | `text-neo-accent-light` | `#C29CE4` | Bright Lavender — gradient ends, hover highlights |
 | `text-neo-accent-soft` | `#999ECF` | Ceil — decorative muted tints |
-| `text-neo-success` | `#38B2AC` | Teal — success states |
+| `text-neo-success` | `#38B2AC` | Teal — success icons and dots |
+| `text-neo-success-deep` | `#1D6B66` | Teal for small success text (5:1 AA) |
 | `text-neo-placeholder` | `#A0AEC0` | Input placeholders only |
 
 #### Hero Brand Colors (inline in `Index.tsx`)
@@ -101,7 +103,6 @@ Used directly in neumorphic classes — not CSS vars.
 | Where | Color | Value |
 |---|---|---|
 | `"Consistent"` word | Brand Violet | `#9738F9` |
-| Course gradient | Purple-Teal | `linear-gradient(135deg, #6C63FF, #38B2AC)` |
 | FlowingMenu background | Porcelain | `#E0E5EC` |
 | FlowingMenu marquee bg | Deep Purple | `#5c25b3` |
 | FlowingMenu text | Obsidian Purple | `#250060e7` |
@@ -290,7 +291,7 @@ Tooltip: neo-surface-sm rounded-full
 - Entry animation: Framer Motion `y: -100` → `y: 0`, `duration: 0.6, ease [0.25,0.46,0.45,0.94]`
 - Scrolled (>20px): `neo-surface rounded-neo-card` — neumorphic extruded pill
 - Not scrolled: transparent, no shadow
-- Active nav item: `neo-inset text-neo-accent`
+- Active nav item: `neo-inset text-primary-dark`
 - Inactive nav: `text-neo-muted hover:text-neo-fg hover:neo-surface-sm active:neo-inset-sm`
 - Mobile menu: `bg-neo-base/80 backdrop-blur-md`, panel `neo-surface rounded-neo-card`, staggered item entry `delay: index * 0.05`
 
@@ -370,7 +371,7 @@ The reference implementation of a **content page** in the light system. Everythi
 | Element | Recipe |
 |---|---|
 | Page root | `min-h-screen bg-neo-base overflow-x-hidden`; `<main className="pt-28 pb-16 px-4 sm:px-6">` |
-| Header | Section label (`text-neo-accent text-sm uppercase tracking-widest font-semibold`) + `text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-neo-fg`, key word in `text-neo-accent` |
+| Header | Section label (`AnimatedEyebrow`) + `text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-neo-fg`, key word in `.text-gradient` |
 | Actions | `NeumorphicButton` — `primary` for the main CTA ("Write a Blog"), `secondary` for Login, `ghost` for Logout. Link-styled actions use `rounded-neo-btn neo-surface … hover:shadow-neo-lifted active:neo-inset focus-visible:shadow-neo-focus` |
 | Form shell | `neo-surface rounded-neo-card p-8 max-sm:p-5 space-y-6` |
 | Text fields | `rounded-neo-btn bg-neo-base neo-inset text-neo-fg placeholder:text-neo-placeholder outline-none focus-visible:shadow-neo-focus` (carved in; focus = accent ring, **never** a border) |
@@ -378,7 +379,7 @@ The reference implementation of a **content page** in the light system. Everythi
 | Image dropzone | `neo-inset rounded-neo-card`, icon in `text-neo-accent-mid`; preview sits in a `neo-inset` frame with an `neo-surface-sm` round remove button |
 | Post card | `neo-surface rounded-neo-card p-6`, hover `shadow-neo-lifted -translate-y-0.5`; cover image framed by `neo-inset rounded-neo-inner p-1.5` |
 | Meta chips (author / date / read time) | `neo-inset-sm rounded-full px-3 py-1.5 text-xs text-neo-muted` |
-| Card link | `text-neo-accent font-semibold`, focus ring `focus-visible:shadow-neo-focus` |
+| Card link | `text-primary-dark font-semibold`, `min-h-11`, focus ring `focus-visible:shadow-neo-focus` |
 | Loading | Skeleton cards built from `neo-surface` + `neo-inset` blocks, `motion-safe:animate-pulse` |
 | Empty / error | `neo-surface` (or `neo-inset` for "no matches") card with a `neo-inset` round icon well and a `NeumorphicButton` retry |
 | Character / progress feedback | `text-xs text-neo-muted`, turns `text-neo-success` (teal) when a minimum is met |
@@ -418,7 +419,7 @@ Everything is carved from the same warm dark clay (`#252436`). Shadows are the o
 |---|---|---|
 | `--cc-text` | `#E8E6F0` | Primary — warm lavender-white |
 | `--cc-text-muted` | `#9B97AD` | Secondary labels, metadata |
-| `--cc-text-faint` | `#6E6A7C` | Tertiary — hints, placeholders |
+| `--cc-text-faint` | `#9894A8` | Tertiary — hints, placeholders (4.7:1 on `--cc-surface`) |
 
 #### Accent (Purple / Lavender) — Text, Icons, Glows ONLY
 
@@ -739,15 +740,18 @@ These are print-context styles only — never used in the UI.
 | Pairing | Ratio | WCAG |
 |---|---|---|
 | `neo-fg` (#3D4852) on `neo-base` (#E0E5EC) | 7.5:1 | **AAA** |
-| `neo-muted` (#6B7280) on `neo-base` (#E0E5EC) | 4.6:1 | **AA** |
+| `neo-muted` (#5C6370) on `neo-base` (#E0E5EC) | 4.8:1 | **AA** |
+| `primary-dark` (#5914D2) on `neo-base` | 6.8:1 | **AA** (small accent text) |
+| `neo-accent` (#9C37FC) on `neo-base` | 3.8:1 | large text / icons only |
 | `--cc-text` (#E8E6F0) on `--cc-bg` (#252436) | ~11:1 | **AAA** |
 | `--cc-text-muted` (#9B97AD) on `--cc-bg` (#252436) | ~5.2:1 | **AA** |
 
-- Touch targets: 48px minimum
+- Touch targets: 44px minimum (`min-h-11`); 24px is the floor for dense dot pagers that have 44px prev/next buttons
 - Every icon-only button has an `aria-label`; toggles use `aria-expanded` / `role="checkbox"` + `aria-checked`; progress bars use `role="progressbar"`
 - Form fields have a visible or `sr-only` label (`htmlFor`) or an `aria-label`; live counters use `aria-live="polite"`
 - Focus: `shadow-neo-focus` (main site), `--cc-glow-purple` (CC Club)
-- Use `motion-safe:` for ambient animations
+- Use `motion-safe:` for ambient animations; hover/press feedback ≤ 250ms with named properties (no `transition-all`)
+- Check with `node assets-src/design-audit/axe/scan.cjs` (axe-core, WCAG 2.2 AA, 12 routes at 390 and 1440) against the dev server
 
 ---
 
@@ -794,7 +798,11 @@ These are print-context styles only — never used in the UI.
 | `src/components/ui/SplitText.tsx` | GSAP SplitText wrapper for hero text animation |
 | `src/components/PageLoader.tsx` | GSAP 4-phase iris page loader |
 | `src/components/layout/Navbar.tsx` | Scroll-aware neumorphic navbar |
-| `src/components/layout/Footer.tsx` | Gradient footer with blob accents |
+| `src/components/layout/Footer.tsx` | Clay footer: two-column quick links, 44px links |
+| `src/components/mobile/*` | Phone-only patterns: `MobileSectionNav`, `SnapRail`, `BottomSheet`, `PersonCard`, `ReadMore`, `useActiveSection` |
+| `src/components/team/*` | Visionaries (master-detail on desktop) and Experts (card grid + profile dialog); `PeopleTabsMobile` on phones |
+| `src/components/auth/AuthCard.tsx` | Shared sign-in card for `/login` and the `/tests` gate |
+| `src/components/courses/CourseFinder.tsx` | Phone course list (thumbnail rows + bottom sheet), driven by the Professional/Kids switch |
 | `src/pages/Blog.tsx` | Community blog — reference light-neumorphic content page (search, validated form, draft autosave) |
 | `src/components/club/CC*.tsx` | All CC Club components — always under .cc-club-scope |
 | `src/components/club/CCAvatarUpload.tsx` | Shared avatar well + validated Cloudinary upload (all three dashboards) |

@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { reveal } from "@/lib/device";
 import { Quote, Award, BookOpen, ExternalLink } from "lucide-react";
-import { AnimatedText, AnimatedHeading } from "@/components/ui/animated-text";
+import { AnimatedEyebrow, AnimatedText, AnimatedHeading, EYEBROW_CLASS } from "@/components/ui/animated-text";
 import { NeumorphicCard } from "@/components/ui/neumorphic-card";
 import { SectionWrapper } from "@/components/ui/section-wrapper";
 import { BookCard } from "@/components/ui/book-card";
@@ -86,9 +86,7 @@ const Founder = () => {
                 transition: { duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] },
               }, "none")}
             >
-              <AnimatedText className="text-primary text-sm font-medium uppercase tracking-wider mb-4">
-                Meet the Founder
-              </AnimatedText>
+              <AnimatedEyebrow className="mb-4">Meet the Founder</AnimatedEyebrow>
 
               <AnimatedHeading delay={0.1} className="mb-6">
                 <span className="text-foreground">Vidya </span>
@@ -171,7 +169,7 @@ const Founder = () => {
               <div className="absolute top-6 sm:top-8 left-4 sm:left-8 right-4 sm:right-8 h-0.5 sm:h-1 bg-gradient-to-r from-primary/20 via-primary/40 to-primary/20 rounded-full shadow-[inset_0_2px_4px_rgba(0,0,0,0.1)] max-sm:left-[31px] max-sm:right-auto max-sm:top-6 max-sm:bottom-6 max-sm:h-auto max-sm:w-0.5 max-sm:bg-gradient-to-b" />
               
               {/* Timeline Items */}
-              <div id={journeyId} className="relative flex justify-between items-start gap-1 sm:gap-2 md:gap-4 max-sm:flex-col max-sm:items-stretch max-sm:gap-4">
+              <div id={journeyId} className="relative flex justify-between items-stretch gap-1 sm:gap-2 md:gap-4 max-sm:flex-col max-sm:gap-4">
                 {milestones.map((milestone, index) => (
                   <motion.div
                     key={milestone.year}
@@ -195,8 +193,8 @@ const Founder = () => {
                     </div>
                     
                     {/* Achievement Card */}
-                    <div className="w-full px-0.5 sm:px-1 md:px-2 max-sm:px-0 max-sm:flex-1 max-sm:min-w-0">
-                      <div className="relative p-1.5 sm:p-2 md:p-4 max-sm:px-4 max-sm:py-3 max-sm:shadow-neu-sm rounded-lg sm:rounded-xl bg-gradient-to-br from-card/80 via-background/90 to-secondary/20 backdrop-blur-sm hover:shadow-neu-lg transition-all duration-400 hover:-translate-y-1 group">
+                    <div className="w-full px-0.5 sm:px-1 md:px-2 sm:flex-1 sm:flex sm:flex-col max-sm:px-0 max-sm:flex-1 max-sm:min-w-0">
+                      <div className="relative sm:flex-1 p-1.5 sm:p-2 md:p-4 max-sm:px-4 max-sm:py-3 max-sm:shadow-neu-sm rounded-lg sm:rounded-xl bg-gradient-to-br from-card/80 via-background/90 to-secondary/20 backdrop-blur-sm hover:shadow-neu-lg transition-all duration-400 hover:-translate-y-1 group">
                         <div className="space-y-1 sm:space-y-1.5 md:space-y-2">
                           {milestone.achievements.map((achievement, i) => (
                             <p 
@@ -259,7 +257,7 @@ const Founder = () => {
                   transition: { duration: 0.6 },
                 })}
               >
-                <p className="text-primary text-sm font-medium uppercase tracking-wider mb-3">
+                <p className={`${EYEBROW_CLASS} mb-3`}>
                   Published Works
                 </p>
                 <h2 className="text-3xl md:text-4xl font-bold">

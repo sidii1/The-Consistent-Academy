@@ -71,7 +71,7 @@ const inputClass =
 const Field = ({ label, children, optional }: { label: string; children: React.ReactNode; optional?: boolean }) => (
   <label className="block">
     <span className="block text-neo-fg text-xs font-semibold mb-1.5">
-      {label} {optional ? <span className="text-neo-muted font-normal">(optional)</span> : <span className="text-neo-accent">*</span>}
+      {label} {optional ? <span className="text-neo-muted font-normal">(optional)</span> : <span className="text-primary-dark">*</span>}
     </span>
     {children}
   </label>
@@ -257,24 +257,31 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[94vh] overflow-y-auto overscroll-contain p-0 gap-0 !shadow-[0_24px_60px_rgba(26,31,46,0.45)] [&>button]:!shadow-[0_2px_8px_rgba(26,31,46,0.3)] [&>button:hover]:!shadow-[0_3px_10px_rgba(26,31,46,0.4)] [&>button:active]:!shadow-[0_1px_4px_rgba(26,31,46,0.3)]">
         {/* ───────────── HERO ───────────── */}
-        <div className="relative h-40 sm:h-48 shrink-0 overflow-hidden rounded-t-neo-card bg-gradient-to-br from-[#3C096C] via-[#5A189A] to-[#9C37FC]">
+        {/* Image recessed into the clay surface, title on the surface below (same pattern as the course details modal). */}
+        <div className="shrink-0 px-4 pt-4 sm:px-5 sm:pt-5">
           {heroImage && (
-            <img src={heroImage} alt="" className="absolute inset-0 w-full h-full object-cover" onError={(e) => (e.currentTarget.style.display = "none")} />
+            <div className="neo-inset rounded-neo-btn p-1.5">
+              <img
+                src={heroImage}
+                alt=""
+                className="block w-full h-24 sm:h-36 object-cover rounded-neo-inner"
+                onError={(e) => (e.currentTarget.parentElement!.style.display = "none")}
+              />
+            </div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#1a1033]/95 via-[#1a1033]/55 to-[#1a1033]/10" />
-          <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7">
-            <div className="flex flex-wrap gap-1.5 mb-2">
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-white bg-white/15 backdrop-blur-sm border border-white/25 rounded-full px-2.5 py-0.5">
-                <Sparkles size={10} /> {KIND_LABEL[product.kind]}
+          <div className="px-1 pt-4 sm:px-2 sm:pt-5">
+            <div className="flex flex-wrap gap-2 mb-2.5">
+              <span className="neo-inset-sm inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-neo-accent-deep">
+                <Sparkles size={12} className="text-neo-accent" /> {KIND_LABEL[product.kind]}
               </span>
               {duration && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-white bg-white/15 backdrop-blur-sm border border-white/25 rounded-full px-2.5 py-0.5">
-                  <Clock size={10} /> {duration}
+                <span className="neo-inset-sm inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-neo-accent-deep">
+                  <Clock size={12} className="text-neo-accent" /> {duration}
                 </span>
               )}
             </div>
-            <DialogTitle className="text-white font-bold text-xl sm:text-2xl leading-tight pr-10 drop-shadow">{product.name}</DialogTitle>
-            <DialogDescription className="text-white/80 text-sm mt-0.5">{product.tagline}</DialogDescription>
+            <DialogTitle className={cn("text-neo-fg font-bold text-xl sm:text-2xl leading-tight", !heroImage && "pr-12")}>{product.name}</DialogTitle>
+            <DialogDescription className="text-neo-muted text-sm mt-1">{product.tagline}</DialogDescription>
           </div>
         </div>
 
@@ -289,8 +296,8 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
                 <li key={label} className="flex items-center gap-2 flex-1 last:flex-none">
                   <span
                     className={cn(
-                      "w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-[11px] font-bold transition-all",
-                      done ? "bg-neo-success text-white" : active ? "neo-inset text-neo-accent" : "neo-surface-sm text-neo-muted"
+                      "w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-xs font-bold transition-colors duration-200",
+                      done ? "bg-neo-success text-white" : active ? "neo-inset text-primary-dark" : "neo-surface-sm text-neo-muted"
                     )}
                   >
                     {done ? <Check size={12} strokeWidth={3} /> : i + 1}
@@ -329,7 +336,7 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
               {batches && (
                 <div>
                   <span className="block text-neo-fg text-xs font-semibold mb-1.5">
-                    Choose your batch <span className="text-neo-accent">*</span>
+                    Choose your batch <span className="text-primary-dark">*</span>
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {batches.map((b) => (
@@ -340,15 +347,15 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
                         aria-checked={batch === b.value}
                         onClick={() => setBatch(b.value)}
                         className={cn(
-                          "flex items-center gap-3 text-left px-4 py-3 rounded-neo-btn transition-all",
+                          "flex items-center gap-3 text-left px-4 py-3 rounded-neo-btn transition-shadow duration-200",
                           batch === b.value ? "neo-inset" : "neo-surface-sm"
                         )}
                       >
-                        <span className={cn("w-9 h-9 shrink-0 rounded-full flex items-center justify-center", batch === b.value ? "bg-neo-accent text-white" : "neo-surface-sm text-neo-accent")}>
+                        <span className={cn("w-9 h-9 shrink-0 rounded-full flex items-center justify-center", batch === b.value ? "bg-neo-accent text-white" : "neo-surface-sm text-primary-dark")}>
                           {batch === b.value ? <Check size={16} strokeWidth={3} /> : <Clock size={16} />}
                         </span>
                         <span>
-                          <span className={cn("block text-sm font-bold", batch === b.value ? "text-neo-accent" : "text-neo-fg")}>{b.label}</span>
+                          <span className={cn("block text-sm font-bold", batch === b.value ? "text-primary-dark" : "text-neo-fg")}>{b.label}</span>
                           <span className="block text-xs text-neo-muted">{b.time} · daily</span>
                         </span>
                       </button>
@@ -368,8 +375,8 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
                           type="button"
                           onClick={() => setMode(m)}
                           className={cn(
-                            "flex-1 py-2 rounded-neo-btn text-sm font-semibold transition-all",
-                            mode === m ? "neo-inset text-neo-accent" : "neo-surface-sm text-neo-muted hover:text-neo-fg"
+                            "flex-1 min-h-11 py-2 rounded-neo-btn text-sm font-semibold transition-[color,box-shadow] duration-200",
+                            mode === m ? "neo-inset text-primary-dark" : "neo-surface-sm text-neo-muted hover:text-neo-fg"
                           )}
                         >
                           {m}
@@ -406,15 +413,15 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
                           disabled={disabled}
                           onClick={() => setDiscount(d.type as DiscountType)}
                           className={cn(
-                            "text-left px-4 py-2.5 rounded-neo-btn transition-all disabled:opacity-40 disabled:cursor-not-allowed",
+                            "text-left px-4 py-2.5 rounded-neo-btn transition-shadow duration-200 disabled:opacity-40 disabled:cursor-not-allowed",
                             discount === d.type ? "neo-inset" : "neo-surface-sm"
                           )}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className={cn("text-sm font-semibold", discount === d.type ? "text-neo-accent" : "text-neo-fg")}>{d.label}</span>
+                            <span className={cn("text-sm font-semibold", discount === d.type ? "text-primary-dark" : "text-neo-fg")}>{d.label}</span>
                             {q.ok && <span className="text-sm font-bold text-neo-fg">{formatINR(q.quote.payable)}</span>}
                           </div>
-                          {d.condition && <p className="text-[11px] text-neo-muted mt-0.5">{disabled ? "Early-bird offer has closed." : d.condition}</p>}
+                          {d.condition && <p className="text-xs text-neo-muted mt-0.5">{disabled ? "Early-bird offer has closed." : d.condition}</p>}
                         </button>
                       );
                     })}
@@ -452,13 +459,13 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
                 )}
                 <div className="flex justify-between items-baseline pt-1">
                   <span className="text-neo-fg font-bold">Payable now</span>
-                  <span className="text-neo-accent font-bold text-xl">{quote?.ok ? formatINR(quote.quote.payable) : "—"}</span>
+                  <span className="text-primary-dark font-bold text-xl">{quote?.ok ? formatINR(quote.quote.payable) : "—"}</span>
                 </div>
-                <p className="text-[11px] text-neo-muted">Taxes, if applicable, are communicated separately.</p>
+                <p className="text-xs text-neo-muted">Taxes, if applicable, are communicated separately.</p>
               </div>
 
               {batches && !batch && (
-                <p className="text-[11px] text-neo-muted -mt-1">Select a batch to continue.</p>
+                <p className="text-xs text-neo-muted -mt-1">Select a batch to continue.</p>
               )}
 
               {(error || (quote && !quote.ok)) && (
@@ -466,23 +473,23 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
               )}
 
               <div className="text-center pt-1">
-                <NeumorphicButton type="submit" size="lg" disabled={step === "starting" || !quote?.ok || (Boolean(batches) && !batch)} className="w-full sm:w-auto">
+                <NeumorphicButton type="submit" size="lg" disabled={step === "starting" || !quote?.ok || (Boolean(batches) && !batch)} className="w-full sm:w-auto rounded-neo-btn">
                   {step === "starting" ? (
                     <span className="inline-flex items-center gap-2"><Loader2 className="animate-spin" size={16} /> Generating QR…</span>
                   ) : (
                     <span className="inline-flex items-center gap-2"><QrCode size={16} /> Pay {quote?.ok ? formatINR(quote.quote.payable) : ""} via UPI QR</span>
                   )}
                 </NeumorphicButton>
-                <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 mt-3 text-[11px] text-neo-muted">
+                <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 mt-3 text-xs text-neo-muted">
                   <span className="inline-flex items-center gap-1"><ShieldCheck size={12} className="text-neo-success" /> Secured by Razorpay</span>
                   <span className="inline-flex items-center gap-1"><Zap size={12} className="text-neo-accent" /> Instant confirmation</span>
                   <span className="inline-flex items-center gap-1"><Mail size={12} className="text-neo-accent" /> Receipt on email</span>
                 </div>
-                <p className="mt-3 text-[11px] text-neo-muted">
+                <p className="mt-3 text-xs text-neo-muted">
                   By paying you agree to our{" "}
-                  <a href="/terms" target="_blank" rel="noopener noreferrer" className="underline text-neo-accent">Terms</a>,{" "}
-                  <a href="/refund-policy" target="_blank" rel="noopener noreferrer" className="underline text-neo-accent">Refund Policy</a>{" "}and{" "}
-                  <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="underline text-neo-accent">Privacy Policy</a>.
+                  <a href="/terms" target="_blank" rel="noopener noreferrer" className="underline text-primary-dark">Terms</a>,{" "}
+                  <a href="/refund-policy" target="_blank" rel="noopener noreferrer" className="underline text-primary-dark">Refund Policy</a>{" "}and{" "}
+                  <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="underline text-primary-dark">Privacy Policy</a>.
                 </p>
               </div>
             </motion.form>
@@ -503,7 +510,7 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
                 {/* Razorpay ticket at its natural shape (only the blank top band is cropped) */}
                 <div className="neo-inset rounded-neo-card p-2.5 mx-auto w-full max-w-[260px]">
                   {qrImgFailed ? (
-                    <a href={qrUrl} target="_blank" rel="noreferrer" className="flex items-center justify-center aspect-square text-neo-accent text-sm underline">
+                    <a href={qrUrl} target="_blank" rel="noreferrer" className="flex items-center justify-center aspect-square text-primary-dark text-sm underline">
                       Open QR code
                     </a>
                   ) : (
@@ -522,11 +529,11 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
                 {/* Details */}
                 <div className="space-y-4">
                   <div className="neo-inset rounded-neo-btn px-4 py-3">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-neo-muted">Amount to pay</p>
-                    <p className="text-neo-accent font-bold text-3xl leading-tight">{formatINR(payable)}</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-neo-muted">Amount to pay</p>
+                    <p className="text-primary-dark font-bold text-3xl leading-tight">{formatINR(payable)}</p>
                     <p className="text-xs text-neo-muted mt-0.5 truncate">{product.name}</p>
                     {quote?.ok && quote.quote.discountLabel && (
-                      <p className="text-[11px] text-neo-success mt-0.5">{quote.quote.discountLabel} applied · you save {formatINR(quote.quote.discountAmount)}</p>
+                      <p className="text-xs text-neo-success mt-0.5">{quote.quote.discountLabel} applied · you save {formatINR(quote.quote.discountAmount)}</p>
                     )}
                   </div>
 
@@ -560,7 +567,7 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
                     ))}
                   </ol>
 
-                  <p className="text-[11px] text-neo-muted leading-relaxed">
+                  <p className="text-xs text-neo-muted leading-relaxed">
                     Keep this window open. It updates by itself once your payment is confirmed, and your receipt appears here and in your inbox.
                   </p>
                 </div>
@@ -568,7 +575,7 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
 
               {canSimulate && (
                 <div className="neo-inset rounded-neo-btn p-3 mt-4 text-left">
-                  <p className="text-[11px] font-semibold text-amber-600 mb-2">DEV: simulate the outcome (test mode only)</p>
+                  <p className="text-xs font-semibold text-amber-600 mb-2">DEV: simulate the outcome (test mode only)</p>
                   <div className="flex gap-2">
                     <button type="button" onClick={() => simulate("success")} className="flex-1 neo-surface-sm rounded-neo-btn py-1.5 text-xs font-semibold text-neo-success">Simulate success</button>
                     <button type="button" onClick={() => simulate("failure")} className="flex-1 neo-surface-sm rounded-neo-btn py-1.5 text-xs font-semibold text-red-500">Simulate failure</button>
