@@ -27,10 +27,7 @@ dist-ssr
 .env.local
 serviceAccountKey.json
 setAdmin.cjs
-screenshot.py
+scripts/local/
 bun.lock
 bun.lockb
-package-lock.json
-package.json
-.env.example
 assets-src/
