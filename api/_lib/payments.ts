@@ -2,7 +2,7 @@ import { Resend } from "resend";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "./firebaseAdmin.js";
 import { fetchQr, fetchQrPayments, razorpayMode, type RzpPayment } from "./razorpay.js";
-import { buildReceiptHtml, type ReceiptData } from "../../shared/receipt.js";
+import { buildReceiptHtml, type ReceiptData } from "../../src/shared/receipt.js";
 
 /**
  * Payment state machine (Firestore collection `payments/{orderId}`):

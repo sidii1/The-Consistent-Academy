@@ -4,7 +4,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "./_lib/firebaseAdmin.js";
 import { createUpiQr, isConfigured, razorpayMode, RazorpayError } from "./_lib/razorpay.js";
 import { PAYMENTS, type PaymentDoc } from "./_lib/payments.js";
-import { BATCHES, getProduct, quotePrice, WORKSHOP_DATES, type DiscountType } from "../shared/pricing.js";
+import { BATCHES, getProduct, quotePrice, WORKSHOP_DATES, type DiscountType } from "../src/shared/pricing.js";
 
 /** QR validity. Razorpay allows 2 min – 2 h for single-use QR codes. */
 const QR_TTL_MINUTES = 15;
@@ -14,7 +14,7 @@ const clean = (v: unknown, max = 120) => String(v ?? "").trim().slice(0, max);
 /**
  * POST /api/create-payment
  * Body: { productId, discountType?, customer:{name,email,phone}, meta?:{...} }
- * NEVER accepts an amount — the price is recomputed here from shared/pricing.ts.
+ * NEVER accepts an amount — the price is recomputed here from src/shared/pricing.ts.
  */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method Not Allowed" });

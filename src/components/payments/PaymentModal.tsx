@@ -18,8 +18,8 @@ import {
   BATCHES,
   type DiscountType,
   type DeliveryMode,
-} from "../../../shared/pricing";
-import { buildReceiptHtml, type ReceiptData } from "../../../shared/receipt";
+} from "@/shared/pricing";
+import { buildReceiptHtml, type ReceiptData } from "@/shared/receipt";
 
 /* ------------------------------------------------------------------ */
 

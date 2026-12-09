@@ -63,7 +63,7 @@ import {
   applyDiscount,
   isEarlyBirdOpen,
   type DeliveryMode,
-} from "../../shared/pricing";
+} from "@/shared/pricing";
 
 /* Page index shared by the desktop SectionNav and the phone chip bar. */
 const LBFP_SECTIONS = [

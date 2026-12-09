@@ -16,7 +16,7 @@ import { DetailSection } from "@/components/courses/detail/DetailSection";
 import { courses, kidsCourses } from "@/data/courses";
 import { courseFaqs } from "@/data/faqs";
 import { courseEntries, courseJsonLd } from "@/seo/site";
-import { formatINR } from "../../shared/pricing";
+import { formatINR } from "@/shared/pricing";
 import NotFound from "./NotFound";
 
 /** One page per course so each can rank and be linked to on its own. */

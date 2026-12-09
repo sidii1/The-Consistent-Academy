@@ -3,8 +3,8 @@
 ## Files
 | File | Role |
 |---|---|
-| `shared/pricing.ts` | **Only** place prices/discounts live. Used by UI and server. |
-| `shared/receipt.ts` | Receipt HTML (download button + email). |
+| `src/shared/pricing.ts` | **Only** place prices/discounts live. Used by UI and server. |
+| `src/shared/receipt.ts` | Receipt HTML (download button + email). |
 | `api/create-payment.ts` | Validates, recomputes price, stores order, creates single-use fixed-amount QR. |
 | `api/payment-status.ts` | Polled by the modal; reconciles with Razorpay while unsettled. |
 | `api/razorpay-webhook.ts` | Signed webhook → settles orders (live-mode source of truth). |
@@ -21,7 +21,7 @@ Firestore `payments/{orderId}`: `created → pending → paid | failed | expired
 3. Ask Razorpay Support to activate **UPI QR** (`upi_qr`) for the account if `create-payment` returns an authorisation/feature error.
 4. Dashboard → Webhooks → Add: URL `https://<domain>/api/razorpay-webhook`, secret = `RAZORPAY_WEBHOOK_SECRET`, events `qr_code.credited` + `qr_code.closed`. (Test and live webhooks are configured separately.)
 5. Verify a Resend domain and set `EMAIL_FROM`, otherwise emails only reach the Resend account owner.
-6. Replace the placeholders in `shared/pricing.ts`: `EARLY_BIRD_DEADLINE_ISO`, `WORKSHOP_DATES`; fill `INSTALMENT_PLANS` once decided.
+6. Replace the placeholders in `src/shared/pricing.ts`: `EARLY_BIRD_DEADLINE_ISO`, `WORKSHOP_DATES`; fill `INSTALMENT_PLANS` once decided.
 7. Do one real ₹-small payment, confirm receipt + email + Firestore `paid`, then refund from the dashboard.
 
 
@@ -37,7 +37,7 @@ Everything in the brief is built and passes `tsc` and `npm run build`, but nothi
 
 ## How a payment works
 1. The parent clicks **Enrol** and a modal asks for details and one discount.
-2. The browser sends only a product ID and discount type, never an amount. The server recomputes the price from [shared/pricing.ts](shared/pricing.ts), so a tampered request can't change what's charged.
+2. The browser sends only a product ID and discount type, never an amount. The server recomputes the price from [src/shared/pricing.ts](../src/shared/pricing.ts), so a tampered request can't change what's charged.
 3. [api/create-payment.ts](api/create-payment.ts) saves the order in Firestore and creates a single-use fixed-amount Razorpay QR that expires in 15 minutes. The modal shows the QR with a countdown.
 4. The modal asks [api/payment-status.ts](api/payment-status.ts) every 3 seconds. That route checks Razorpay directly, so test mode works without any webhook.
 5. On success the QR is removed and "Payment Received and Confirmed." appears, with receipt download and print buttons. A confirmation email goes to the parent and to the academy.
@@ -65,7 +65,7 @@ The full checklist is in [PAYMENTS.md](PAYMENTS.md), and [.env.example](../.env.
 - **Failed payments:** these are detected by polling Razorpay, not by webhook, because Razorpay's failure events don't say which QR they belong to.
 
 ## Choices I made from the brief
-- **Early-bird deadline and workshop dates are placeholders** in `shared/pricing.ts` (31 Dec 2026, and four dates between Dec 2026 and Feb 2027). Please give me the real ones.
+- **Early-bird deadline and workshop dates are placeholders** in `src/shared/pricing.ts` (31 Dec 2026, and four dates between Dec 2026 and Feb 2027). Please give me the real ones.
 - **Instalments:** the brief ends before listing any plan, so I showed only the ₹1,50,000 fee and a "contact us" note. The code has an empty slot for plans.
 - **Craft Your Own Story:** I kept it at 21 days, since the name says so, while the other courses are 7 days. Tell me if you want 7.
 - **Yearly Package:** I read "replace the two programme options" as the registration form's programme field, which is now fixed to the Yearly Package. The other two packages are bought from the new pricing section.

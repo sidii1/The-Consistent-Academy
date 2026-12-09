@@ -32,7 +32,6 @@ A high-performance, visually engaging educational platform built for **The Consi
 ```text
 api/              # Vercel serverless routes (contact, enquiries, Razorpay payments)
 functions/        # Firebase Cloud Functions (separate npm package)
-shared/           # Code shared by api/ and src/ (pricing, receipts)
 scripts/          # Build and asset scripts (sitemap, SEO pages, image optimisation)
 public/           # Static files served as-is (optimised WebP images, robots.txt, sitemap)
 docs/             # ARCHITECTURE.md, PAYMENTS.md and source content (CC Club manual, test banks)
@@ -46,6 +45,7 @@ src/
 │   └── ui/       # Neumorphic components and the shadcn/ui primitives in use
 ├── data/         # Course, FAQ and webinar content
 ├── lib/          # Firebase, CC Club logic, utilities
+├── shared/       # Pricing and receipts, imported by both src/ and api/
 ├── pages/        # One file per route
 └── seo/          # Route list and metadata used by the build
 ```

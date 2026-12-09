@@ -19,7 +19,7 @@ Vite + React 18 + TypeScript SPA (path alias `@` → `src/`), styled with Tailwi
 
 Backend is split across three places:
 - **Firebase Firestore + Auth** is the sole data store, accessed directly from the client via `src/lib/firebase.ts`. No Firebase Storage — uploads go to **Cloudinary** (`uploadToCloudinary()` in `src/lib/utils.ts`, cloud name from `VITE_CLOUDINARY_CLOUD_NAME`) and the resulting URL is stored in Firestore.
-- **Vercel API routes** in `api/` (`contact`, `lbfp-enquiry`, `webinar-registration`) send email through Resend using the server-only `RESEND_API_KEY`. Non-`VITE_` env vars must never be referenced from `src/`.
+- **Vercel API routes** in `api/` (`contact`, `lbfp-enquiry`, `webinar-registration`, Razorpay payments) send email through Resend using the server-only `RESEND_API_KEY`. Non-`VITE_` env vars must never be referenced from `src/`. Prices and receipts live in `src/shared/`, which `api/` imports too, so keep it free of browser-only code and `@/` imports.
 - **Firebase Cloud Functions** in `functions/src/index.ts` for Firestore-triggered logic (e.g. `sendBlogForApproval`, using nodemailer).
 
 Mobile-only (below `md`) patterns live in `src/components/mobile/` (`MobileSectionNav`, `SnapRail`, `BottomSheet`, `PersonCard`, `ReadMore`, `useActiveSection`); reuse them instead of stacking long content on phones. Fixed page furniture listens to `body[data-sticky-cta]` / `body[data-menu-open]`.

@@ -11,7 +11,7 @@ import { ORGANIZATION, SITE_URL } from "./org";
 import { courseEntries, courseJsonLd, courseListJsonLd, faqJsonLd, type CourseEntry } from "./site";
 import { courses, kidsCourses } from "@/data/courses";
 import { GENERAL_FAQS, courseFaqs, type FaqItem } from "@/data/faqs";
-import { formatINR } from "../../shared/pricing";
+import { formatINR } from "@/shared/pricing";
 
 export interface BuiltRoute {
   path: string;

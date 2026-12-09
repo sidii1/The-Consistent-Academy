@@ -3,7 +3,7 @@ import type { Course } from "@/types/course";
 /**
  * Course catalogue content (data only, no React), shared by the Courses page, the
  * per-course pages and the build-time SEO scripts. Prices are NOT taken from here:
- * they always come from shared/pricing.ts (what is actually charged).
+ * they always come from src/shared/pricing.ts (what is actually charged).
  */
 
 export const courses: Course[] = [
@@ -745,9 +745,9 @@ export const courses: Course[] = [
 ];
 
 /**
- * Kids courses. Price comes from shared/pricing.ts (KIDS_COURSE_PRICE) so the
+ * Kids courses. Price comes from src/shared/pricing.ts (KIDS_COURSE_PRICE) so the
  * amount shown here and the amount charged by the server can never differ.
- * `id` must match an entry in KIDS_COURSES in shared/pricing.ts.
+ * `id` must match an entry in KIDS_COURSES in src/shared/pricing.ts.
  */
 export const kidsCourses = [
   {

@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
 import { Download, RefreshCw, IndianRupee, FileSearch, Search } from "lucide-react";
-import { buildReceiptHtml } from "../../../shared/receipt";
+import { buildReceiptHtml } from "@/shared/receipt";
 
 export interface AdminPayment {
   orderId: string;

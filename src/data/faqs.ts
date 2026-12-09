@@ -1,4 +1,4 @@
-import { formatINR, getProduct, KIDS_COURSE_PRICE, KIDS_COURSE_PRICE_OVERRIDES } from "../../shared/pricing";
+import { formatINR, getProduct, KIDS_COURSE_PRICE, KIDS_COURSE_PRICE_OVERRIDES } from "@/shared/pricing";
 
 export interface FaqItem {
   question: string;
@@ -8,7 +8,7 @@ export interface FaqItem {
 
 /*
  * TODO(owner): review these answers; they are drafted from the site's own data
- * (shared/pricing.ts, the course catalogue) and the policy pages.
+ * (src/shared/pricing.ts, the course catalogue) and the policy pages.
  */
 
 /** Questions shown on /courses and /contact. */

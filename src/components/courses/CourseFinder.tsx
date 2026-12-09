@@ -5,7 +5,7 @@ import { BottomSheet } from "@/components/mobile";
 import { NeumorphicButton } from "@/components/ui/neumorphic-button";
 import { PaymentModal } from "@/components/payments/PaymentModal";
 import { courses, kidsCourses } from "@/data/courses";
-import { KIDS_COURSE_PRICE, KIDS_COURSE_PRICE_OVERRIDES, formatINR, getProduct } from "../../../shared/pricing";
+import { KIDS_COURSE_PRICE, KIDS_COURSE_PRICE_OVERRIDES, formatINR, getProduct } from "@/shared/pricing";
 
 export type CourseAudience = "professional" | "kids";
 

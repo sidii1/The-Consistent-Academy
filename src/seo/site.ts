@@ -1,5 +1,5 @@
 import { courses, kidsCourses } from "@/data/courses";
-import { KIDS_COURSE_PRICE, KIDS_COURSE_PRICE_OVERRIDES, getProduct } from "../../shared/pricing";
+import { KIDS_COURSE_PRICE, KIDS_COURSE_PRICE_OVERRIDES, getProduct } from "@/shared/pricing";
 
 export { SITE_URL, SITE_NAME, ORGANIZATION } from "./org";
 import { SITE_URL, SITE_NAME } from "./org";

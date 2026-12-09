@@ -6,7 +6,7 @@ import { LITE_MOTION } from "@/lib/device";
 import { NeumorphicButton } from "@/components/ui/neumorphic-button";
 import { PaymentModal } from "@/components/payments/PaymentModal";
 import type { Course } from "@/types/course";
-import { getProduct, formatINR } from "../../../shared/pricing";
+import { getProduct, formatINR } from "@/shared/pricing";
 
 interface CourseCardGridProps {
   courses: Course[];
@@ -14,7 +14,7 @@ interface CourseCardGridProps {
   initialVisible?: number;
 }
 
-/** Price shown to the user always comes from shared/pricing.ts (what is actually charged). */
+/** Price shown to the user always comes from src/shared/pricing.ts (what is actually charged). */
 const priceOf = (course: Course) => {
   const product = course.productId ? getProduct(course.productId) : undefined;
   return product ? formatINR(product.price) : `₹ ${course.price}`;

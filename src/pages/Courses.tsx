@@ -14,7 +14,7 @@ import { CourseFinder } from "@/components/courses/CourseFinder";
 import { SEO } from "@/components/SEO";
 import { routeSeo } from "@/seo/routes";
 import { PaymentModal } from "@/components/payments/PaymentModal";
-import { KIDS_COURSE_PRICE, KIDS_COURSE_PRICE_OVERRIDES, formatINR } from "../../shared/pricing";
+import { KIDS_COURSE_PRICE, KIDS_COURSE_PRICE_OVERRIDES, formatINR } from "@/shared/pricing";
 
 import { courses, kidsCourses } from "@/data/courses";
 import { GENERAL_FAQS } from "@/data/faqs";

@@ -8,7 +8,7 @@ export interface CourseModule {
 }
 
 export interface Course {
-  /** Must match an entry in shared/pricing.ts so the server charges the right amount. */
+  /** Must match an entry in src/shared/pricing.ts so the server charges the right amount. */
   productId?: string;
   /** URL slug for /courses/:slug. */
   slug?: string;
