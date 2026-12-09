@@ -8,10 +8,10 @@ import { AnimatePresence } from "framer-motion";
 import { HelmetProvider } from "react-helmet-async";
 
 
-import ScrollToTop from "@/components/ScrollToTop";
-import RouteTracker from "@/components/RouteTracker";
-import WhatsAppButton from "@/components/WhatsAppButton";
-import { SmoothScrolling } from "@/components/SmoothScrolling";
+import ScrollToTop from "@/components/app/ScrollToTop";
+import RouteTracker from "@/components/app/RouteTracker";
+import WhatsAppButton from "@/components/app/WhatsAppButton";
+import { SmoothScrolling } from "@/components/app/SmoothScrolling";
 
 import Index from "./pages/Index";
 const Courses = lazy(() => import("./pages/Courses"));
@@ -25,7 +25,7 @@ const Blog = lazy(() => import("./pages/Blog"));
 const BlogPost = lazy(() => import("./pages/BlogPost"));
 const AdminBlogs = lazy(() => import("./pages/AdminBlogs"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
-import AdminRoute from "@/components/AdminRoute";
+import AdminRoute from "@/components/app/AdminRoute";
 const ClubPage = lazy(() => import("./pages/club/ClubPage"));
 const LeadershipBentoForwardProgram = lazy(() => import("./pages/LeadershipBentoForwardProgram"));
 const Webinars = lazy(() => import("./pages/Webinars"));

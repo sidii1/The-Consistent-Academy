@@ -5,9 +5,9 @@ import { AnimatedEyebrow, AnimatedText, AnimatedHeading, EYEBROW_CLASS } from "@
 import { NeumorphicCard } from "@/components/ui/neumorphic-card";
 import { SectionWrapper } from "@/components/ui/section-wrapper";
 import { BookCard } from "@/components/ui/book-card";
-import AdvisoryBoard from "./team/AdvisoryBoard";
-import ExperientialLearningExperts from "./team/ExperientialLearningExperts";
-import PeopleTabsMobile from "./team/PeopleTabsMobile";
+import AdvisoryBoard from "@/components/team/AdvisoryBoard";
+import ExperientialLearningExperts from "@/components/team/ExperientialLearningExperts";
+import PeopleTabsMobile from "@/components/team/PeopleTabsMobile";
 import { ReadMore, SnapRail } from "@/components/mobile";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useId, useState } from "react";

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { DevelopersCredit } from "@/components/Developers";
+import { DevelopersCredit } from "@/components/home/Developers";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { NeumorphicButton } from "@/components/ui/neumorphic-button";

@@ -25,11 +25,11 @@ import SplitText from "@/components/ui/SplitText";
 import EnrollNowButton from "@/components/ui/EnrollNowButton";
 import CCButton from "@/components/ui/CCButton";
 
-import Founder from "../components/Founder";
-import { Developers } from "../components/Developers";
-import { HomeMobileSectionNav, HomeSectionNav } from "@/components/HomeSectionNav";
+import Founder from "@/components/home/Founder";
+import { Developers } from "@/components/home/Developers";
+import { HomeMobileSectionNav, HomeSectionNav } from "@/components/home/HomeSectionNav";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { PageLoader } from "@/components/PageLoader";
+import { PageLoader } from "@/components/home/PageLoader";
 import { SEO } from "@/components/SEO";
 import { routeSeo } from "@/seo/routes";
 import { ORGANIZATION } from "@/seo/org";
@@ -287,7 +287,7 @@ const shouldShowLoader = (): boolean => {
 
 // Heavy, below-the-fold pieces: WebGL gallery (ogl) and testimonials load on demand.
 const CircularGallery = lazy(() => import("@/components/ui/circular-gallery"));
-const Testimonials = lazy(() => import("../components/Testimonials"));
+const Testimonials = lazy(() => import("@/components/home/Testimonials"));
 
 /** Mounts the WebGL gallery (and downloads its 22 textures) only once it nears the viewport. */
 const LazyGallery = (props: React.ComponentProps<typeof CircularGallery>) => {
