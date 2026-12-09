@@ -2,15 +2,14 @@ import { motion, AnimatePresence } from "framer-motion";
 import { reveal } from "@/lib/device";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { ArrowRight, CheckCircle, ChevronDown, Clock, Wifi } from "lucide-react";
-import { Link } from "react-router-dom";
+import { ArrowRight, ArrowUpRight, Clock, Wifi } from "lucide-react";
 import { NeumorphicButton } from "@/components/ui/neumorphic-button";
 import { NeumorphicCard } from "@/components/ui/neumorphic-card";
 import { SectionWrapper } from "@/components/ui/section-wrapper";
 import { AnimatedHeading, AnimatedText } from "@/components/ui/animated-text";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import ExpandableCourseCard from "@/components/ui/expandable-course-card";
+import { CourseCardGrid } from "@/components/courses/CourseCardGrid";
 import { CourseFinder } from "@/components/courses/CourseFinder";
 import { SEO } from "@/components/SEO";
 import { routeSeo } from "@/seo/routes";
@@ -26,7 +25,6 @@ import { courseListJsonLd } from "@/seo/site";
 const Courses = () => {
   const [payCourse, setPayCourse] = useState<string | null>(null);
   const [audience, setAudience] = useState<"professional" | "kids">("professional");
-  const [expandedKids, setExpandedKids] = useState<Record<number, boolean>>({});
   const schema = courseListJsonLd();
 
   return (
@@ -121,7 +119,7 @@ const Courses = () => {
           >
             <SectionWrapper className="!py-6">
               <div className="container mx-auto">
-                <ExpandableCourseCard courses={courses} />
+                <CourseCardGrid courses={courses} />
               </div>
             </SectionWrapper>
           </motion.div>
@@ -135,26 +133,29 @@ const Courses = () => {
           >
             <SectionWrapper className="!py-6">
               <div className="container mx-auto">
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-start">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
       {kidsCourses.map((course, index) => {
-        const expanded = expandedKids[index] ?? false;
         const coursePrice = KIDS_COURSE_PRICE_OVERRIDES[course.id] ?? KIDS_COURSE_PRICE;
         return (
           <NeumorphicCard
             key={index}
             delay={0.05 * index}
-            className="p-6 flex flex-col"
+            className="p-4 max-sm:p-4 flex flex-col"
           >
-            {/* Image */}
+            {/* Image, recessed. Card 32px − p-4 16px → frame 16px, so the corners stay concentric. */}
             {course.image && (
-              <div className="mb-4 rounded-lg overflow-hidden shrink-0">
+              <div className="neo-frame neo-inset [--frame-r:16px] [--frame-pad:6px] mb-4 shrink-0">
                 <img
                   src={course.image}
                   alt={course.title}
-                  className="w-full h-40 object-cover"
+                  loading="lazy"
+                  decoding="async"
+                  className="block w-full h-40 object-cover"
                 />
               </div>
             )}
+
+            <div className="px-2 flex-1 flex flex-col">
 
             {/* Title + price */}
             <div className="flex items-start justify-between gap-3 mb-2 shrink-0">
@@ -183,66 +184,23 @@ const Courses = () => {
               </span>
             </div>
 
-            {/* Expand toggle */}
-            <button
-              type="button"
-              aria-expanded={expanded}
-              onClick={() => setExpandedKids((prev) => ({ ...prev, [index]: !expanded }))}
-              className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-neo-accent-deep mb-3 hover:opacity-75 transition-opacity"
-            >
-              <motion.span
-                animate={{ rotate: expanded ? 180 : 0 }}
-                transition={{ duration: 0.25 }}
-                className="flex"
+            {/* Actions: Details opens the course page in a new tab; Enroll stays on this page. */}
+            <div className="mt-auto pt-1 flex flex-col gap-3">
+              <a
+                href={`/courses/${course.slug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group neo-surface-sm rounded-neo-btn min-h-11 inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-neo-fg transition-[box-shadow,transform] duration-200 hover:-translate-y-px active:shadow-neo-inset-sm active:translate-y-0.5 focus-visible:outline-none focus-visible:shadow-neo-focus"
               >
-                <ChevronDown size={23} />
-              </motion.span>
-              {expanded ? "Show less" : "View details"}
-            </button>
-
-            {/* Expandable features */}
-            <AnimatePresence initial={false}>
-              {expanded && (
-                <motion.div
-                  key="features"
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.3, ease: "easeInOut" }}
-                  className="overflow-hidden"
-                >
-                  <div className="space-y-2 mb-4">
-                    {course.features.map((feature, i) => (
-                      <div key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
-                        <CheckCircle size={14} className="text-primary mt-0.5 shrink-0" />
-                        {course.rich && feature.includes(": ") ? (
-                          <span>
-                            <strong className="text-foreground">{feature.split(": ")[0]}:</strong>{" "}
-                            {feature.slice(feature.indexOf(": ") + 2)}
-                          </span>
-                        ) : (
-                          <span>{feature}</span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            <Link
-              to={`/courses/${course.slug}`}
-              className="self-start mb-3 inline-flex min-h-11 items-center rounded-neo-btn neo-surface-sm px-4 text-sm font-semibold text-neo-accent-deep transition-all duration-200 hover:-translate-y-px active:shadow-neo-inset-sm focus-visible:outline-none focus-visible:shadow-neo-focus"
-            >
-              Full course page →
-            </Link>
-
-            {/* Enroll button always visible at the bottom */}
-            <div className="mt-auto pt-1">
-              <NeumorphicButton variant="secondary" className="w-full" onClick={() => setPayCourse(course.id)}>
+                Details
+                <span className="sr-only"> about {course.title} (opens in a new tab)</span>
+                <ArrowUpRight size={14} aria-hidden="true" className="transition-transform group-hover:-translate-y-px group-hover:translate-x-px" />
+              </a>
+              <NeumorphicButton variant="secondary" className="w-full px-4 whitespace-nowrap" onClick={() => setPayCourse(course.id)}>
                 Enroll Now · {formatINR(coursePrice)}
-                <ArrowRight size={16} />
+                <ArrowRight size={16} aria-hidden="true" />
               </NeumorphicButton>
+            </div>
             </div>
           </NeumorphicCard>
         );

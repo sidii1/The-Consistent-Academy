@@ -182,7 +182,7 @@ const StyledWrapper = styled.div`
     position: relative;
     height: 100%;
     gap: 16px;
-    border-radius: calc(var(--radius) * 0.85);
+    border-radius: calc(var(--radius) - 3px); /* concentric: .wrap radius minus its 3px padding */
     font-weight: 600;
     transition: box-shadow 0.2s ease;
     background: linear-gradient(

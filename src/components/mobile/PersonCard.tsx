@@ -63,19 +63,20 @@ const ProfileDialog = ({ trigger, person }: { trigger: ReactNode; person: Person
         data-lenis-prevent
         className={cn(
           "fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-3xl -translate-x-1/2 -translate-y-1/2",
-          "max-h-[88dvh] overflow-y-auto overscroll-contain rounded-neo-card bg-neo-base text-neo-fg shadow-neo-lifted outline-none",
+          // Dark drop shadow only: the neumorphic white highlight read as a glow on the dimmed overlay.
+          "max-h-[88dvh] overflow-y-auto overscroll-contain rounded-neo-card bg-neo-base text-neo-fg shadow-[0_24px_60px_rgba(26,31,46,0.35)] outline-none",
           "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:duration-200",
           "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:duration-150",
           "motion-reduce:animate-none",
         )}
       >
         <div className="grid gap-8 p-8 sm:grid-cols-[13rem_1fr]">
-          <div className="mx-auto w-44 self-start overflow-hidden rounded-neo-card neo-inset p-1.5 sm:w-full">
+          <div className="mx-auto w-44 self-start neo-frame neo-inset sm:w-full">
             <img
               src={person.photo}
               alt={person.name}
               decoding="async"
-              className="aspect-[4/5] w-full rounded-neo-btn object-cover object-top"
+              className="aspect-[4/5] w-full object-cover object-top"
             />
           </div>
           <div className="min-w-0">
@@ -130,7 +131,8 @@ export const PersonCard = ({ person, layout = "row", presentation = "sheet", cla
     >
       <span
         className={cn(
-          "block shrink-0 overflow-hidden rounded-neo-btn neo-inset-sm p-1",
+          // Card is rounded-neo-card (32px) with 12px padding, so the frame is 20px and the photo 16px.
+          "block shrink-0 neo-frame [--frame-r:20px] [--frame-pad:4px] neo-inset-sm",
           layout === "row" ? "h-20 w-20" : isDialog ? "aspect-[5/4] w-full" : "aspect-square w-full",
         )}
       >
@@ -139,7 +141,7 @@ export const PersonCard = ({ person, layout = "row", presentation = "sheet", cla
           alt=""
           loading="lazy"
           decoding="async"
-          className={cn("h-full w-full rounded-neo-inner object-cover", isDialog ? "object-[50%_40%]" : "object-top")}
+          className={cn("h-full w-full object-cover", isDialog ? "object-[50%_40%]" : "object-top")}
         />
       </span>
       <span className={cn("min-w-0 flex-1", layout === "tile" && "mt-3 flex flex-col px-1")}>
@@ -170,8 +172,8 @@ export const PersonCard = ({ person, layout = "row", presentation = "sheet", cla
   return (
     <BottomSheet trigger={trigger} title={person.name} subtitle={person.role}>
       <div className="flex flex-col gap-5">
-        <div className="mx-auto w-40 overflow-hidden rounded-neo-card neo-inset p-1.5">
-          <img src={person.photo} alt={person.name} loading="lazy" decoding="async" className="aspect-[4/5] w-full rounded-neo-btn object-cover object-top" />
+        <div className="mx-auto w-40 neo-frame neo-inset">
+          <img src={person.photo} alt={person.name} loading="lazy" decoding="async" className="aspect-[4/5] w-full object-cover object-top" />
         </div>
         {hasExpertise(person) && <p className="text-sm font-semibold text-neo-fg">{person.expertise}</p>}
         {person.bio && <p className="text-base leading-relaxed text-neo-fg/85 whitespace-pre-line">{person.bio}</p>}

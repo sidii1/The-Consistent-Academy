@@ -103,7 +103,8 @@ export const CourseFinder = ({ audience, className }: CourseFinderProps) => {
                         alt=""
                         loading="lazy"
                         decoding="async"
-                        className="h-14 w-14 shrink-0 rounded-neo-inner object-cover"
+                        // Concentric with the row: rounded-neo-btn (16px) minus its 10px padding.
+                        className="h-14 w-14 shrink-0 rounded-[6px] object-cover"
                       />
                     )}
                     <span className="min-w-0 flex-1">
@@ -140,7 +141,7 @@ export const CourseFinder = ({ audience, className }: CourseFinderProps) => {
                     src={c.image}
                     alt=""
                     decoding="async"
-                    className="mb-4 h-auto max-h-36 w-auto max-w-full rounded-neo-inner"
+                    className="mx-auto mb-4 block h-auto max-h-36 w-auto max-w-full rounded-neo-inner"
                   />
                 )}
                 <p className="leading-relaxed text-neo-fg">{c.description}</p>

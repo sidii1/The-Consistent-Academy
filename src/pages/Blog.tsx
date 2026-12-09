@@ -418,12 +418,14 @@ const Blog: React.FC = () => {
                       Cover image <span className="font-normal text-neo-muted">(optional)</span>
                     </span>
                     {imagePreview ? (
-                      <div className="relative neo-inset rounded-neo-card p-2">
-                        <img
-                          src={imagePreview}
-                          alt="Cover preview"
-                          className="w-full h-48 md:h-64 object-cover rounded-neo-inner"
-                        />
+                      <div className="relative">
+                        <div className="neo-frame [--frame-pad:8px] neo-inset">
+                          <img
+                            src={imagePreview}
+                            alt="Cover preview"
+                            className="w-full h-48 md:h-64 object-cover"
+                          />
+                        </div>
                         <button
                           type="button"
                           onClick={removeImage}
@@ -575,12 +577,12 @@ const Blog: React.FC = () => {
                       className="group neo-surface rounded-neo-card p-6 max-sm:p-5 flex flex-col transition-shadow duration-200 hover:shadow-neo-lifted"
                     >
                       {blog.coverImageUrl && (
-                        <div className="neo-inset rounded-neo-inner p-1.5 mb-5">
+                        <div className="neo-frame neo-frame-md [--frame-pad:6px] neo-inset mb-5">
                           <img
                             src={blog.coverImageUrl}
                             alt=""
                             loading="lazy"
-                            className="w-full aspect-video object-cover rounded-neo-inner"
+                            className="w-full aspect-video object-cover"
                           />
                         </div>
                       )}

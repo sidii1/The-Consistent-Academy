@@ -1,10 +1,34 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { ReactNode } from "react";
+import { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 const MotionLink = motion.create(Link);
+
+/** Pixel values of the rounded-* classes callers use (tailwind.config.ts borderRadius). */
+const RADIUS_PX: Record<string, string> = {
+  "rounded-none": "0px",
+  "rounded-sm": "16px",
+  "rounded-md": "18px",
+  "rounded-lg": "20px",
+  "rounded-xl": "24px",
+  "rounded-2xl": "28px",
+  "rounded-3xl": "36px",
+  "rounded-neo-inner": "12px",
+  "rounded-neo-btn": "16px",
+  "rounded-neo-card": "32px",
+  "rounded-full": "9999px",
+};
+
+/** Last rounded-* class in className wins (as with tailwind-merge); default is the pill. */
+const outerRadius = (className?: string) => {
+  const tokens = (className ?? "").split(/\s+/).filter((t) => /^rounded(-|$)/.test(t));
+  const last = tokens[tokens.length - 1];
+  if (!last) return "9999px";
+  const arbitrary = last.match(/^rounded-\[(.+)\]$/);
+  return arbitrary ? arbitrary[1] : RADIUS_PX[last] ?? "9999px";
+};
 
 interface NeumorphicButtonProps {
   children: ReactNode;
@@ -31,6 +55,9 @@ export const NeumorphicButton = ({
   "aria-label": ariaLabel,
 }: NeumorphicButtonProps) => {
   const reduceMotion = useReducedMotion();
+  // The outer radius comes from a rounded-* class (default pill, callers may pass a
+  // squarer one); mirror it into --nb-r so the inner highlight can derive its radius.
+  const radiusVars = { "--nb-r": outerRadius(className), "--nb-inset": "5px" } as CSSProperties;
   const base =
     "relative font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden focus-visible:outline-none";
 
@@ -43,7 +70,9 @@ export const NeumorphicButton = ({
     "transition-shadow duration-200 active:translate-y-1 motion-reduce:active:translate-y-0",
     "focus-visible:shadow-neo-focus",
     "before:content-[''] before:absolute before:-left-[15%] before:-right-[15%] before:-top-full before:bottom-[25%] before:rounded-[50%] before:bg-[rgba(192,132,252,0.22)] before:transition-transform before:duration-200 hover:before:-translate-y-[5%]",
-    "after:content-[''] after:absolute after:left-[6%] after:right-[6%] after:top-[12%] after:bottom-[40%] after:rounded-t-[22px] after:shadow-[inset_0_10px_8px_-10px_rgba(255,255,255,0.5)] after:bg-[linear-gradient(180deg,rgba(255,255,255,0.38)_0%,rgba(168,85,247,0)_50%)] after:transition-[transform,opacity] after:duration-200 hover:after:translate-y-[5%] hover:after:opacity-45",
+    // Inner gloss: inset by --nb-inset on top/left/right and rounded to (outer radius − inset),
+    // so it stays concentric with the button whatever rounded-* class the caller passes.
+    "after:content-[''] after:absolute after:left-[var(--nb-inset)] after:right-[var(--nb-inset)] after:top-[var(--nb-inset)] after:bottom-[40%] after:rounded-t-[max(0px,calc(var(--nb-r)_-_var(--nb-inset)))] after:shadow-[inset_0_10px_8px_-10px_rgba(255,255,255,0.5)] after:bg-[linear-gradient(180deg,rgba(255,255,255,0.38)_0%,rgba(168,85,247,0)_50%)] after:transition-[transform,opacity] after:duration-200 hover:after:translate-y-[5%] hover:after:opacity-45",
   ),
 
     secondary: cn(
@@ -87,6 +116,7 @@ export const NeumorphicButton = ({
         to={to}
         aria-label={ariaLabel}
         className={cn(base, "inline-flex items-center justify-center", variants[variant], sizes[size], className)}
+        style={radiusVars}
         whileHover={hover}
         whileTap={tap}
         onClick={onClick}
@@ -102,6 +132,7 @@ export const NeumorphicButton = ({
       disabled={disabled}
       aria-label={ariaLabel}
       className={cn(base, variants[variant], sizes[size], className)}
+      style={radiusVars}
       whileHover={hover}
       whileTap={tap}
       onClick={onClick}

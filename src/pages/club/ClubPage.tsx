@@ -104,6 +104,7 @@ const ClubPage: React.FC = () => {
         accentColor="#A89CFF"
         textColor="#9B97AD"
         markerColor="#4A4660"
+        surfaceColor="#2C2A40"
         offset={0}
       />
       <CCHero onScrollToAuth={scrollToAuth} />

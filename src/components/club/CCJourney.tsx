@@ -87,7 +87,7 @@ const PathIllustration: React.FC = () => (
         alt={PATH_ALT}
         width={1400}
         height={1183}
-        style={{ width: "min(100%, 800px)", display: "block", margin: "0 auto", height: "auto" }}
+        style={{ width: "min(100%, 800px)", display: "block", margin: "0 auto", height: "auto", borderRadius: "inherit" }}
         loading="lazy"
       />
       <span

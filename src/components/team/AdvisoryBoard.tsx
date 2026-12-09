@@ -132,13 +132,13 @@ export const AdvisoryBoard = () => {
                     selected ? "neo-inset" : "neo-surface-sm hover:shadow-neo-flat",
                   )}
                 >
-                  <span className="block h-14 w-14 shrink-0 overflow-hidden rounded-neo-inner neo-inset-sm p-0.5">
+                  <span className="block h-14 w-14 shrink-0 neo-frame neo-frame-sm neo-inset-sm">
                     <img
                       src={member.photo}
                       alt=""
                       loading="lazy"
                       decoding="async"
-                      className="h-full w-full rounded-[10px] object-cover object-top"
+                      className="h-full w-full object-cover object-top"
                     />
                   </span>
                   <span className="min-w-0 flex-1">
@@ -184,13 +184,13 @@ export const AdvisoryBoard = () => {
                   selected ? "visible opacity-100" : "invisible opacity-0",
                 )}
               >
-                <div className="self-start overflow-hidden rounded-neo-card neo-inset p-1.5 xl:row-span-2">
+                <div className="self-start neo-frame neo-inset xl:row-span-2">
                   <img
                     src={member.photo}
                     alt={member.name}
                     loading="lazy"
                     decoding="async"
-                    className="aspect-[4/5] w-full rounded-neo-btn object-cover object-[50%_20%]"
+                    className="aspect-[4/5] w-full object-cover object-[50%_20%]"
                   />
                 </div>
                 <header className="min-w-0 self-center xl:self-start">

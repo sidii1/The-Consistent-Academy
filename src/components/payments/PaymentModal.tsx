@@ -260,11 +260,11 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
         {/* Image recessed into the clay surface, title on the surface below (same pattern as the course details modal). */}
         <div className="shrink-0 px-4 pt-4 sm:px-5 sm:pt-5">
           {heroImage && (
-            <div className="neo-inset rounded-neo-btn p-1.5">
+            <div className="neo-inset neo-frame neo-frame-md [--frame-pad:6px]">
               <img
                 src={heroImage}
                 alt=""
-                className="block w-full h-24 sm:h-36 object-cover rounded-neo-inner"
+                className="block w-full h-24 sm:h-36 object-cover"
                 onError={(e) => (e.currentTarget.parentElement!.style.display = "none")}
               />
             </div>
@@ -508,13 +508,13 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
 
               <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,260px)_1fr] gap-5 sm:gap-6 items-start">
                 {/* Razorpay ticket at its natural shape (only the blank top band is cropped) */}
-                <div className="neo-inset rounded-neo-card p-2.5 mx-auto w-full max-w-[260px]">
+                <div className="neo-inset neo-frame [--frame-pad:10px] mx-auto w-full max-w-[260px]">
                   {qrImgFailed ? (
                     <a href={qrUrl} target="_blank" rel="noreferrer" className="flex items-center justify-center aspect-square text-primary-dark text-sm underline">
                       Open QR code
                     </a>
                   ) : (
-                    <div className="overflow-hidden rounded-neo-inner bg-white" style={{ aspectRatio: `${QR_W} / ${QR_H - QR_TOP_CROP}` }}>
+                    <div className="bg-white" style={{ aspectRatio: `${QR_W} / ${QR_H - QR_TOP_CROP}` }}>
                       <img
                         src={qrUrl}
                         alt="UPI payment QR code"

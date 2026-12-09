@@ -169,6 +169,35 @@
     background: #E0E5EC;
     box-shadow: inset 3px 3px 6px rgb(163 177 198 / 0.6), inset -3px -3px 6px rgba(255,255,255,0.5);
   }
+  /* ─────────────────────────────────────────────────────
+     NESTED-RADIUS FRAME — media inside a rounded, padded box
+     The child's radius is derived from the frame's (inner = outer − padding),
+     so image and container corners can never drift apart. Set the frame's
+     radius/padding ONLY through the variables (no rounded or padding
+     utilities on the frame, no rounded utility on the direct child):
+       <div class="neo-frame neo-inset"><img class="h-full w-full object-cover"></div>
+       <span class="neo-frame neo-frame-md neo-inset-sm">…</span>
+       <div class="neo-frame [--frame-r:20px] [--frame-pad:4px]">…</div>
+     The direct child gets the derived radius and clips its own content,
+     so <div><img/></div> wrappers work too.
+     ───────────────────────────────────────────────────── */
+  .neo-frame {
+    --frame-r: 32px;  /* = rounded-neo-card */
+    --frame-pad: 6px;
+    border-radius: var(--frame-r);
+    padding: var(--frame-pad);
+    overflow: hidden;
+  }
+  .neo-frame-md { --frame-r: 16px; --frame-pad: 4px; } /* = rounded-neo-btn */
+  .neo-frame-sm { --frame-r: 12px; --frame-pad: 2px; } /* = rounded-neo-inner */
+  .neo-frame-flush { --frame-pad: 0px; }
+  .neo-frame > * {
+    border-radius: max(0px, calc(var(--frame-r) - var(--frame-pad)));
+    overflow: hidden;
+  }
+  /* Bare media that should simply follow its parent's radius. */
+  .radius-inherit { border-radius: inherit; }
+
   .neo-accent-surface {
     background: linear-gradient(to right, #DA22FF, #9733EE);
     box-shadow: 9px 9px 16px rgb(163 177 198 / 0.6), -9px -9px 16px rgba(255,255,255,0.5);

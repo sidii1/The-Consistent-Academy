@@ -715,7 +715,7 @@ const Webinars = () => {
       <main>
         {/* ── HERO ───────────────────────────────────────────── */}
         <div className="pt-28 pb-4">
-          <div className="container mx-auto px-4 max-sm:px-6 max-w-5xl text-center">
+          <div className="container mx-auto px-4 max-sm:px-6 max-w-5xl md:max-w-4xl text-center">
             <AnimatedEyebrow>Live Learning Sessions</AnimatedEyebrow>
             <AnimatedHeading delay={0.1}>
               Expert{" "}
@@ -813,12 +813,14 @@ const Webinars = () => {
                     </p>
                   </div>
                 ) : (
-                  /* Wrapping rows centred, so a lone card (or a short last row) sits in
-                     the middle instead of hugging the left edge. */
+                  /* Phones/tablets (< md): wrapping rows centred, so a lone card sits in the middle.
+                     Desktop (md+): the previous fixed grid (2 columns, 3 at lg; past = 2 columns,
+                     narrower and dimmed), restored from commit ab125fd. */
                   <div
                     className={`
                       flex flex-wrap justify-center gap-6 mx-auto
-                      ${activeTab === "past" ? "max-w-3xl opacity-80" : "max-w-5xl"}
+                      md:grid md:grid-cols-2
+                      ${activeTab === "past" ? "max-w-3xl opacity-80" : "max-w-5xl md:max-w-none lg:grid-cols-3"}
                     `}
                   >
                     {displayedWebinars.map((webinar, i) => (
@@ -826,10 +828,8 @@ const Webinars = () => {
                         key={webinar.id}
                         className={
                           displayedWebinars.length === 1
-                            ? "w-full max-w-md"
-                            : `w-full sm:w-[calc((100%-1.5rem)/2)] ${
-                                activeTab === "past" ? "" : "lg:w-[calc((100%-3rem)/3)]"
-                              }`
+                            ? "w-full max-w-md md:max-w-none"
+                            : "w-full sm:w-[calc((100%-1.5rem)/2)] md:w-auto"
                         }
                       >
                         <WebinarCard

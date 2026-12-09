@@ -12,7 +12,6 @@ import { ReadMore, SnapRail } from "@/components/mobile";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { sub } from "date-fns";
 
 const milestones = [
   { year: "2007", achievements: ["Started Teaching Career"] },
@@ -63,6 +62,10 @@ const books = [
 
 /** Phones (vertical timeline, below sm) show this many milestones until expanded. */
 const MILESTONES_PREVIEW = 3;
+
+/** Visibility classes for one half of the timeline line: phone rail, 3-column rows (sm), 6-column row (lg). */
+const segmentVisibility = (phone: boolean, sm: boolean, lg: boolean) =>
+  [phone ? "block" : "hidden", sm ? "sm:block" : "sm:hidden", lg ? "lg:block" : "lg:hidden"].join(" ");
 
 const Founder = () => {
   const isMobile = useIsMobile();
@@ -148,8 +151,8 @@ const Founder = () => {
           </div>
 
           {/* Milestones Timeline - Full Width */}
-          <motion.div 
-            className="mt-8"
+          <motion.div
+            className="mt-12 md:mt-16"
             {...reveal({
               initial: { opacity: 0, y: 30 },
               whileInView: { opacity: 1, y: 0 },
@@ -157,60 +160,83 @@ const Founder = () => {
               transition: { duration: 0.8, delay: 0.6 },
             }, "none")}
           >
-            <AnimatedText 
-              className="text-foreground text-2xl font-semibold mb-8 text-center" 
+            <AnimatedText
+              className="text-foreground text-2xl font-semibold mb-8 sm:mb-10 text-center"
               delay={0.6}
             >
               Journey of Excellence
             </AnimatedText>
-            
-            <div className="relative px-2 sm:px-4">
-              {/* Timeline Line */}
-              <div className="absolute top-6 sm:top-8 left-4 sm:left-8 right-4 sm:right-8 h-0.5 sm:h-1 bg-gradient-to-r from-primary/20 via-primary/40 to-primary/20 rounded-full shadow-[inset_0_2px_4px_rgba(0,0,0,0.1)] max-sm:left-[31px] max-sm:right-auto max-sm:top-6 max-sm:bottom-6 max-sm:h-auto max-sm:w-0.5 max-sm:bg-gradient-to-b" />
-              
-              {/* Timeline Items */}
-              <div id={journeyId} className="relative flex justify-between items-stretch gap-1 sm:gap-2 md:gap-4 max-sm:flex-col max-sm:gap-4">
-                {milestones.map((milestone, index) => (
-                  <motion.div
+
+            {/*
+              One list, three layouts: a vertical rail on phones, 3 columns x 2 rows
+              from sm, one 6-column row from lg. Each item draws the two halves of the
+              line on either side of its own marker, so the line always runs exactly
+              between marker centres and stops at the first and last marker of a row.
+            */}
+            <ol
+              id={journeyId}
+              className="grid grid-cols-1 sm:grid-cols-3 sm:gap-y-10 lg:grid-cols-6 lg:gap-y-0"
+            >
+              {milestones.map((milestone, index) => {
+                const lastPhone = journeyOpen ? milestones.length - 1 : MILESTONES_PREVIEW - 1;
+                const showBefore = segmentVisibility(index > 0, index % 3 !== 0, index > 0);
+                const showAfter = segmentVisibility(
+                  index < lastPhone,
+                  index % 3 !== 2,
+                  index < milestones.length - 1,
+                );
+
+                return (
+                  <motion.li
                     key={milestone.year}
-                    className={`flex flex-col items-center flex-1 min-w-0 max-sm:flex-row max-sm:gap-4${
+                    className={`relative flex items-start gap-4 pb-4 sm:flex-col sm:items-center sm:gap-0 sm:px-2 sm:pb-0 lg:px-2.5${
                       !journeyOpen && index >= MILESTONES_PREVIEW ? " max-sm:hidden" : ""
                     }`}
                     {...reveal({
                       initial: { opacity: 0, y: 30 },
                       whileInView: { opacity: 1, y: 0 },
                       viewport: { once: true },
-                      transition: { delay: 0.7 + index * 0.15, duration: 0.6 },
+                      transition: { delay: 0.7 + index * 0.12, duration: 0.6 },
                     })}
                   >
-                    {/* Year Indicator */}
-                    <div className="relative z-10 w-10 h-10 sm:w-12 sm:h-12 md:w-16 md:h-16 rounded-full bg-gradient-to-br from-card via-background to-secondary/30 flex items-center justify-center mb-2 sm:mb-3 md:mb-4 max-sm:w-12 max-sm:h-12 max-sm:mb-0 max-sm:flex-shrink-0 max-sm:shadow-neu-sm group hover:shadow-neu-lg hover:scale-105 transition-all duration-300">
-                      <div className="absolute inset-1 sm:inset-1.5 md:inset-2 max-sm:inset-1.5 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center group-hover:from-primary/30 group-hover:to-accent/30 transition-all duration-300">
-                        <span className="text-primary font-bold text-[0.6rem] sm:text-xs md:text-sm max-sm:text-xs group-hover:scale-110 transition-transform duration-300">
-                          {milestone.year}
-                        </span>
-                      </div>
+                    {/* Line halves: vertical through the marker on phones, horizontal from sm */}
+                    <span
+                      aria-hidden="true"
+                      className={`${showBefore} absolute left-[23px] top-0 h-6 w-0.5 bg-primary/30 sm:left-0 sm:right-1/2 sm:top-[27px] sm:h-0.5 sm:w-auto`}
+                    />
+                    <span
+                      aria-hidden="true"
+                      className={`${showAfter} absolute left-[23px] top-6 bottom-0 w-0.5 bg-primary/30 sm:left-1/2 sm:right-0 sm:top-[27px] sm:bottom-auto sm:h-0.5 sm:w-auto`}
+                    />
+
+                    {/* Year marker: raised clay disc with a carved lavender centre */}
+                    <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full neo-surface-sm sm:h-14 sm:w-14">
+                      <div className="absolute inset-1 rounded-full bg-gradient-to-br from-primary/15 to-accent/15 shadow-neo-inset-sm" />
+                      <span className="relative text-xs font-bold tabular-nums text-primary-dark sm:text-sm">
+                        {milestone.year}
+                      </span>
                     </div>
-                    
-                    {/* Achievement Card */}
-                    <div className="w-full px-0.5 sm:px-1 md:px-2 sm:flex-1 sm:flex sm:flex-col max-sm:px-0 max-sm:flex-1 max-sm:min-w-0">
-                      <div className="relative sm:flex-1 p-1.5 sm:p-2 md:p-4 max-sm:px-4 max-sm:py-3 max-sm:shadow-neu-sm rounded-lg sm:rounded-xl bg-gradient-to-br from-card/80 via-background/90 to-secondary/20 backdrop-blur-sm hover:shadow-neu-lg transition-all duration-400 hover:-translate-y-1 group">
-                        <div className="space-y-1 sm:space-y-1.5 md:space-y-2">
-                          {milestone.achievements.map((achievement, i) => (
-                            <p 
-                              key={i} 
-                              className="text-[0.5rem] sm:text-xs md:text-sm max-sm:text-sm max-sm:text-left font-semibold text-foreground leading-tight text-center group-hover:text-primary transition-colors duration-300"
-                            >
-                              {achievement}
-                            </p>
-                          ))}
-                        </div>
-                      </div>
+
+                    {/* Stem tying the card to its marker (columns only) */}
+                    <span aria-hidden="true" className="hidden h-4 w-0.5 bg-primary/30 sm:block" />
+
+                    {/* Achievement card: sized to its own content */}
+                    <div className="min-w-0 flex-1 rounded-neo-btn neo-surface-sm px-4 py-3.5 text-left sm:w-full sm:flex-none sm:px-3 sm:py-3 sm:text-center lg:px-3.5">
+                      {milestone.achievements.map((achievement, i) => (
+                        <p
+                          key={achievement}
+                          className={`text-sm font-semibold leading-5 text-neo-fg text-pretty${
+                            i > 0 ? " mt-2.5 border-t border-primary/15 pt-2.5" : ""
+                          }`}
+                        >
+                          {achievement}
+                        </p>
+                      ))}
                     </div>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
+                  </motion.li>
+                );
+              })}
+            </ol>
 
             {/* Phones: the vertical timeline starts with the first milestones only */}
             <div className="sm:hidden mt-4 flex justify-center">
