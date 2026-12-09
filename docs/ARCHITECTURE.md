@@ -217,7 +217,7 @@ There are **two separate authentication contexts** in this application — they 
 
 | Context | Gate | User Doc Location | Routing |
 |---|---|---|---|
-| **Main TCA Admin** | `AdminRoute.tsx` checks Firebase ID Token for `claims.admin === true` | Firebase ID Token claims (set via `setAdmin.cjs` / Firebase Admin SDK) | `/admin`, `/admin/blogs` |
+| **Main TCA Admin** | `AdminRoute.tsx` checks Firebase ID Token for `claims.admin === true` | Firebase ID Token claims (set via local `scripts/local/set-admin.cjs` / Firebase Admin SDK) | `/admin`, `/admin/blogs` |
 | **CC Club Members** | `ClubPage.tsx` checks Firebase Auth + Firestore `cc_users/{uid}` | `cc_users` Firestore collection | `/club` |
 
 **Key distinction:** A user can have a Firebase Auth account without a CC Club profile. `ClubPage.tsx` explicitly handles this case — if `getCCUser(uid)` returns null (no Firestore record), the user is treated as unauthenticated and shown the sign-up form even though Firebase Auth succeeded.
@@ -235,7 +235,7 @@ Every route except `/` is `React.lazy` in `src/App.tsx`; the WebGL gallery and T
 ### SEO pipeline
 * `src/seo/routes.ts` is the single list of static public routes (title, description, sitemap priority). Pages call `<SEO {...routeSeo("/path")} />`.
 * Per-course URLs (`/courses/:slug`) come from `src/data/courses.ts` (content) and `shared/pricing.ts` (price). FAQs are in `src/data/faqs.ts`.
-* `npm run build` = `generate-sitemap.js` (writes `public/sitemap.xml`) then `vite build` then `scripts/postbuild-seo.mjs`, which writes `dist/<route>/index.html` for every public URL with its own `<title>`, description, canonical, Open Graph/Twitter tags, JSON-LD and a plain-HTML body (`.seo-fallback`) so crawlers and AI assistants see content without running JavaScript. Both scripts bundle `src/seo/buildRoutes.ts` with esbuild (`scripts/load-routes.mjs`).
+* `npm run build` = `scripts/generate-sitemap.mjs` (writes `public/sitemap.xml` and `public/llms.txt`) then `vite build` then `scripts/postbuild-seo.mjs`, which writes `dist/<route>/index.html` for every public URL with its own `<title>`, description, canonical, Open Graph/Twitter tags, JSON-LD and a plain-HTML body (`.seo-fallback`) so crawlers and AI assistants see content without running JavaScript. Both scripts bundle `src/seo/buildRoutes.ts` with esbuild (`scripts/load-routes.mjs`).
 * To add a public page: add it to `STATIC_ROUTES` (or add a course to `src/data/courses.ts`), and add its route in `src/App.tsx`.
 * Analytics: `src/lib/analytics.ts` (GA4, enabled by `VITE_GA_MEASUREMENT_ID`), page views from `RouteTracker`.
 

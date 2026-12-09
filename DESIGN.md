@@ -297,7 +297,7 @@ Tooltip: neo-surface-sm rounded-full
 
 ---
 
-### Page Loader (`components/PageLoader.tsx`)
+### Page Loader (`components/home/PageLoader.tsx`)
 
 GSAP timeline-driven entrance — 4 phases:
 
@@ -796,7 +796,7 @@ These are print-context styles only — never used in the UI.
 | `src/components/ui/neumorphic-button.tsx` | Main site NeumorphicButton (Framer Motion) |
 | `src/components/ui/neumorphic-card.tsx` | Main site NeumorphicCard (Framer Motion) |
 | `src/components/ui/SplitText.tsx` | GSAP SplitText wrapper for hero text animation |
-| `src/components/PageLoader.tsx` | GSAP 4-phase iris page loader |
+| `src/components/home/PageLoader.tsx` | GSAP 4-phase iris page loader |
 | `src/components/layout/Navbar.tsx` | Scroll-aware neumorphic navbar |
 | `src/components/layout/Footer.tsx` | Clay footer: two-column quick links, 44px links |
 | `src/components/mobile/*` | Phone-only patterns: `MobileSectionNav`, `SnapRail`, `BottomSheet`, `PersonCard`, `ReadMore`, `useActiveSection` |

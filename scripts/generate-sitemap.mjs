@@ -3,7 +3,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { loadRoutes, SITE_URL } from './scripts/load-routes.mjs';
+import { loadRoutes, SITE_URL } from './load-routes.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -26,7 +26,7 @@ async function generateSitemap() {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}
 </urlset>
 `;
-  fs.writeFileSync(path.join(__dirname, 'public', 'sitemap.xml'), xml);
+  fs.writeFileSync(path.join(__dirname, '..', 'public', 'sitemap.xml'), xml);
 
   // llms.txt: a plain-text summary for AI assistants, generated from the same data (fees stay in sync).
   const inr = (n) => '₹' + n.toLocaleString('en-IN');
@@ -54,7 +54,7 @@ ${courseLines('kids')}
 - [Blog](${SITE_URL}/blog)
 - [Refund policy](${SITE_URL}/refund-policy) · [Privacy policy](${SITE_URL}/privacy-policy) · [Terms](${SITE_URL}/terms)
 `;
-  fs.writeFileSync(path.join(__dirname, 'public', 'llms.txt'), llms);
+  fs.writeFileSync(path.join(__dirname, '..', 'public', 'llms.txt'), llms);
   console.log(`Sitemap generated with ${routes.length} URLs`);
 }
 

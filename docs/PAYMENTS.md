@@ -53,11 +53,11 @@ The poll only runs while the customer's browser is open. If they close the tab r
 - **Duplicates:** Razorpay can deliver the same event more than once, so each event ID is logged in `payment_webhook_events` and repeats are acknowledged and skipped.
 
 ## Next steps
-1. **Now (test mode):** add the three `RAZORPAY_*` values, and `ALLOW_PAYMENT_SIMULATION=true` for local testing, which adds "Simulate success/failure" buttons. They only work with `rzp_test_` keys. Run `npm run dev`; `/api/*` now works locally through a small dev middleware I added to [vite.config.ts](vite.config.ts).
+1. **Now (test mode):** add the three `RAZORPAY_*` values, and `ALLOW_PAYMENT_SIMULATION=true` for local testing, which adds "Simulate success/failure" buttons. They only work with `rzp_test_` keys. Run `npm run dev`; `/api/*` now works locally through a small dev middleware I added to [vite.config.ts](../vite.config.ts).
 2. **After KYC:** swap in the live keys and add the Firestore credentials on Vercel (`FIREBASE_SERVICE_ACCOUNT`).
 3. **Webhook:** register `https://<your-domain>/api/razorpay-webhook` in the dashboard with your secret and the events `qr_code.credited` and `qr_code.closed`.
 
-The full checklist is in [PAYMENTS.md](PAYMENTS.md), and [.env.example](.env.example) lists every variable name.
+The full checklist is in [PAYMENTS.md](PAYMENTS.md), and [.env.example](../.env.example) lists every variable name.
 
 ## Open risks
 - **UPI QR may not be enabled.** Razorpay's docs say it must be activated by their Support, and they don't say whether it works in test mode. If `create-payment` errors, ask Support to enable it.

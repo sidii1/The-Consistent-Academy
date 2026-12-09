@@ -5,13 +5,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 - `npm run dev` — Vite dev server on port 8080 (`vite.config.ts`)
-- `npm run build` — runs `node generate-sitemap.js` (writes `public/sitemap.xml` and `public/llms.txt`), `vite build`, then `node scripts/postbuild-seo.mjs` (writes a static `dist/<route>/index.html` per public URL with its own meta tags, JSON-LD and plain-HTML content for crawlers/AI). The route list is `STATIC_ROUTES` in `src/seo/routes.ts` plus one URL per course in `src/data/courses.ts`; add new public pages there (and in `src/App.tsx`).
+- `npm run build` — runs `node scripts/generate-sitemap.mjs` (writes `public/sitemap.xml` and `public/llms.txt`), `vite build`, then `node scripts/postbuild-seo.mjs` (writes a static `dist/<route>/index.html` per public URL with its own meta tags, JSON-LD and plain-HTML content for crawlers/AI). The route list is `STATIC_ROUTES` in `src/seo/routes.ts` plus one URL per course in `src/data/courses.ts`; add new public pages there (and in `src/App.tsx`).
 - Images: put new photos in `public/` as resized WebP (`node scripts/optimize-images.mjs` converts the known folders; originals go to the git-ignored `assets-src/`). Never add raw camera/PNG exports.
 - `npm run lint` — ESLint for the frontend
 - `npm run preview` — serve the production build
 - Cloud Functions (`functions/`, separate package, Node 24): `npm --prefix functions run build | lint | serve | deploy`
 
-There is no test runner configured. Both `package-lock.json` and `bun.lock` exist; npm is what the docs use.
+There is no test runner configured. Use npm (`package-lock.json`).
 
 ## Architecture
 
@@ -31,13 +31,13 @@ Role-based (`club_role` in `cc_users`: Student, President, Vice President, Team 
 
 ## Reference docs in repo
 
-- `ARCHITECTURE.md` — full Firestore schemas, env var table, and the complete CC Club workflow diagrams. Read before changing `ccClub.ts` or schemas.
+- `docs/ARCHITECTURE.md` — full Firestore schemas, env var table, and the complete CC Club workflow diagrams. Read before changing `ccClub.ts` or schemas.
 - `DESIGN.md` — authoritative design-system reference (neumorphic tokens, fonts, light vs. club dark mode). Consult before styling; shared neumorphic components are in `src/components/ui/` (`neumorphic-*`, `CCButton`, `EnrollNowButton`).
 
 ## Notes
 
 - `.env` and `serviceAccountKey.json` are present locally and hold secrets; never commit or print them.
-- README mentions `VITE_RESEND_API_KEY`, but the actual code uses server-side `RESEND_API_KEY` in `api/`.
+- `.env.example` lists every env var name; server-only keys (e.g. `RESEND_API_KEY`) are used in `api/` only.
 
 ## Frontend changes
 

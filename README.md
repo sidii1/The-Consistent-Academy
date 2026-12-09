@@ -24,27 +24,33 @@ A high-performance, visually engaging educational platform built for **The Consi
 
 * **Firebase:** Used for backend services and data management.
 * **Resend:** Handles email communications and contact form submissions.
-* **GoDaddy:** Domain hosting and deployment.
+* **Vercel:** Hosting and serverless API routes.
 * **RazorPay** Payment integration
 
 ## 📂 Project Structure
 
 ```text
+api/              # Vercel serverless routes (contact, enquiries, Razorpay payments)
+functions/        # Firebase Cloud Functions (separate npm package)
+shared/           # Code shared by api/ and src/ (pricing, receipts)
+scripts/          # Build and asset scripts (sitemap, SEO pages, image optimisation)
+public/           # Static files served as-is (optimised WebP images, robots.txt, sitemap)
+docs/             # ARCHITECTURE.md, PAYMENTS.md and source content (CC Club manual, test banks)
 src/
 ├── components/
-│   ├── layout/       # Navbar, Footer, Page Transitions
-│   ├── ui/           # Reusable Neumorphic and Shadcn components
-│   └── tests/        # Leadership and Grammar test interfaces
-├── lib/
-│   ├── firebase.ts   # Database configuration
-│   └── tests/        # Mock data and test logic
-├── pages/
-│   ├── Index.tsx     # Hero section, Stats, and Flowing Menu
-│   ├── Courses.tsx   # Detailed course listings
-│   └── Tests.tsx     # Assessment landing page
-└── App.tsx           # Routing and global providers
-
+│   ├── app/      # App shell: route tracking, scroll, WhatsApp button, admin guard
+│   ├── home/     # Home page sections (Founder, Testimonials, loader…)
+│   ├── layout/   # Navbar, Footer
+│   ├── club/     # CC Club portal
+│   ├── courses/, team/, tests/, admin/, payments/, auth/, mobile/
+│   └── ui/       # Neumorphic components and the shadcn/ui primitives in use
+├── data/         # Course, FAQ and webinar content
+├── lib/          # Firebase, CC Club logic, utilities
+├── pages/        # One file per route
+└── seo/          # Route list and metadata used by the build
 ```
+
+See `docs/ARCHITECTURE.md` for schemas and workflows and `DESIGN.md` for the design system.
 
 ## ⚙️ Local Development
 
@@ -56,7 +62,7 @@ git clone https://github.com/your-repo/the-consistent-academy.git
 
 
 2. **Install dependencies:**
-The project uses `bun` (as seen in `bun.lockb`) or `npm`.
+The project uses `npm`.
 ```bash
 npm install
 
@@ -64,12 +70,7 @@ npm install
 
 
 3. **Environment Setup:**
-Create a `.env` file in the root and add your Firebase and Resend API keys:
-```env
-VITE_FIREBASE_API_KEY=your_key
-VITE_RESEND_API_KEY=your_key
-
-```
+Copy `.env.example` to `.env` and fill in the values. Server-only keys such as `RESEND_API_KEY` are used by `api/` only.
 
 
 4. **Run the development server:**
