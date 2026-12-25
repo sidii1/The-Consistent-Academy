@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { DevelopersCredit } from "@/components/home/Developers";
+import { TECH_PARTNER_ID, TechPartnerCredit } from "@/components/home/TechPartner";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { NeumorphicButton } from "@/components/ui/neumorphic-button";
@@ -273,7 +273,7 @@ export const Navbar = () => {
                   </NeumorphicButton>
                 </motion.div>
                 <div className="mt-4">
-                  <DevelopersCredit />
+                  <TechPartnerCredit onSelect={() => handleNavClick({ name: "Tech partner", sectionId: TECH_PARTNER_ID })} />
                 </div>
               </div>
             </motion.div>

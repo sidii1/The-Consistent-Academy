@@ -32,7 +32,7 @@ const outerRadius = (className?: string) => {
 
 interface NeumorphicButtonProps {
   children: ReactNode;
-  variant?: "primary" | "secondary" | "ghost";
+  variant?: "primary" | "vermilion" | "secondary" | "ghost";
   size?: "sm" | "md" | "lg";
   className?: string;
   onClick?: () => void;
@@ -40,6 +40,8 @@ interface NeumorphicButtonProps {
   disabled?: boolean;
   /** Render as a router link (one interactive element, full hit area) instead of a button. */
   to?: string;
+  /** Render as a link to another site; opens in a new tab. */
+  href?: string;
   "aria-label"?: string;
 }
 
@@ -52,6 +54,7 @@ export const NeumorphicButton = ({
   type = "button",
   disabled = false,
   to,
+  href,
   "aria-label": ariaLabel,
 }: NeumorphicButtonProps) => {
   const reduceMotion = useReducedMotion();
@@ -61,19 +64,37 @@ export const NeumorphicButton = ({
   const base =
     "relative font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden focus-visible:outline-none";
 
-  const variants = {
-  primary: cn(
-    "bg-[#42106F] text-white",
+  // The glossy pill: shape, gloss geometry and motion. Colours come from the variant.
+  const glossy = cn(
+    "text-white",
     "rounded-full",
-    "shadow-[inset_0_0.3rem_0.9rem_rgba(224,190,255,0.4),inset_0_-0.1rem_0.3rem_rgba(20,5,35,0.8),inset_0_-0.4rem_0.9rem_rgba(190,130,255,0.5),0_3rem_3rem_rgba(80,20,140,0.35),0_1rem_1rem_-0.6rem_rgba(20,5,40,0.85)]",
-    "hover:shadow-[inset_0_0.3rem_0.5rem_rgba(255,255,255,0.5),inset_0_-0.1rem_0.3rem_rgba(20,5,35,0.8),inset_0_-0.4rem_0.9rem_rgba(196,145,255,0.7),0_3rem_3rem_rgba(120,30,190,0.35),0_1rem_1rem_-0.6rem_rgba(20,5,40,0.85),0_0_32px_rgba(168,85,247,0.28)]",
     "transition-shadow duration-200 active:translate-y-1 motion-reduce:active:translate-y-0",
     "focus-visible:shadow-neo-focus",
-    "before:content-[''] before:absolute before:-left-[15%] before:-right-[15%] before:-top-full before:bottom-[25%] before:rounded-[50%] before:bg-[rgba(192,132,252,0.22)] before:transition-transform before:duration-200 hover:before:-translate-y-[5%]",
+    "before:content-[''] before:absolute before:-left-[15%] before:-right-[15%] before:-top-full before:bottom-[25%] before:rounded-[50%] before:transition-transform before:duration-200 hover:before:-translate-y-[5%]",
     // Inner gloss: inset by --nb-inset on top/left/right and rounded to (outer radius − inset),
     // so it stays concentric with the button whatever rounded-* class the caller passes.
-    "after:content-[''] after:absolute after:left-[var(--nb-inset)] after:right-[var(--nb-inset)] after:top-[var(--nb-inset)] after:bottom-[40%] after:rounded-t-[max(0px,calc(var(--nb-r)_-_var(--nb-inset)))] after:shadow-[inset_0_10px_8px_-10px_rgba(255,255,255,0.5)] after:bg-[linear-gradient(180deg,rgba(255,255,255,0.38)_0%,rgba(168,85,247,0)_50%)] after:transition-[transform,opacity] after:duration-200 hover:after:translate-y-[5%] hover:after:opacity-45",
-  ),
+    "after:content-[''] after:absolute after:left-[var(--nb-inset)] after:right-[var(--nb-inset)] after:top-[var(--nb-inset)] after:bottom-[40%] after:rounded-t-[max(0px,calc(var(--nb-r)_-_var(--nb-inset)))] after:shadow-[inset_0_10px_8px_-10px_rgba(255,255,255,0.5)] after:transition-[transform,opacity] after:duration-200 hover:after:translate-y-[5%] hover:after:opacity-45",
+  );
+
+  const variants = {
+    primary: cn(
+      glossy,
+      "bg-[#42106F]",
+      "shadow-[inset_0_0.3rem_0.9rem_rgba(224,190,255,0.4),inset_0_-0.1rem_0.3rem_rgba(20,5,35,0.8),inset_0_-0.4rem_0.9rem_rgba(190,130,255,0.5),0_3rem_3rem_rgba(80,20,140,0.35),0_1rem_1rem_-0.6rem_rgba(20,5,40,0.85)]",
+      "hover:shadow-[inset_0_0.3rem_0.5rem_rgba(255,255,255,0.5),inset_0_-0.1rem_0.3rem_rgba(20,5,35,0.8),inset_0_-0.4rem_0.9rem_rgba(196,145,255,0.7),0_3rem_3rem_rgba(120,30,190,0.35),0_1rem_1rem_-0.6rem_rgba(20,5,40,0.85),0_0_32px_rgba(168,85,247,0.28)]",
+      "before:bg-[rgba(192,132,252,0.22)]",
+      "after:bg-[linear-gradient(180deg,rgba(255,255,255,0.38)_0%,rgba(168,85,247,0)_50%)]",
+    ),
+
+    // SneakyPandas' vermilion on the same glossy pill, with a tighter glow (tech-partner card only).
+    vermilion: cn(
+      glossy,
+      "bg-[#B8261E]",
+      "shadow-[inset_0_0.3rem_0.9rem_rgba(247,239,226,0.4),inset_0_-0.1rem_0.3rem_rgba(45,8,5,0.8),inset_0_-0.4rem_0.9rem_rgba(242,164,147,0.5),0_1.25rem_1.75rem_rgba(216,50,42,0.18),0_1rem_1rem_-0.6rem_rgba(45,8,5,0.85)]",
+      "hover:shadow-[inset_0_0.3rem_0.5rem_rgba(255,255,255,0.5),inset_0_-0.1rem_0.3rem_rgba(45,8,5,0.8),inset_0_-0.4rem_0.9rem_rgba(242,164,147,0.7),0_1.25rem_1.75rem_rgba(216,50,42,0.22),0_1rem_1rem_-0.6rem_rgba(45,8,5,0.85)]",
+      "before:bg-[rgba(216,50,42,0.45)]",
+      "after:bg-[linear-gradient(180deg,rgba(255,255,255,0.38)_0%,rgba(216,50,42,0)_50%)]",
+    ),
 
     secondary: cn(
       "neo-surface transition-shadow duration-200",
@@ -105,7 +126,7 @@ export const NeumorphicButton = ({
     ? { scale: 0.98, y: 0.5, transition: { type: "spring" as const, stiffness: 600, damping: 25 } }
     : undefined;
   const content = (
-    <span className={cn("relative z-10 flex items-center justify-center gap-2.5 max-sm:text-center", variant === "primary" && "text-white")}>
+    <span className={cn("relative z-10 flex items-center justify-center gap-2.5 max-sm:text-center", (variant === "primary" || variant === "vermilion") && "text-white")}>
       {children}
     </span>
   );
@@ -123,6 +144,24 @@ export const NeumorphicButton = ({
       >
         {content}
       </MotionLink>
+    );
+  }
+
+  if (href) {
+    return (
+      <motion.a
+        href={href}
+        target="_blank"
+        rel="noopener"
+        aria-label={ariaLabel}
+        className={cn(base, "inline-flex items-center justify-center", variants[variant], sizes[size], className)}
+        style={radiusVars}
+        whileHover={hover}
+        whileTap={tap}
+        onClick={onClick}
+      >
+        {content}
+      </motion.a>
     );
   }
 

@@ -26,7 +26,7 @@ import EnrollNowButton from "@/components/ui/EnrollNowButton";
 import CCButton from "@/components/ui/CCButton";
 
 import Founder from "@/components/home/Founder";
-import { Developers } from "@/components/home/Developers";
+import { TechPartnerSection, TechPartnerTab } from "@/components/home/TechPartner";
 import { HomeMobileSectionNav, HomeSectionNav } from "@/components/home/HomeSectionNav";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { PageLoader } from "@/components/home/PageLoader";
@@ -319,7 +319,7 @@ const Index = () => {
   const schema = ORGANIZATION;
   const isMobile = useIsMobile();
 
-  // While the intro plays, the fixed page furniture (navbar, developer tab, WhatsApp
+  // While the intro plays, the fixed page furniture (navbar, tech-partner tab, WhatsApp
   // button) stays hidden via body[data-intro-playing]; when it ends, GSAP brings it in.
   // Layout effects run before paint, so none of it flashes under the loader.
   const introPlayed = useRef(false);
@@ -362,7 +362,7 @@ const Index = () => {
       {(
         <>
           <Navbar />
-          <Developers />
+          <TechPartnerTab />
           <HomeSectionNav />
           <HomeMobileSectionNav />
           <main>
@@ -434,10 +434,12 @@ const Index = () => {
           </SectionWrapper>
 
           {/* Testimonials renders its own <section id="testimonials">; the fallback holds
-              the id until the chunk loads so scroll-spy and jump links still find it. */}
-          <Suspense fallback={<div id="testimonials" className="min-h-[400px]" />}>
+              the id (and its height, so jumps past it land right) until the chunk loads. */}
+          <Suspense fallback={<div id="testimonials" className="min-h-[615px] max-md:min-h-[732px]" />}>
             <Testimonials />
           </Suspense>
+
+          <TechPartnerSection />
           </main>
           <Footer />
         </>

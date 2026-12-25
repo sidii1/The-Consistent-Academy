@@ -797,6 +797,7 @@ These are print-context styles only — never used in the UI.
 | `src/components/ui/neumorphic-card.tsx` | Main site NeumorphicCard (Framer Motion) |
 | `src/components/ui/SplitText.tsx` | GSAP SplitText wrapper for hero text animation |
 | `src/components/home/PageLoader.tsx` | GSAP 4-phase iris page loader |
+| `src/components/home/TechPartner.tsx` | SneakyPandas credit: left-edge tab (desktop), mobile-menu row, landing-page card. Their vermilion/ink/cream stay inside the crest, the panda and the website button (`NeumorphicButton variant="vermilion"`); everything around them is standard clay |
 | `src/components/layout/Navbar.tsx` | Scroll-aware neumorphic navbar |
 | `src/components/layout/Footer.tsx` | Clay footer: two-column quick links, 44px links |
 | `src/components/mobile/*` | Phone-only patterns: `MobileSectionNav`, `SnapRail`, `BottomSheet`, `PersonCard`, `ReadMore`, `useActiveSection` |
