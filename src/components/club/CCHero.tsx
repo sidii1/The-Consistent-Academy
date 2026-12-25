@@ -237,7 +237,7 @@ const CCHero: React.FC<CCHeroProps> = ({ onScrollToAuth }) => {
               marginBottom: "1rem",
             }}
           >
-            <span className="cc-text-gradient">Consistent</span>
+            <span className="cc-text-accent">Consistent</span>
             <br />
             <span style={{ color: "var(--cc-text)" }}>Communicators </span>
             <span style={{ color: "var(--cc-text)" }}>Club</span>

@@ -1278,36 +1278,12 @@
 .cc-club-scope .cc-spin { animation: cc-spin 1s linear infinite; }
 
 /* ─────────────────────────────────────
-   GRADIENT TEXT
+   ACCENT TEXT (one emphasised word or name in a heading; solid, no gradients)
 ───────────────────────────────────── */
 
-.cc-club-scope .cc-text-gradient {
-  background: linear-gradient(135deg, var(--cc-accent), var(--cc-accent-bright), var(--cc-accent-vivid));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.cc-club-scope .cc-text-amber-gradient {
-  background: var(--cc-grad-amber);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.cc-club-scope .cc-text-success-gradient {
-  background: var(--cc-grad-success);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.cc-club-scope .cc-text-teal-gradient {
-  background: var(--cc-grad-teal);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
+.cc-club-scope .cc-text-accent { color: var(--cc-accent-bright); }
+.cc-club-scope .cc-text-amber  { color: var(--cc-amber); }
+.cc-club-scope .cc-text-teal   { color: var(--cc-teal); }
 
 /* ─────────────────────────────────────
    DIVIDER

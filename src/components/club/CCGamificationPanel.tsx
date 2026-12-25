@@ -105,7 +105,7 @@ const CCGamificationPanel: React.FC<CCGamificationPanelProps> = ({ user }) => {
               lineHeight: 1,
               letterSpacing: "-0.03em",
             }}
-            className="cc-text-amber-gradient cc-animate-score"
+            className="cc-text-amber cc-animate-score"
           >
             {animatedScore}
           </div>

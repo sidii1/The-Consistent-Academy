@@ -222,7 +222,7 @@ const AdminBlogs: React.FC = () => {
               <Shield className="w-10 h-10 text-white" />
             </div>
 
-            <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+            <h1 className="text-4xl md:text-5xl font-bold text-primary">
               Admin Dashboard
             </h1>
 

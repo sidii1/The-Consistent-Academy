@@ -506,7 +506,7 @@ const CCPresidentDashboard: React.FC<CCPresidentDashboardProps> = ({ user: initi
               <span className="cc-chip cc-chip-amber" style={{ fontSize: "0.68rem" }}>Club President</span>
             </div>
             <h1 style={{ fontSize: "clamp(1.2rem, 3vw, 1.6rem)", fontWeight: 800, color: "var(--cc-text)", marginBottom: "4px" }}>
-              Welcome, <span className="cc-text-amber-gradient">{user.name}</span> 👑
+              Welcome, <span className="cc-text-amber">{user.name}</span> 👑
             </h1>
             <p style={{ fontSize: "0.82rem", color: "var(--cc-text-muted)" }}>
               {user.college} · {members.length} members · {reports.length} meetings held

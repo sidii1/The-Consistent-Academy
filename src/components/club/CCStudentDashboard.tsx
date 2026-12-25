@@ -601,7 +601,7 @@ const CCStudentDashboard: React.FC<CCStudentDashboardProps> = ({ user: initialUs
           <CCAvatarUpload uid={user.uid} name={user.name} initialUrl={user.profilePictureUrl} />
           <div style={{ minWidth: 0 }}>
             <h1 style={{ fontSize: "clamp(1.2rem, 3vw, 1.6rem)", fontWeight: 800, color: "var(--cc-text)", marginBottom: "4px" }}>
-              Welcome back, <span className="cc-text-gradient">{user.name}</span> 👋
+              Welcome back, <span className="cc-text-accent">{user.name}</span> 👋
             </h1>
             <p style={{ fontSize: "0.82rem", color: "var(--cc-text-muted)" }}>
               {user.college} · Level {currentLevel} {user.club_role}

@@ -24,7 +24,7 @@ export interface AuthCardProps {
   className?: string;
 }
 
-// Carved into the surface; focus = accent ring, never a border (DESIGN.md › Community Blog).
+// Carved into the surface; focus = accent ring, never a border (docs/DESIGN_REFERENCE.md › Community Blog).
 const fieldClass =
   "w-full min-h-12 px-5 py-3 rounded-neo-btn bg-neo-base neo-inset text-base text-neo-fg placeholder:text-neo-placeholder outline-none transition-shadow duration-200 focus-visible:shadow-neo-focus";
 

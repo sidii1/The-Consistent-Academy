@@ -50,7 +50,7 @@ src/
 └── seo/          # Route list and metadata used by the build
 ```
 
-See `docs/ARCHITECTURE.md` for schemas and workflows and `DESIGN.md` for the design system.
+See `docs/ARCHITECTURE.md` for schemas and workflows and `DESIGN.md` for the design system (full reference: `docs/DESIGN_REFERENCE.md`).
 
 ## ⚙️ Local Development
 

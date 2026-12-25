@@ -114,7 +114,7 @@ const LeadershipResults = ({
                   <span className="text-sm font-medium text-primary">Assessment Complete</span>
                 </div>
                 <h1 className="text-4xl md:text-5xl font-bold mb-3 leading-tight">
-                  <span className="bg-clip-text text-transparent bg-gradient-to-r from-primary via-accent to-primary">
+                  <span className="text-primary">
                     {dominantInfo.name}
                   </span>
                   <br />
@@ -167,7 +167,7 @@ const LeadershipResults = ({
                       if (parent) {
                         parent.innerHTML = `
                           <div class="w-full h-full flex items-center justify-center">
-                            <div class="text-6xl font-bold bg-clip-text text-transparent bg-gradient-to-r ${getColorForStyle(dominantStyle)}">
+                            <div class="text-6xl font-bold text-primary">
                               ${dominantInfo.name.split(' ').map(word => word[0]).join('')}
                             </div>
                           </div>
@@ -306,7 +306,7 @@ const LeadershipResults = ({
                         if (parent) {
                           parent.innerHTML = `
                             <div class="w-full h-full flex items-center justify-center">
-                              <div class="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary-dark to-primary">
+                              <div class="text-3xl font-bold text-primary-dark">
                                 ${secondaryInfo.name.split(' ').map(word => word[0]).join('')}
                               </div>
                             </div>

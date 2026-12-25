@@ -7,7 +7,7 @@ import { CalendarCheck, Mic2, Users, Trophy, Maximize2, X } from "lucide-react";
 /**
  * CC Club landing: "Consistent Communicator's Path" illustration, the weekly
  * offline meeting, and the five levels of development.
- * Styled with the club's warm-clay neumorphic tokens (see DESIGN.md Part II).
+ * Styled with the club's warm-clay neumorphic tokens (see docs/DESIGN_REFERENCE.md Part II).
  */
 
 const LEVELS = [
