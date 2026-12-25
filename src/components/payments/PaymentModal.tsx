@@ -66,11 +66,11 @@ const QR_TTL_SECONDS = 15 * 60;
 const STEPS = ["Details", "Scan & Pay", "Receipt"] as const;
 
 const inputClass =
-  "w-full px-4 py-2.5 rounded-neo-btn bg-neo-base shadow-neo-inset text-neo-fg text-sm placeholder:text-neo-placeholder focus:outline-none focus:shadow-neo-focus transition-shadow duration-200";
+  "w-full px-4 py-2.5 rounded-neo-btn bg-neo-base shadow-neo-inset text-neo-fg text-sm max-md:text-base placeholder:text-neo-placeholder focus:outline-none focus:shadow-neo-focus transition-shadow duration-200";
 
 const Field = ({ label, children, optional }: { label: string; children: React.ReactNode; optional?: boolean }) => (
   <label className="block">
-    <span className="block text-neo-fg text-xs font-semibold mb-1.5">
+    <span className="block text-neo-fg text-xs max-md:text-[0.8125rem] font-semibold mb-1.5">
       {label} {optional ? <span className="text-neo-muted font-normal">(optional)</span> : <span className="text-primary-dark">*</span>}
     </span>
     {children}
@@ -264,12 +264,12 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
               <img
                 src={heroImage}
                 alt=""
-                className="block w-full h-24 sm:h-36 object-cover"
+                className="block w-full h-20 sm:h-36 object-cover"
                 onError={(e) => (e.currentTarget.parentElement!.style.display = "none")}
               />
             </div>
           )}
-          <div className="px-1 pt-4 sm:px-2 sm:pt-5">
+          <div className="px-1 pt-3 sm:px-2 sm:pt-5">
             <div className="flex flex-wrap gap-2 mb-2.5">
               <span className="neo-inset-sm inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-neo-accent-deep">
                 <Sparkles size={12} className="text-neo-accent" /> {KIND_LABEL[product.kind]}
@@ -280,15 +280,15 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
                 </span>
               )}
             </div>
-            <DialogTitle className={cn("text-neo-fg font-bold text-xl sm:text-2xl leading-tight", !heroImage && "pr-12")}>{product.name}</DialogTitle>
+            <DialogTitle className={cn("text-neo-fg font-bold text-lg sm:text-2xl leading-tight", !heroImage && "pr-12")}>{product.name}</DialogTitle>
             <DialogDescription className="text-neo-muted text-sm mt-1">{product.tagline}</DialogDescription>
           </div>
         </div>
 
-        <div className="p-5 sm:p-7">
+        <div className="p-4 sm:p-7">
         {/* ───────────── STEPPER ───────────── */}
         {step !== "failed" && (
-          <ol className="flex items-center gap-2 mb-5">
+          <ol className="flex items-center gap-2 mb-5 max-md:mb-4">
             {STEPS.map((label, i) => {
               const done = i < stepIndex || step === "paid";
               const active = i === stepIndex && step !== "paid";
@@ -313,7 +313,7 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
         <AnimatePresence mode="wait">
           {/* ───────────── FORM ───────────── */}
           {(step === "form" || step === "starting") && (
-            <motion.form key="form" onSubmit={start} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
+            <motion.form key="form" onSubmit={start} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4 max-md:space-y-3.5">
 
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -335,7 +335,7 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
 
               {batches && (
                 <div>
-                  <span className="block text-neo-fg text-xs font-semibold mb-1.5">
+                  <span className="block text-neo-fg text-xs max-md:text-[0.8125rem] font-semibold mb-1.5">
                     Choose your batch <span className="text-primary-dark">*</span>
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -367,7 +367,7 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
               {product.needsSchedule && (
                 <div className="space-y-3">
                   <div>
-                    <span className="block text-neo-fg text-xs font-semibold mb-1.5">Mode</span>
+                    <span className="block text-neo-fg text-xs max-md:text-[0.8125rem] font-semibold mb-1.5">Mode</span>
                     <div className="flex gap-2">
                       {(["Online", "Offline"] as DeliveryMode[]).map((m) => (
                         <button
@@ -399,7 +399,7 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
 
               {product.discounts.length > 0 && (
                 <div>
-                  <span className="block text-neo-fg text-xs font-semibold mb-1.5">
+                  <span className="block text-neo-fg text-xs max-md:text-[0.8125rem] font-semibold mb-1.5">
                     Discount <span className="text-neo-muted font-normal">(only one can be applied)</span>
                   </span>
                   <div className="grid grid-cols-1 gap-2">
@@ -413,7 +413,7 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
                           disabled={disabled}
                           onClick={() => setDiscount(d.type as DiscountType)}
                           className={cn(
-                            "text-left px-4 py-2.5 rounded-neo-btn transition-shadow duration-200 disabled:opacity-40 disabled:cursor-not-allowed",
+                            "text-left px-4 py-2.5 max-md:min-h-11 rounded-neo-btn transition-shadow duration-200 disabled:opacity-40 disabled:cursor-not-allowed",
                             discount === d.type ? "neo-inset" : "neo-surface-sm"
                           )}
                         >
@@ -530,7 +530,7 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
                 <div className="space-y-4">
                   <div className="neo-inset rounded-neo-btn px-4 py-3">
                     <p className="text-xs font-bold uppercase tracking-wider text-neo-muted">Amount to pay</p>
-                    <p className="text-primary-dark font-bold text-3xl leading-tight">{formatINR(payable)}</p>
+                    <p className="text-primary-dark font-bold text-3xl max-md:text-2xl leading-tight">{formatINR(payable)}</p>
                     <p className="text-xs text-neo-muted mt-0.5 truncate">{product.name}</p>
                     {quote?.ok && quote.quote.discountLabel && (
                       <p className="text-xs text-neo-success mt-0.5">{quote.quote.discountLabel} applied · you save {formatINR(quote.quote.discountAmount)}</p>

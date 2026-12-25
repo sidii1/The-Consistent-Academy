@@ -18,20 +18,20 @@ const Topics = ({ topics, cols }: { topics: string[]; cols?: boolean }) => (
 /** Phones: one module open at a time keeps the page short. md+: an always-open numbered timeline. */
 export const CourseModules = ({ modules }: { modules: CourseModule[] }) => (
   <>
-    <Accordion type="single" collapsible className="md:hidden space-y-3">
+    <Accordion type="single" collapsible className="md:hidden neo-surface rounded-3xl px-4 py-1 divide-y divide-neo-fg/10">
       {modules.map((m, i) => (
-        <AccordionItem key={m.title} value={`module-${i}`} className="border-b-0 neo-surface-sm rounded-neo-btn px-4">
-          <AccordionTrigger className="min-h-11 gap-3 py-3 text-left hover:no-underline focus-visible:outline-none focus-visible:shadow-neo-focus">
-            <span className="flex min-w-0 flex-1 items-start gap-3">
-              <span className="mt-0.5 w-6 shrink-0 text-sm font-bold tabular-nums text-neo-accent-deep">{String(i + 1).padStart(2, "0")}</span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="font-semibold text-neo-fg leading-snug">{cleanTitle(m.title)}</span>
-                {m.duration && <span className="mt-0.5 text-sm font-semibold text-primary-dark">{m.duration}</span>}
+        <AccordionItem key={m.title} value={`module-${i}`} className="border-b-0">
+          <AccordionTrigger className="min-h-12 gap-2 rounded-neo-inner py-2.5 text-left hover:no-underline focus-visible:outline-none focus-visible:shadow-neo-focus">
+            <span className="flex min-w-0 flex-1 items-baseline gap-2.5">
+              <span className="w-5 shrink-0 text-sm font-bold tabular-nums text-neo-accent-deep">{String(i + 1).padStart(2, "0")}</span>
+              <span className="flex min-w-0 flex-1 items-baseline justify-between gap-2">
+                <span className="min-w-0 text-[0.95rem] font-semibold text-neo-fg leading-snug">{cleanTitle(m.title)}</span>
+                {m.duration && <span className="shrink-0 text-[0.8125rem] font-medium text-neo-muted">{m.duration}</span>}
               </span>
             </span>
           </AccordionTrigger>
-          <AccordionContent className="pb-4">
-            {m.summary && <p className="mb-3 text-sm text-neo-fg leading-relaxed">{m.summary}</p>}
+          <AccordionContent className="pb-3 pl-[1.875rem]">
+            {m.summary && <p className="mb-2 text-sm text-neo-fg leading-relaxed">{m.summary}</p>}
             <Topics topics={m.topics} />
           </AccordionContent>
         </AccordionItem>

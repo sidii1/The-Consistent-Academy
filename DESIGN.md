@@ -22,6 +22,10 @@ Shadows define shape, not borders. Raised `neo-surface`, carved `neo-inset`, foc
 - Text fields: `rounded-neo-btn bg-neo-base neo-inset text-neo-fg placeholder:text-neo-placeholder focus-visible:shadow-neo-focus`.
 - Club: `.cc-card`, `.cc-well`, `.cc-input`, `.cc-btn-action`, `.cc-chip`.
 
+## Phones
+
+- Dense and scannable: one 56px top bar, 26px headings, `py-9` sections, 16px card padding. Rows in one card, not a card per item. Details in [docs/DESIGN_REFERENCE.md](docs/DESIGN_REFERENCE.md#phones-below-md).
+
 ## Do's and Don'ts
 
 - Do keep 44px touch targets and WCAG AA contrast.

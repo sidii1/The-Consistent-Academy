@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from "react";
+import { Fragment, useId, useState, type ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { reveal } from "@/lib/device";
 import {
@@ -40,7 +40,7 @@ import { db } from "@/lib/firebase";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import SectionNav from "@/components/SectionNav";
-import { MobileSectionNav, SnapRail } from "@/components/mobile";
+import { MobileSectionNav } from "@/components/mobile";
 import {
   Accordion,
   AccordionContent,
@@ -125,61 +125,52 @@ const ModeRadioGroup = ({
   );
 };
 
-/* Card header that becomes a 44px disclosure below md (content collapsed),
-   while md+ renders the original static header with the content always shown. */
-const MobileCollapsible = ({
-  icon,
-  title,
-  subtitle,
-  children,
-  titleClassName = "text-neo-fg font-bold text-lg",
-}: {
-  icon?: ReactNode;
-  title: ReactNode;
-  subtitle?: ReactNode;
-  children: ReactNode;
-  titleClassName?: string;
-}) => {
-  const [open, setOpen] = useState(false);
-  const id = useId();
-  const well = icon ? (
-    <span className="neo-inset rounded-full w-10 h-10 flex items-center justify-center shrink-0">{icon}</span>
-  ) : null;
-  return (
-    <>
-      <h3 className="md:hidden">
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={id}
-          onClick={() => setOpen((o) => !o)}
-          className="w-full min-h-11 flex items-center gap-3 text-left rounded-neo-inner outline-none focus-visible:shadow-neo-focus"
-        >
-          {well}
+/* Card header (icon well + title) used by the md+ detail cards. */
+const DetailHeader = ({ icon, title, subtitle }: { icon?: ReactNode; title: ReactNode; subtitle?: ReactNode }) => (
+  <div className={cn("flex items-center gap-3", icon ? "mb-4" : "mb-3")}>
+    {icon && <span className="neo-inset rounded-full w-10 h-10 flex items-center justify-center shrink-0">{icon}</span>}
+    <div>
+      <h3 className={cn(subtitle && "leading-tight", "text-neo-fg font-bold text-lg")}>{title}</h3>
+      {subtitle && <p className="text-neo-muted text-xs">{subtitle}</p>}
+    </div>
+  </div>
+);
+
+/* Phones: one card of slim rows, each opening its details. Replaces a stack of cards. */
+type PhoneRow = { id: string; title: string; sub?: string; meta?: string; icon?: ReactNode; content: ReactNode };
+
+const PhoneAccordion = ({ rows, className }: { rows: PhoneRow[]; className?: string }) => (
+  <Accordion
+    type="multiple"
+    className={cn("md:hidden neo-surface rounded-xl px-4 divide-y divide-neo-fg/10", className)}
+  >
+    {rows.map((row) => (
+      <AccordionItem key={row.id} value={row.id} className="border-0">
+        <AccordionTrigger className="min-h-12 gap-3 py-1.5 text-left text-neo-fg hover:no-underline rounded-neo-inner outline-none focus-visible:shadow-neo-focus">
+          {row.icon && (
+            <span aria-hidden="true" className="shrink-0 text-primary-dark">
+              {row.icon}
+            </span>
+          )}
           <span className="flex-1 min-w-0">
-            <span className={cn("block leading-tight", titleClassName)}>{title}</span>
-            {subtitle && <span className="block text-neo-muted text-xs font-normal">{subtitle}</span>}
+            <span className="block text-base font-semibold leading-snug">{row.title}</span>
+            {row.sub && <span className="block text-[13px] font-normal leading-snug text-neo-muted">{row.sub}</span>}
           </span>
-          <ChevronDown
-            size={18}
-            aria-hidden="true"
-            className={cn("shrink-0 text-neo-muted transition-transform duration-200", open && "rotate-180")}
-          />
-        </button>
-      </h3>
-      <div className={cn("hidden md:flex items-center gap-3", icon ? "mb-4" : "mb-3")}>
-        {well}
-        <div>
-          <h3 className={cn(subtitle && "leading-tight", titleClassName)}>{title}</h3>
-          {subtitle && <p className="text-neo-muted text-xs">{subtitle}</p>}
-        </div>
-      </div>
-      <div id={id} className={cn("max-md:mt-4", !open && "max-md:hidden")}>
-        {children}
-      </div>
-    </>
-  );
-};
+          {row.meta && <span className="shrink-0 text-[13px] font-normal tabular-nums text-neo-muted">{row.meta}</span>}
+        </AccordionTrigger>
+        <AccordionContent className="pb-3.5 pt-0.5 text-sm leading-relaxed text-neo-muted">{row.content}</AccordionContent>
+      </AccordionItem>
+    ))}
+  </Accordion>
+);
+
+const PhoneList = ({ items }: { items: ReactNode[] }) => (
+  <ul className="list-disc space-y-1.5 pl-4 text-sm leading-snug text-neo-muted marker:text-neo-accent">
+    {items.map((item, i) => (
+      <li key={i}>{item}</li>
+    ))}
+  </ul>
+);
 
 /* ============================================================
    TYPES
@@ -204,6 +195,15 @@ type FormStatus = "idle" | "loading" | "success" | "error";
 /* ============================================================
    SAMPLE DATA — replace with client-approved content
    ============================================================ */
+
+// SAMPLE — replace with client-approved content
+const workshopAudience = [
+  "Students (Grades 10–12 / undergraduates)",
+  "Early-career professionals (0–3 years)",
+  "Aspiring team leads & project managers",
+  "Educators seeking leadership development",
+  "Youth group organisers & community leaders",
+];
 
 // SAMPLE — replace with client-approved content
 const workshopObjectives = [
@@ -342,6 +342,25 @@ const passionJourney = [
   { word: "INNOVATE", desc: "Entrepreneurship – Build ideas into ventures." },
 ];
 
+const philosophy =
+  "Don't just learn about the world. Experience it, question it, contribute to it, and create something meaningful.";
+const philosophyOutcomes = ["A skill developed.", "An experience documented.", "An impact demonstrated."];
+
+/* "09:00 – 17:00": first start to last end of a day's schedule. */
+const dayHours = (schedule: typeof day1Schedule) =>
+  `${schedule[0].time.split(" – ")[0]} – ${schedule[schedule.length - 1].time.split(" – ")[1]}`;
+
+const PhoneSchedule = ({ schedule }: { schedule: typeof day1Schedule }) => (
+  <ol className="space-y-1.5">
+    {schedule.map((item) => (
+      <li key={item.time} className="grid grid-cols-[6.5rem_1fr] text-sm leading-snug">
+        <span className="tabular-nums text-neo-muted">{item.time}</span>
+        <span className={item.type === "break" ? "text-neo-muted" : "font-semibold text-neo-fg"}>{item.session}</span>
+      </li>
+    ))}
+  </ol>
+);
+
 /* ——— Leadership Lab Forward (flagship) ——— */
 const llfHighlights = [
   "Two days of intensive experiential learning.",
@@ -395,7 +414,7 @@ const LlfVisual = () => {
       <img
         src="/leadership/llf-hero2.webp"
         alt="Students collaborating during a Leadership Lab Forward session"
-        className="w-full h-64 md:h-80 object-cover rounded-neo-card"
+        className="w-full h-64 max-md:h-40 md:h-80 object-cover rounded-neo-card max-md:rounded-neo-btn"
         onError={() => setUseFallback(true)}
       />
     );
@@ -455,6 +474,104 @@ const packageMeta: Record<string, { label: string; unit: string }> = {
   "pkg-llf": { label: "Package 01 · Entry Programme", unit: "Per student · 10 hours of experiential learning" },
   "pkg-passion": { label: "Package 02 · Project-Based Development", unit: "Per student · Programme fee" },
   "pkg-annual": { label: "Package 03 · Premium Annual Membership", unit: "Per student · Annual programme fee" },
+};
+
+/* Phone hero: what is on this page, with length and price, linking to each section. */
+const phoneOfferings = [
+  { id: "workshop", name: "Two-Day Workshop", note: "2 days, online or offline", price: PACKAGES[0].price },
+  { id: "leadership-lab-forward", name: "Leadership Lab Forward", note: "10 hours, Classes 8–12", price: PACKAGES[0].price },
+  { id: "passion-projects", name: "Passion Projects", note: "Six levels, from ideas to impact", price: PACKAGES[1].price },
+  { id: "packages", name: "Annual Programme", note: "1 year, workshop and projects", price: PACKAGES[2].price },
+];
+
+const discountPolicy: ReactNode[] = [
+  <><strong className="text-neo-fg">Early Bird:</strong> registration and advance payment before the announced deadline{isEarlyBirdOpen() ? "" : " (now closed)"}.</>,
+  <><strong className="text-neo-fg">Twins / Siblings:</strong> both children must enrol in the same programme; the discount applies to both.</>,
+  <><strong className="text-neo-fg">School Discount:</strong> minimum 10 students from one school, based on confirmed registrations and advance payments.</>,
+  <><strong className="text-neo-fg">Institutional Partnership:</strong> custom quotation for 20+ students — <a href="/contact" className="text-primary-dark underline">contact us</a>.</>,
+  <>Discounts are not cumulative — only one can be availed. Taxes, if applicable, are communicated separately.</>,
+];
+
+const instalmentNote = (
+  <>
+    The annual package is a significant commitment, so flexible instalment options are
+    being finalised. To discuss an instalment plan, please{" "}
+    <a href="/contact" className="text-primary-dark underline">get in touch</a>.
+  </>
+);
+
+const DiscountTable = ({ pkg, className }: { pkg: (typeof PACKAGES)[number]; className?: string }) => (
+  <table className={cn("w-full text-xs", className)}>
+    <thead>
+      <tr className="text-neo-muted text-left">
+        <th className="font-medium pb-1">Category</th>
+        <th className="font-medium pb-1 text-right">Off</th>
+        <th className="font-medium pb-1 text-right">Payable</th>
+      </tr>
+    </thead>
+    <tbody>
+      {pkg.discounts.map((d) => (
+        <tr key={d.type} className="text-neo-fg">
+          <td className="py-0.5">{d.label}</td>
+          <td className="py-0.5 text-right">{d.bps / 100}%</td>
+          <td className="py-0.5 text-right font-semibold">
+            {formatINR(applyDiscount(pkg.price, d.bps))}
+            {d.type === "sibling" && <span className="text-neo-muted font-normal"> each</span>}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+);
+
+/* Phones: name, price and Enrol always visible; what is included and the discounts open in place. */
+const PhonePackageCard = ({ pkg, onEnrol }: { pkg: (typeof PACKAGES)[number]; onEnrol: () => void }) => {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const featured = pkg.id === "pkg-annual";
+  const meta = packageMeta[pkg.id];
+  const unit = meta.unit.split(" · ")[0];
+  return (
+    <article className={cn("neo-surface rounded-xl p-4", featured && "ring-2 ring-neo-accent/30")}>
+      <p className="text-[13px] font-semibold text-primary-dark">
+        {meta.label.split(" · ")[1]}
+        {featured && " · Most complete"}
+      </p>
+      <div className="mt-0.5 flex items-start justify-between gap-3">
+        <h3 className="text-[17px] font-bold leading-snug text-neo-fg text-balance">{pkg.name}</h3>
+        <p className="shrink-0 text-right text-xl font-bold leading-snug text-neo-fg">
+          {formatINR(pkg.price)}
+          <span className="block text-[13px] font-normal text-neo-muted">{unit}</span>
+        </p>
+      </div>
+      <p className="mt-1 text-[13px] leading-snug text-neo-muted">{pkg.tagline}</p>
+      <div className="mt-2 flex items-center justify-between gap-3">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen((o) => !o)}
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-neo-inner text-sm font-semibold text-neo-accent-deep outline-none focus-visible:shadow-neo-focus"
+        >
+          What's included
+          <ChevronDown
+            size={16}
+            aria-hidden="true"
+            className={cn("transition-transform duration-200", open && "rotate-180")}
+          />
+        </button>
+        <NeumorphicButton onClick={onEnrol} aria-label={`Enrol now: ${pkg.name}`} className="shrink-0">
+          Enrol Now
+        </NeumorphicButton>
+      </div>
+      <div id={id} hidden={!open} className="mt-3 border-t border-neo-fg/10 pt-3">
+        <p className="mb-2 text-[13px] text-neo-muted">{meta.unit}</p>
+        <PhoneList items={packageIncludes[pkg.id]} />
+        <p className="mb-1.5 mt-4 text-sm font-semibold text-neo-fg">Discounts</p>
+        <DiscountTable pkg={pkg} className="text-[13px]" />
+      </div>
+    </article>
+  );
 };
 
 const LeadershipBentoForwardProgram = () => {
@@ -559,27 +676,23 @@ const LeadershipBentoForwardProgram = () => {
 
   /* ——— Input class helper ——— */
   const inputClass =
-    "w-full min-h-11 px-4 py-2.5 rounded-neo-btn bg-neo-base shadow-neo-inset text-neo-fg text-sm placeholder:text-neo-placeholder focus:outline-none focus:shadow-neo-focus transition-shadow duration-200";
-  const labelClass = "block text-neo-fg text-xs font-semibold mb-1.5";
-  const fieldIconClass = "pointer-events-none absolute left-3 top-3.5 text-neo-muted";
+    "w-full min-h-11 px-4 py-2.5 rounded-neo-btn bg-neo-base shadow-neo-inset text-neo-fg text-sm max-md:text-base placeholder:text-neo-placeholder focus:outline-none focus:shadow-neo-focus transition-shadow duration-200";
+  const labelClass = "block text-neo-fg text-xs max-md:text-[13px] font-semibold mb-1.5 max-md:mb-1";
+  const fieldIconClass = "pointer-events-none absolute left-3 top-3.5 text-neo-muted max-md:hidden";
 
-  /* ——— Passion-project level card (grid on md+, rail on phones) ——— */
+  /* ——— Passion-project level card (md+; phones use PhoneAccordion) ——— */
   const renderLevelCard = (
     level: (typeof passionProjectLevels)[number],
-    index: number,
-    revealMode: "fade" | "none" = "fade"
+    index: number
   ) => (
     <motion.div
       key={level.id}
-      {...reveal(
-        {
-          initial: { opacity: 0, y: 30 },
-          whileInView: { opacity: 1, y: 0 },
-          viewport: { once: true, margin: "-50px" },
-          transition: { duration: 0.6, delay: (index % 2) * 0.1, ease: [0.25, 0.46, 0.45, 0.94] },
-        },
-        revealMode
-      )}
+      {...reveal({
+        initial: { opacity: 0, y: 30 },
+        whileInView: { opacity: 1, y: 0 },
+        viewport: { once: true, margin: "-50px" },
+        transition: { duration: 0.6, delay: (index % 2) * 0.1, ease: [0.25, 0.46, 0.45, 0.94] },
+      })}
       className="neo-surface rounded-neo-card p-6 relative overflow-hidden h-full"
     >
       <div
@@ -607,26 +720,22 @@ const LeadershipBentoForwardProgram = () => {
     </motion.div>
   );
 
-  /* ——— Package card (grid on md+, rail on phones) ——— */
+  /* ——— Package card (md+; phones use PhonePackageCard) ——— */
   const renderPackageCard = (
     pkg: (typeof PACKAGES)[number],
-    i: number,
-    revealMode: "fade" | "none" = "fade"
+    i: number
   ) => {
     const featured = pkg.id === "pkg-annual";
     const meta = packageMeta[pkg.id];
     return (
       <motion.div
         key={pkg.id}
-        {...reveal(
-          {
-            initial: { opacity: 0, y: 30 },
-            whileInView: { opacity: 1, y: 0 },
-            viewport: { once: true, margin: "-50px" },
-            transition: { duration: 0.6, delay: i * 0.1, ease: [0.25, 0.46, 0.45, 0.94] },
-          },
-          revealMode
-        )}
+        {...reveal({
+          initial: { opacity: 0, y: 30 },
+          whileInView: { opacity: 1, y: 0 },
+          viewport: { once: true, margin: "-50px" },
+          transition: { duration: 0.6, delay: i * 0.1, ease: [0.25, 0.46, 0.45, 0.94] },
+        })}
         className={cn(
           "rounded-neo-card p-6 flex flex-col relative h-full",
           featured ? "neo-surface shadow-neo-lifted ring-2 ring-neo-accent/30" : "neo-surface"
@@ -656,65 +765,12 @@ const LeadershipBentoForwardProgram = () => {
           ))}
         </ul>
 
-        {/* Discounts — open on desktop, collapsed into an accordion on phones */}
-        <div className="hidden md:block neo-inset rounded-neo-btn p-3 mb-6 mt-auto">
+        <div className="neo-inset rounded-neo-btn p-3 mb-6 mt-auto">
           <p className="flex items-center gap-1.5 text-neo-fg text-xs font-bold uppercase tracking-wide mb-2">
             <Tag size={12} /> Discounts
           </p>
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="text-neo-muted text-left">
-                <th className="font-medium pb-1">Category</th>
-                <th className="font-medium pb-1 text-right">Off</th>
-                <th className="font-medium pb-1 text-right">Payable</th>
-              </tr>
-            </thead>
-            <tbody>
-              {pkg.discounts.map((d) => (
-                <tr key={d.type} className="text-neo-fg">
-                  <td className="py-0.5">{d.label}</td>
-                  <td className="py-0.5 text-right">{d.bps / 100}%</td>
-                  <td className="py-0.5 text-right font-semibold">
-                    {formatINR(applyDiscount(pkg.price, d.bps))}
-                    {d.type === "sibling" && <span className="text-neo-muted font-normal"> each</span>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <DiscountTable pkg={pkg} />
         </div>
-        <Accordion type="single" collapsible className="md:hidden neo-inset rounded-neo-btn px-3 mb-6 mt-auto">
-          <AccordionItem value="discounts" className="border-0">
-            <AccordionTrigger className="min-h-11 py-2 text-neo-fg text-xs font-bold uppercase tracking-wide hover:no-underline rounded-neo-inner outline-none focus-visible:shadow-neo-focus">
-              <span className="flex items-center gap-1.5">
-                <Tag size={12} /> Discounts
-              </span>
-            </AccordionTrigger>
-            <AccordionContent className="pb-3">
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="text-neo-muted text-left">
-                    <th className="font-medium pb-1">Category</th>
-                    <th className="font-medium pb-1 text-right">Off</th>
-                    <th className="font-medium pb-1 text-right">Payable</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {pkg.discounts.map((d) => (
-                    <tr key={d.type} className="text-neo-fg">
-                      <td className="py-0.5">{d.label}</td>
-                      <td className="py-0.5 text-right">{d.bps / 100}%</td>
-                      <td className="py-0.5 text-right font-semibold">
-                        {formatINR(applyDiscount(pkg.price, d.bps))}
-                        {d.type === "sibling" && <span className="text-neo-muted font-normal"> each</span>}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
 
         <NeumorphicButton onClick={() => setPayProduct(pkg.id)} size="lg" className="w-full">
           Enrol Now
@@ -759,7 +815,7 @@ const LeadershipBentoForwardProgram = () => {
             ================================================================ */}
         {/* Ambient-blob canvas: wraps sections 01–04 so the blobs bleed behind them
             (the hero itself is only #lbfp-hero below). */}
-        <div className="pb-8 relative overflow-hidden">
+        <div className="pb-8 max-md:pb-0 relative overflow-hidden">
           {/* Ambient blobs */}
           <div
             aria-hidden
@@ -770,8 +826,8 @@ const LeadershipBentoForwardProgram = () => {
             className="pointer-events-none absolute top-100 right-0 w-[320px] h-[320px] rounded-full bg-accent/10 blur-3xl"
           />
 
-          <div id="lbfp-hero" className="pt-32">
-          <div className="container mx-auto px-4 max-sm:px-6 text-center relative z-10">
+          <div id="lbfp-hero" className="pt-32 max-md:pt-[4.5rem]">
+          <div className="container mx-auto px-4 max-sm:px-5 text-center max-md:text-left relative z-10">
             {/* Programme badge
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -785,13 +841,13 @@ const LeadershipBentoForwardProgram = () => {
               </span>
             </motion.div> */}
 
-            <AnimatedHeading className="text-neo-fg mb-5 " delay={0.1}>
+            <AnimatedHeading className="text-neo-fg mb-5 max-md:mb-2" delay={0.1}>
               Leadership{" "}
               <span className="text-gradient">Bento Forward</span> Program
             </AnimatedHeading>
 
             <AnimatedText
-              className="text-neo-muted text-lg md:text-xl max-w-4xl mx-auto leading-relaxed"
+              className="text-neo-muted text-lg max-md:text-[15px] max-md:leading-normal md:text-xl max-w-4xl mx-auto leading-relaxed"
               delay={0.2}
             >
               The LBFP is a cohort-based programme that equips emerging leaders
@@ -799,6 +855,30 @@ const LeadershipBentoForwardProgram = () => {
               through an immersive two-day workshop and long-form passion
               projects.
             </AnimatedText>
+
+            {/* Phones: the page at a glance */}
+            <nav aria-label="Programmes on this page" className="md:hidden mt-4">
+              <ul className="neo-surface rounded-xl px-4 divide-y divide-neo-fg/10">
+                {phoneOfferings.map((o) => (
+                  <li key={o.id}>
+                    <a
+                      href={`#${o.id}`}
+                      className="flex min-h-12 items-center gap-2 py-1.5 rounded-neo-inner outline-none focus-visible:shadow-neo-focus"
+                    >
+                      <span className="flex-1 min-w-0">
+                        <span className="block text-base font-semibold leading-snug text-neo-fg">{o.name}</span>
+                        <span className="block text-[13px] leading-snug text-neo-muted">{o.note}</span>
+                      </span>
+                      <span className="text-[15px] font-semibold text-neo-fg">{formatINR(o.price)}</span>
+                      <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-neo-muted" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <NeumorphicButton onClick={scrollToForm} className="mt-4 w-full">
+                Send an enquiry
+              </NeumorphicButton>
+            </nav>
           </div>
           </div>
 
@@ -806,43 +886,83 @@ const LeadershipBentoForwardProgram = () => {
         {/* ================================================================
             SECTION 1 — TWO-DAY WORKSHOP
             ================================================================ */}
-        <SectionWrapper id="workshop" variant="default" className="max-sm:py-12">
+        <SectionWrapper id="workshop" variant="default" className="max-md:scroll-mt-10">
 
           <div className="max-w-6xl mx-auto">
 
           {/* Section label */}
           <AnimatedText
             as="span"
-            className="text-primary-dark text-sm uppercase tracking-widest font-semibold mb-3 block"
+            className="max-md:hidden text-primary-dark text-sm uppercase tracking-widest font-semibold mb-3 block"
           >
             Section 01
           </AnimatedText>
 
-          <AnimatedHeading className="text-neo-fg mb-4">
+          <AnimatedHeading className="text-neo-fg mb-4 max-md:mb-2">
             Two-Day Leadership{" "}
             <span className="text-gradient">Workshop</span>
           </AnimatedHeading>
 
-          <AnimatedText className="text-neo-muted text-lg max-w-2xl mb-10">
+          <AnimatedText className="text-neo-muted text-lg max-md:text-[15px] max-md:leading-normal max-w-2xl mb-10 max-md:mb-4">
             An intensive, hands-on <strong className="text-neo-fg">2-day</strong> experience
             designed to shift your leadership identity and equip you with
             tools you'll use for life.
           </AnimatedText>
 
-          {/* ——— Two-column: Audience + Objectives ——— */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-md:gap-4 mb-10">
+          {/* ——— Phones: one booking card, then the details as rows ——— */}
+          <div className="md:hidden">
+            <div className="neo-surface rounded-xl p-4">
+              <dl className="mb-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm leading-snug">
+                {workshopDetails.map((d) => (
+                  <Fragment key={d.label}>
+                    <dt className="text-neo-muted">{d.label}</dt>
+                    <dd className="font-medium text-neo-fg">{d.value}</dd>
+                  </Fragment>
+                ))}
+              </dl>
+              <div className="space-y-3 border-t border-neo-fg/10 pt-3">
+                <div className="grid grid-cols-[3.25rem_1fr] items-center gap-2">
+                  <span id="lbfp-phone-mode-label" className="text-sm text-neo-muted">Mode</span>
+                  <ModeRadioGroup value={form.mode} onChange={setMode} labelledBy="lbfp-phone-mode-label" />
+                </div>
+                <div className="grid grid-cols-[3.25rem_1fr] items-center gap-2">
+                  <label htmlFor="lbfp-phone-date" className="text-sm text-neo-muted">Dates</label>
+                  <select
+                    id="lbfp-phone-date"
+                    value={form.date}
+                    onChange={(e) => setDate(e.target.value)}
+                    className={cn(inputClass, "px-3")}
+                  >
+                    <option value="">Select dates</option>
+                    {WORKSHOP_DATES.map((d) => (
+                      <option key={d.value} value={d.value}>{d.label}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <NeumorphicButton onClick={() => setPayProduct("pkg-llf")} className="mt-4 w-full max-sm:px-4">
+                Enrol in the Workshop · {formatINR(PACKAGES[0].price)}
+              </NeumorphicButton>
+            </div>
+            <PhoneAccordion
+              className="mt-3"
+              rows={[
+                { id: "day-1", title: "Day 1 schedule", meta: dayHours(day1Schedule), content: <PhoneSchedule schedule={day1Schedule} /> },
+                { id: "day-2", title: "Day 2 schedule", meta: dayHours(day2Schedule), content: <PhoneSchedule schedule={day2Schedule} /> },
+                { id: "objectives", title: "Learning objectives", content: <PhoneList items={workshopObjectives} /> },
+                { id: "audience", title: "Intended audience", content: <PhoneList items={workshopAudience} /> },
+              ]}
+            />
+          </div>
+
+          {/* ——— md+ from here: two-column Audience + Objectives ——— */}
+          <div className="max-md:hidden">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
             {/* Intended audience */}
             <NeumorphicCard delay={0.1} className="p-6">
-              <MobileCollapsible icon={<Users size={18} className="text-neo-accent" />} title="Intended Audience">
-              {/* SAMPLE — replace with client-approved content */}
+              <DetailHeader icon={<Users size={18} className="text-neo-accent" />} title="Intended Audience" />
               <ul className="space-y-2 text-neo-muted">
-                {[
-                  "Students (Grades 10–12 / undergraduates)",
-                  "Early-career professionals (0–3 years)",
-                  "Aspiring team leads & project managers",
-                  "Educators seeking leadership development",
-                  "Youth group organisers & community leaders",
-                ].map((item, i) => (
+                {workshopAudience.map((item, i) => (
                   <li key={i} className="flex items-start gap-2 text-sm">
                     <ChevronRight
                       size={14}
@@ -852,13 +972,11 @@ const LeadershipBentoForwardProgram = () => {
                   </li>
                 ))}
               </ul>
-              </MobileCollapsible>
             </NeumorphicCard>
 
             {/* Learning objectives */}
             <NeumorphicCard delay={0.2} className="p-6">
-              <MobileCollapsible icon={<Target size={18} className="text-neo-accent" />} title="Learning Objectives">
-              {/* SAMPLE — replace with client-approved content */}
+              <DetailHeader icon={<Target size={18} className="text-neo-accent" />} title="Learning Objectives" />
               <ul className="space-y-2 text-neo-muted">
                 {workshopObjectives.map((obj, i) => (
                   <li key={i} className="flex items-start gap-2 text-sm">
@@ -870,7 +988,6 @@ const LeadershipBentoForwardProgram = () => {
                   </li>
                 ))}
               </ul>
-              </MobileCollapsible>
             </NeumorphicCard>
           </div>
 
@@ -884,39 +1001,6 @@ const LeadershipBentoForwardProgram = () => {
             })}
             className="mb-10"
           >
-
-            {/* Phones: both days as an accordion (Day 1 open) */}
-            <Accordion type="single" collapsible defaultValue="day-1" className="md:hidden neo-surface rounded-neo-card px-5">
-              {([1, 2] as const).map((day) => (
-                <AccordionItem key={day} value={`day-${day}`} className="border-primary/10 last:border-0">
-                  <AccordionTrigger className="min-h-11 text-left text-neo-fg font-bold text-lg hover:no-underline rounded-neo-inner outline-none focus-visible:shadow-neo-focus">
-                    Day {day} — Schedule
-                  </AccordionTrigger>
-                  <AccordionContent>
-                    {(day === 1 ? day1Schedule : day2Schedule).map((item, i) => (
-                      <div
-                        key={i}
-                        className="flex items-center gap-4 py-2.5 border-b border-primary/10 last:border-0"
-                      >
-                        <span className="text-neo-muted text-xs font-medium w-24 shrink-0">
-                          {item.time}
-                        </span>
-                        <span
-                          className={cn(
-                            "text-xs font-semibold px-2 py-0.5 rounded-neo-inner",
-                            sessionTypeClass(item.type)
-                          )}
-                        >
-                          {item.session}
-                        </span>
-                      </div>
-                    ))}
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-
-            <div className="hidden md:block">
             {/* Tab switcher */}
             <div className="flex gap-3 mb-6">
               {([1, 2] as const).map((day) => (
@@ -979,7 +1063,6 @@ const LeadershipBentoForwardProgram = () => {
                 )}
               </motion.div>
             </AnimatePresence>
-            </div>
           </motion.div>
 
           {/* ——— Workshop Details grid ——— */}
@@ -995,7 +1078,7 @@ const LeadershipBentoForwardProgram = () => {
             <h3 className="text-neo-fg font-bold text-xl mb-5">
               Workshop Details
             </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-sm:gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {/* Mode: Online / Offline */}
               <div className="neo-surface rounded-neo-btn p-4">
                 <p id="lbfp-details-mode-label" className="text-neo-muted text-xs font-medium uppercase tracking-wide mb-2">
@@ -1066,6 +1149,7 @@ const LeadershipBentoForwardProgram = () => {
               <ArrowRight size={18} />
             </NeumorphicButton>
           </div>
+          </div>
 
         </div>
 
@@ -1074,32 +1158,35 @@ const LeadershipBentoForwardProgram = () => {
         {/* ================================================================
             SECTION 2 — LEADERSHIP LAB FORWARD (FLAGSHIP)
             ================================================================ */}
-        <SectionWrapper id="leadership-lab-forward" variant="default" className="max-sm:py-12">
+        <SectionWrapper id="leadership-lab-forward" variant="default" className="max-md:scroll-mt-14 max-md:pt-4">
           <div className="max-w-6xl mx-auto">
             <AnimatedText
               as="span"
-              className="text-primary-dark text-sm uppercase tracking-widest font-semibold mb-3 block"
+              className="max-md:hidden text-primary-dark text-sm uppercase tracking-widest font-semibold mb-3 block"
             >
               Section 02
             </AnimatedText>
 
-            <NeumorphicCard className="p-6 md:p-10">
-              <span className="inline-flex neo-inset rounded-full px-4 py-1.5 text-primary-dark text-xs font-bold uppercase tracking-widest mb-4">
+            {/* Phones: no outer card, the content sits straight on the page */}
+            <NeumorphicCard className="p-6 md:p-10 max-md:p-0 max-sm:p-0 max-md:bg-transparent max-md:shadow-none max-md:rounded-none max-sm:rounded-none">
+              <span className="inline-flex neo-inset rounded-full px-4 py-1.5 text-primary-dark text-xs font-bold uppercase tracking-widest mb-4 max-md:hidden">
                 TCA Flagship Programme
               </span>
-              <h2 className="text-neo-fg font-bold text-3xl md:text-5xl tracking-tight">
+              <h2 className="text-neo-fg font-bold text-3xl max-md:text-[1.625rem] max-md:leading-tight md:text-5xl tracking-tight">
                 Leadership Lab <span className="text-gradient">Forward</span>
               </h2>
-              <p className="text-neo-accent-mid font-semibold text-lg mt-2 mb-6">
+              <p className="text-neo-accent-mid font-semibold text-lg mt-2 mb-6 max-md:text-[15px] max-md:leading-snug max-md:mt-1 max-md:mb-3">
+                <span className="block md:hidden">TCA Flagship Programme</span>
                 Learn. Lead. Create Impact.
               </p>
 
               <LlfVisual />
 
-              <p className="text-neo-fg font-semibold mt-5">
+              <p className="text-neo-fg font-semibold mt-5 max-md:mt-3 max-md:text-[15px] max-md:leading-snug">
                 A two-day experiential journey for students of Classes 8–12.
               </p>
-              <div className="flex flex-wrap gap-2 mt-3">
+              <p className="md:hidden mt-1 text-sm leading-normal text-neo-muted">{llfSkills.join(", ")}</p>
+              <div className="max-md:hidden flex flex-wrap gap-2 mt-3">
                 {llfSkills.map((s) => (
                   <span key={s} className="neo-surface-sm rounded-full px-3 py-1 text-xs font-medium text-neo-muted">
                     {s}
@@ -1108,24 +1195,50 @@ const LeadershipBentoForwardProgram = () => {
               </div>
 
               {/* Programme at a glance */}
-              <h3 className="text-neo-fg font-bold text-lg mt-8 mb-4">Programme at a glance</h3>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <h3 className="text-neo-fg font-bold text-lg mt-8 mb-4 max-md:sr-only">Programme at a glance</h3>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 max-md:gap-x-4 max-md:gap-y-2.5 max-md:mt-3 max-md:border-t max-md:border-neo-fg/10 max-md:pt-3">
                 {llfGlance.map((g) => (
-                  <div key={g.label} className="neo-inset rounded-neo-btn p-4">
-                    <p className="text-neo-fg font-bold text-2xl">{g.value}</p>
-                    <p className="text-neo-muted text-xs mt-1">{g.label}</p>
+                  <div key={g.label} className="neo-inset rounded-neo-btn p-4 max-md:bg-transparent max-md:shadow-none max-md:p-0">
+                    <p className="text-neo-fg font-bold text-2xl max-md:text-lg max-md:leading-tight">{g.value}</p>
+                    <p className="text-neo-muted text-xs mt-1 max-md:mt-0 max-md:text-[13px]">{g.label}</p>
                   </div>
                 ))}
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 max-md:gap-4 mt-8">
+              <PhoneAccordion
+                className="mt-4"
+                rows={[
+                  {
+                    id: "highlights",
+                    title: "Programme highlights",
+                    sub: "Format: Two-Day Conclave · Grades 8–12",
+                    content: <PhoneList items={llfHighlights} />,
+                  },
+                  {
+                    id: "results",
+                    title: "Programme results",
+                    sub: "By the end, students will be able to:",
+                    content: (
+                      <ol className="list-decimal space-y-2 pl-5 leading-snug marker:font-semibold marker:text-primary-dark">
+                        {llfResults.map((r) => (
+                          <li key={r.title}>
+                            <strong className="text-neo-fg">{r.title}:</strong> {r.text}
+                          </li>
+                        ))}
+                      </ol>
+                    ),
+                  },
+                ]}
+              />
+
+              <div className="max-md:hidden grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
                 {/* Highlights */}
-                <div className="neo-surface rounded-neo-card p-6 max-md:p-5">
-                  <MobileCollapsible
+                <div className="neo-surface rounded-neo-card p-6">
+                  <DetailHeader
                     icon={<Star size={18} className="text-neo-accent" />}
                     title="Programme Highlights"
                     subtitle="Format: Two-Day Conclave · Grades 8–12"
-                  >
+                  />
                   <ul className="space-y-2">
                     {llfHighlights.map((h) => (
                       <li key={h} className="flex items-start gap-2 text-sm text-neo-muted">
@@ -1134,16 +1247,15 @@ const LeadershipBentoForwardProgram = () => {
                       </li>
                     ))}
                   </ul>
-                  </MobileCollapsible>
                 </div>
 
                 {/* Results */}
-                <div className="neo-surface rounded-neo-card p-6 max-md:p-5">
-                  <MobileCollapsible
+                <div className="neo-surface rounded-neo-card p-6">
+                  <DetailHeader
                     icon={<Target size={18} className="text-neo-accent" />}
                     title="Programme Results"
                     subtitle="By the end, students will be able to:"
-                  >
+                  />
                   <ol className="space-y-3">
                     {llfResults.map((r, i) => (
                       <li key={r.title} className="flex items-start gap-3 text-sm">
@@ -1156,12 +1268,11 @@ const LeadershipBentoForwardProgram = () => {
                       </li>
                     ))}
                   </ol>
-                  </MobileCollapsible>
                 </div>
               </div>
 
-              <div className="text-center mt-8">
-                <NeumorphicButton onClick={() => setPayProduct("pkg-llf")} size="lg">
+              <div className="text-center mt-8 max-md:mt-4">
+                <NeumorphicButton onClick={() => setPayProduct("pkg-llf")} size="lg" className="max-md:w-full">
                   Enrol · {formatINR(PACKAGES[0].price)}
                   <ArrowRight size={18} />
                 </NeumorphicButton>
@@ -1173,44 +1284,53 @@ const LeadershipBentoForwardProgram = () => {
         {/* ================================================================
             SECTION 3 — PASSION PROJECTS (six levels)
             ================================================================ */}
-        <div className="max-w-[95%] mx-auto max-sm:max-w-none max-sm:px-6">
-          <SectionWrapper id="passion-projects" variant="purple" className="!overflow-x-clip !overflow-y-visible">
+        <div className="max-w-[95%] mx-auto max-md:max-w-none">
+          <SectionWrapper id="passion-projects" variant="purple" className="!overflow-x-clip !overflow-y-visible max-md:scroll-mt-14 max-md:mx-0 max-md:rounded-none max-md:bg-none max-md:px-1 max-md:pt-4 max-md:pb-9 max-sm:rounded-none max-sm:px-5">
             <div className="max-w-6xl mx-auto">
               <AnimatedText
                 as="span"
-                className="text-primary-dark text-sm uppercase tracking-widest font-semibold mb-3 block"
+                className="max-md:hidden text-primary-dark text-sm uppercase tracking-widest font-semibold mb-3 block"
               >
                 Section 03
               </AnimatedText>
 
-              <AnimatedHeading className="text-neo-fg mb-4">
+              <AnimatedHeading className="text-neo-fg mb-4 max-md:mb-1">
                 TCA – Passion <span className="text-gradient">Projects</span>
               </AnimatedHeading>
-              <p className="text-neo-accent-mid font-semibold mb-3">
+              <p className="text-neo-accent-mid font-semibold mb-3 max-md:mb-2 max-md:text-[15px] max-md:leading-snug">
                 Six Levels of Experiential Learning | From Ideas to Impact
               </p>
 
-              <AnimatedText className="text-neo-muted text-lg max-w-3xl mb-10">
+              <AnimatedText className="text-neo-muted text-lg max-md:text-[15px] max-md:leading-normal max-w-3xl mb-10 max-md:mb-4">
                 Passion Projects at The Consistent Academy empower students to explore their
                 interests, develop practical skills, identify real-world challenges, and create
                 meaningful contributions to society.
               </AnimatedText>
 
               {/* Six levels */}
-              <h3 className="text-neo-fg font-bold text-xl mb-5">The Six Levels of Passion Projects</h3>
-              {/* Phones: swipeable rail; md+: the original two-column grid */}
-              <div className="md:hidden mb-12 px-2">
-                <SnapRail label="The six levels of Passion Projects">
-                  {passionProjectLevels.map((level, index) => renderLevelCard(level, index, "none"))}
-                </SnapRail>
-              </div>
+              <h3 className="text-neo-fg font-bold text-xl mb-5 max-md:sr-only">The Six Levels of Passion Projects</h3>
+              {/* Phones: one list, tap a level for its objective; md+: the two-column grid */}
+              <PhoneAccordion
+                rows={passionProjectLevels.map((level, i) => ({
+                  id: level.id,
+                  icon: level.icon,
+                  title: `${level.level}. ${level.name}`,
+                  sub: level.tagline,
+                  content: (
+                    <>
+                      <p className="mb-1 font-semibold text-neo-fg">{passionJourney[i].desc.split(" – ")[1]}</p>
+                      <p>{level.objective}</p>
+                    </>
+                  ),
+                }))}
+              />
               <div className="hidden md:grid grid-cols-1 md:grid-cols-2 gap-5 mb-12">
                 {passionProjectLevels.map((level, index) => renderLevelCard(level, index))}
               </div>
 
-              {/* Journey — repeats the six levels above, so hidden on small phones */}
-              <h3 className="max-sm:hidden text-neo-fg font-bold text-xl mb-5">The Passion Projects Journey</h3>
-              <div className="max-sm:hidden grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-12">
+              {/* Journey — on phones each line sits inside its level's row above */}
+              <h3 className="max-md:hidden text-neo-fg font-bold text-xl mb-5">The Passion Projects Journey</h3>
+              <div className="max-md:hidden grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-12">
                 {passionJourney.map((j, i) => (
                   <div key={j.word} className="neo-surface rounded-neo-btn p-4 text-center">
                     <span className="neo-inset rounded-full w-8 h-8 inline-flex items-center justify-center text-xs font-bold text-primary-dark mb-2">
@@ -1223,7 +1343,25 @@ const LeadershipBentoForwardProgram = () => {
               </div>
 
               {/* Philosophy */}
-              <NeumorphicCard delay={0.15} className="mb-10 p-6">
+              <PhoneAccordion
+                className="my-3"
+                rows={[
+                  {
+                    id: "philosophy",
+                    title: "The TCA Philosophy",
+                    content: (
+                      <>
+                        <p className="mb-2">{philosophy}</p>
+                        <p className="mb-1.5 font-semibold text-neo-fg">
+                          Every Passion Project should leave the student with three things:
+                        </p>
+                        <PhoneList items={philosophyOutcomes} />
+                      </>
+                    ),
+                  },
+                ]}
+              />
+              <NeumorphicCard delay={0.15} className="max-md:hidden mb-10 p-6">
                 <div className="flex items-start gap-4">
                   <div className="neo-inset rounded-full w-11 h-11 flex items-center justify-center shrink-0">
                     <Lightbulb size={20} className="text-neo-accent" />
@@ -1231,14 +1369,13 @@ const LeadershipBentoForwardProgram = () => {
                   <div>
                     <h3 className="text-neo-fg font-bold text-lg mb-2">The TCA Philosophy</h3>
                     <p className="text-neo-muted text-sm leading-relaxed mb-3">
-                      Don't just learn about the world. Experience it, question it, contribute to it,
-                      and create something meaningful.
+                      {philosophy}
                     </p>
                     <p className="text-neo-fg text-sm font-semibold mb-1.5">
                       Every Passion Project should leave the student with three things:
                     </p>
                     <ul className="space-y-1.5 text-neo-muted text-sm">
-                      {["A skill developed.", "An experience documented.", "An impact demonstrated."].map((t) => (
+                      {philosophyOutcomes.map((t) => (
                         <li key={t} className="flex items-start gap-2">
                           <CheckCircle2 size={14} className="text-neo-accent mt-0.5 shrink-0" />
                           {t}
@@ -1250,9 +1387,9 @@ const LeadershipBentoForwardProgram = () => {
               </NeumorphicCard>
 
               <div className="text-center">
-                <NeumorphicButton onClick={() => setPayProduct("pkg-passion")} size="lg">
+                <NeumorphicButton onClick={() => setPayProduct("pkg-passion")} size="lg" className="max-md:w-full max-sm:px-4">
                   Enrol in Passion Projects · {formatINR(PACKAGES[1].price)}
-                  <ArrowRight size={18} />
+                  <ArrowRight size={18} className="max-md:hidden" />
                 </NeumorphicButton>
               </div>
             </div>
@@ -1262,59 +1399,67 @@ const LeadershipBentoForwardProgram = () => {
         {/* ================================================================
             SECTION 4 — PACKAGES & PRICING
             ================================================================ */}
-        <SectionWrapper id="packages" variant="default" className="max-sm:py-12">
+        <SectionWrapper id="packages" variant="default" className="max-md:scroll-mt-14 max-md:pt-4">
           <div className="max-w-6xl mx-auto">
             <AnimatedText
               as="span"
-              className="text-primary-dark text-sm uppercase tracking-widest font-semibold mb-3 block text-center"
+              className="max-md:hidden text-primary-dark text-sm uppercase tracking-widest font-semibold mb-3 block text-center"
             >
               Section 04
             </AnimatedText>
-            <AnimatedHeading className="text-neo-fg mb-3 text-center">
+            <AnimatedHeading className="text-neo-fg mb-3 max-md:mb-2 text-center max-md:text-left">
               Leadership &amp; Future-Ready <span className="text-gradient">Learning Packages</span>
             </AnimatedHeading>
-            <AnimatedText className="text-neo-muted text-center max-w-2xl mx-auto mb-10">
+            <AnimatedText className="text-neo-muted text-center max-md:text-left max-md:text-[15px] max-w-2xl mx-auto mb-10 max-md:mb-4">
               A structured development journey from self-discovery to real-world impact — more than
               workshops: a complete student-development ecosystem.
             </AnimatedText>
 
-            {/* Phones: swipeable rail; md+: the original grid */}
-            <div className="md:hidden">
-              <SnapRail label="Learning packages">
-                {PACKAGES.map((pkg, i) => (
-                  <div key={pkg.id} className="pt-3 h-full">
-                    {renderPackageCard(pkg, i, "none")}
-                  </div>
-                ))}
-              </SnapRail>
+            {/* Phones: short stacked cards, all three prices in view together; md+: the grid */}
+            <div className="md:hidden space-y-3">
+              {PACKAGES.map((pkg) => (
+                <PhonePackageCard key={pkg.id} pkg={pkg} onEnrol={() => setPayProduct(pkg.id)} />
+              ))}
             </div>
             <div className="hidden md:grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
               {PACKAGES.map((pkg, i) => renderPackageCard(pkg, i))}
             </div>
 
             {/* Policy + instalments */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-md:gap-4 mt-10">
+            <PhoneAccordion
+              className="mt-3"
+              rows={[
+                { id: "policy", title: "Discount policy", content: <PhoneList items={discountPolicy} /> },
+                {
+                  id: "annual",
+                  title: "Annual payment options",
+                  content: (
+                    <>
+                      <p className="mb-1.5">
+                        <strong className="text-base text-neo-fg">{formatINR(PACKAGES[2].price)}</strong> Standard annual programme fee.
+                      </p>
+                      <p>{instalmentNote}</p>
+                    </>
+                  ),
+                },
+              ]}
+            />
+            <div className="max-md:hidden grid grid-cols-1 md:grid-cols-2 gap-6 mt-10">
               <NeumorphicCard className="p-6">
-                <MobileCollapsible title="Discount Policy">
+                <DetailHeader title="Discount Policy" />
                 <ul className="space-y-2 text-sm text-neo-muted">
-                  <li><strong className="text-neo-fg">Early Bird:</strong> registration and advance payment before the announced deadline{isEarlyBirdOpen() ? "" : " (now closed)"}.</li>
-                  <li><strong className="text-neo-fg">Twins / Siblings:</strong> both children must enrol in the same programme; the discount applies to both.</li>
-                  <li><strong className="text-neo-fg">School Discount:</strong> minimum 10 students from one school, based on confirmed registrations and advance payments.</li>
-                  <li><strong className="text-neo-fg">Institutional Partnership:</strong> custom quotation for 20+ students — <a href="/contact" className="text-primary-dark underline">contact us</a>.</li>
-                  <li>Discounts are not cumulative — only one can be availed. Taxes, if applicable, are communicated separately.</li>
+                  {discountPolicy.map((item, i) => (
+                    <li key={i}>{item}</li>
+                  ))}
                 </ul>
-                </MobileCollapsible>
               </NeumorphicCard>
               <NeumorphicCard delay={0.1} className="p-6">
-                <MobileCollapsible title="Annual Programme Payment Options">
+                <DetailHeader title="Annual Programme Payment Options" />
                 <p className="text-neo-fg font-bold text-3xl">{formatINR(PACKAGES[2].price)}</p>
                 <p className="text-neo-muted text-sm mt-1 mb-3">Standard annual programme fee.</p>
                 <p className="text-neo-muted text-sm">
-                  The annual package is a significant commitment, so flexible instalment options are
-                  being finalised. To discuss an instalment plan, please{" "}
-                  <a href="/contact" className="text-primary-dark underline">get in touch</a>.
+                  {instalmentNote}
                 </p>
-                </MobileCollapsible>
               </NeumorphicCard>
             </div>
           </div>
@@ -1324,20 +1469,39 @@ const LeadershipBentoForwardProgram = () => {
         {/* ================================================================
             SECTION 5 — REGISTRATION FORM
             ================================================================ */}
-        <SectionWrapper id="lbfp-enquiry-form" variant="default" className="!pt-8 md:!pt-8">
+        <SectionWrapper id="lbfp-enquiry-form" variant="default" className="max-md:scroll-mt-14 max-md:pt-4 md:!pt-8">
           <div className="max-w-5xl mx-auto">
 
-            <AnimatedHeading className="text-neo-fg mb-3 text-center">
+            <AnimatedHeading className="text-neo-fg mb-3 max-md:mb-2 text-center max-md:text-left">
               Register Your <span className="text-gradient">Child Now !</span>
             </AnimatedHeading>
 
-            <AnimatedText className="text-neo-muted text-center mb-10 max-w-2xl mx-auto">
+            <AnimatedText className="text-neo-muted text-center max-md:text-left max-md:text-[15px] mb-10 max-md:mb-4 max-w-2xl mx-auto">
               Fill in your details and our team will reach out with programme information and next steps.
             </AnimatedText>
 
-            <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
-              {/* ——— Left: programme summary ——— */}
-              <NeumorphicCard className="lg:col-span-2 p-6 lg:sticky lg:top-28">
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 max-md:gap-4 items-start">
+              {/* ——— Phones: slim summary (the full list is in the package card above) ——— */}
+              <div className="md:hidden flex items-center justify-between gap-3">
+                <p className="text-[13px] leading-snug text-neo-muted">
+                  <span className="block text-[15px] font-semibold text-neo-fg">
+                    Yearly Package · {formatINR(PACKAGES[2].price)}
+                  </span>
+                  {PACKAGES[2].name}
+                </p>
+                <NeumorphicButton
+                  variant="secondary"
+                  size="sm"
+                  className="shrink-0 px-4"
+                  aria-label="Enrol & Pay for the Yearly Package without the form"
+                  onClick={() => setPayProduct("pkg-annual")}
+                >
+                  Enrol &amp; Pay
+                </NeumorphicButton>
+              </div>
+
+              {/* ——— md+: programme summary (left column from lg) ——— */}
+              <NeumorphicCard className="max-md:hidden lg:col-span-2 p-6 lg:sticky lg:top-28">
                 <span className="inline-flex neo-inset rounded-full px-3 py-1 text-primary-dark text-xs font-bold uppercase tracking-widest mb-3">
                   Yearly Package
                 </span>
@@ -1360,7 +1524,7 @@ const LeadershipBentoForwardProgram = () => {
               </NeumorphicCard>
 
               {/* ——— Right: form ——— */}
-              <NeumorphicCard className="lg:col-span-3 p-6 md:p-8">
+              <NeumorphicCard className="lg:col-span-3 p-6 md:p-8 max-md:p-4 max-md:rounded-xl max-sm:rounded-xl">
                 {/* Success state */}
                 <AnimatePresence>
                   {formStatus === "success" && (
@@ -1369,12 +1533,12 @@ const LeadershipBentoForwardProgram = () => {
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.95 }}
                       transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
-                      className="text-center py-6"
+                      className="text-center py-6 max-md:py-2"
                     >
                       <div className="neo-inset rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
                         <CheckCircle2 size={32} className="text-neo-success" />
                       </div>
-                      <h3 className="text-neo-fg font-bold text-2xl mb-2">Enquiry Received!</h3>
+                      <h3 className="text-neo-fg font-bold text-2xl max-md:text-xl mb-2">Enquiry Received!</h3>
                       <p className="text-neo-muted text-sm max-w-sm mx-auto leading-relaxed">
                         Thank you for your interest in the Leadership Bento Forward Program. Our team will
                         review your submission and get back to you shortly.
@@ -1396,28 +1560,28 @@ const LeadershipBentoForwardProgram = () => {
                 </AnimatePresence>
 
                 {formStatus !== "success" && (
-                  <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-md:gap-3">
                     {/* Desktop (md+): fieldsets are display:contents, so every field sits in the
                         one form grid exactly as before. Phones: step 1 = required contact fields,
                         step 2 = the optional rest behind a disclosure. */}
-                    <fieldset className="col-span-full min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-4 md:contents">
+                    <fieldset className="col-span-full min-w-0 grid grid-cols-[3fr_2fr] sm:grid-cols-2 gap-4 max-md:gap-3 max-md:gap-x-2 md:contents">
                       <legend className="sr-only">Contact details</legend>
-                        <div>
+                        <div className="max-sm:col-span-full">
                           <label htmlFor="lbfp-name" className={labelClass}>
                             Full Name <span aria-hidden="true" className="text-primary-dark">*</span>
                           </label>
                           <div className="relative">
                             <User className={fieldIconClass} size={15} aria-hidden="true" />
-                            <input id="lbfp-name" type="text" name="name" autoComplete="name" required value={form.name} onChange={handleChange} placeholder="Your full name" className={cn(inputClass, "pl-9")} />
+                            <input id="lbfp-name" type="text" name="name" autoComplete="name" required value={form.name} onChange={handleChange} placeholder="Your full name" className={cn(inputClass, "pl-9 max-md:pl-4 max-md:pr-2")} />
                           </div>
                         </div>
-                        <div>
+                        <div className="max-sm:col-span-full">
                           <label htmlFor="lbfp-email" className={labelClass}>
                             Email Address <span aria-hidden="true" className="text-primary-dark">*</span>
                           </label>
                           <div className="relative">
                             <Mail className={fieldIconClass} size={15} aria-hidden="true" />
-                            <input id="lbfp-email" type="email" name="email" autoComplete="email" required value={form.email} onChange={handleChange} placeholder="you@example.com" className={cn(inputClass, "pl-9")} />
+                            <input id="lbfp-email" type="email" name="email" autoComplete="email" required value={form.email} onChange={handleChange} placeholder="you@example.com" className={cn(inputClass, "pl-9 max-md:pl-4 max-md:pr-2")} />
                           </div>
                         </div>
                         <div>
@@ -1426,7 +1590,7 @@ const LeadershipBentoForwardProgram = () => {
                           </label>
                           <div className="relative">
                             <Phone className={fieldIconClass} size={15} aria-hidden="true" />
-                            <input id="lbfp-phone" type="tel" name="phone" autoComplete="tel" required value={form.phone} onChange={handleChange} placeholder="+91 98765 43210" className={cn(inputClass, "pl-9")} />
+                            <input id="lbfp-phone" type="tel" name="phone" autoComplete="tel" required value={form.phone} onChange={handleChange} placeholder="+91 98765 43210" className={cn(inputClass, "pl-9 max-md:pl-4 max-md:pr-2")} />
                           </div>
                         </div>
                         <div>
@@ -1435,13 +1599,13 @@ const LeadershipBentoForwardProgram = () => {
                           </label>
                           <div className="relative">
                             <MapPin className={fieldIconClass} size={15} aria-hidden="true" />
-                            <input id="lbfp-city" type="text" name="city" autoComplete="address-level2" required value={form.city} onChange={handleChange} placeholder="Your city" className={cn(inputClass, "pl-9")} />
+                            <input id="lbfp-city" type="text" name="city" autoComplete="address-level2" required value={form.city} onChange={handleChange} placeholder="Your city" className={cn(inputClass, "pl-9 max-md:pl-4 max-md:pr-2")} />
                           </div>
                         </div>
 
                       {/* Mode */}
-                      <div>
-                        <span id="lbfp-form-mode-label" className={labelClass}>
+                      <div className="max-sm:col-span-full max-sm:grid max-sm:grid-cols-[3.25rem_1fr] max-sm:items-center max-sm:gap-2">
+                        <span id="lbfp-form-mode-label" className={cn(labelClass, "max-sm:mb-0")}>
                           Mode <span aria-hidden="true" className="text-primary-dark">*</span>
                         </span>
                         <ModeRadioGroup value={form.mode} onChange={setMode} labelledBy="lbfp-form-mode-label" />
@@ -1453,7 +1617,7 @@ const LeadershipBentoForwardProgram = () => {
                       onClick={() => setShowMoreFields((v) => !v)}
                       aria-expanded={showMoreFields}
                       aria-controls="lbfp-more-fields"
-                      className="md:hidden col-span-full min-h-11 w-full inline-flex items-center justify-center gap-2 rounded-neo-btn neo-surface-sm px-4 text-sm font-semibold text-neo-accent-deep outline-none focus-visible:shadow-neo-focus"
+                      className="md:hidden col-span-full min-h-11 w-full inline-flex items-center justify-between gap-2 rounded-neo-inner text-sm font-semibold text-neo-accent-deep outline-none focus-visible:shadow-neo-focus"
                     >
                       Add more details (optional)
                       <ChevronDown
@@ -1466,7 +1630,7 @@ const LeadershipBentoForwardProgram = () => {
                     <fieldset
                       id="lbfp-more-fields"
                       className={cn(
-                        "col-span-full min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-4 md:contents",
+                        "col-span-full min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-4 max-md:gap-3 md:contents",
                         !showMoreFields && "max-md:hidden"
                       )}
                     >
@@ -1513,7 +1677,7 @@ const LeadershipBentoForwardProgram = () => {
                     )}
 
                     <div className="col-span-full pt-1 text-center">
-                      <NeumorphicButton type="submit" size="lg" disabled={formStatus === "loading"}>
+                      <NeumorphicButton type="submit" size="lg" disabled={formStatus === "loading"} className="max-md:w-full">
                         {formStatus === "loading" ? (
                           <span className="animate-pulse">Submitting…</span>
                         ) : (

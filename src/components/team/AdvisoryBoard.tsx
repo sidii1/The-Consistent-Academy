@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { reveal } from "@/lib/device";
 import { cn } from "@/lib/utils";
 import { AnimatedHeading, AnimatedText } from "@/components/ui/animated-text";
+import { ProfileAbout } from "./ProfileAbout";
 import { TeamMember } from "./TeamMemberCard";
 
 export const advisoryBoardMembers: TeamMember[] = [
@@ -10,35 +11,126 @@ export const advisoryBoardMembers: TeamMember[] = [
     id: "ab1",
     name: "Dr. Meenakshi Tyagi",
     designation: "Dean - Academics, PCET's Pune Business School",
-    bio: "I am someone who enjoys learning, exploring new things and having meaningful conversations. I love my work in the field of education, but equally enjoy discovering life beyond work. I am deeply interested in human behaviour, neuroscience, leadership and personal growth. Beyond my professional life, fitness and health are an important part of who I am. I enjoy staying active, exploring wellness, understanding the mind-body connection and constantly working towards becoming a healthier, stronger version of myself. I believe life is all about growing, enjoying the journey and staying curious.",
+    interests: ["Human behaviour", "Neuroscience", "Leadership", "Fitness and wellness"],
+    about: [
+      {
+        title: "About me",
+        text: "I am someone who enjoys learning, exploring new things and having meaningful conversations. I love my work in the field of education, but equally enjoy discovering life beyond work.",
+      },
+      {
+        title: "What interests me",
+        text: "I am deeply interested in human behaviour, neuroscience, leadership and personal growth.",
+      },
+      {
+        title: "Beyond work",
+        text: "Beyond my professional life, fitness and health are an important part of who I am. I enjoy staying active, exploring wellness, understanding the mind-body connection and constantly working towards becoming a healthier, stronger version of myself.",
+      },
+      {
+        title: "What I believe",
+        text: "I believe life is all about growing, enjoying the journey and staying curious.",
+      },
+    ],
     photo: "/team/advisory-board/meenakshi-tyagi.webp",
   },
   {
     id: "ab2",
     name: "Shilpa Shukla",
     designation: "Certified Abroad Career Counsellor",
-    bio: "Certified Abroad Career Counsellor and a proud Army wife and a mother of two. My elder son is studying at University of California, Berkeley while the younger daughter is a Guinness book record holder. I am a Sagittarius who believes life is meant to be lived colourfully. Art is my happy place, whether it's painting, crocheting or diving into a new creative adventure. Sitting idle is simply not my thing; I need to be doing, creating or discovering something new. I love interacting with parents and guiding them for their children's bright future.",
+    interests: ["Career guidance", "Painting", "Crocheting"],
+    about: [
+      {
+        title: "About me",
+        text: "Certified Abroad Career Counsellor and a proud Army wife and a mother of two. My elder son is studying at University of California, Berkeley while the younger daughter is a Guinness book record holder.",
+      },
+      {
+        title: "Beyond work",
+        text: "I am a Sagittarius who believes life is meant to be lived colourfully. Art is my happy place, whether it's painting, crocheting or diving into a new creative adventure. Sitting idle is simply not my thing; I need to be doing, creating or discovering something new.",
+      },
+      {
+        title: "With students and parents",
+        text: "I love interacting with parents and guiding them for their children's bright future.",
+      },
+    ],
     photo: "/team/advisory-board/shilpa-shukla.webp",
   },
   {
     id: "ab3",
     name: "Dr. Sneha Damle",
     designation: "Counsellor & Co-founder, SETU Parents' Support Group",
-    bio: "Co-founder of SETU, a parents' support group, since 2003. I have 17 years of experience in successfully running Amar Pre-School. I am a Nagpur-based counsellor with a PhD in Psychology and MSW in Labour Welfare. I work with children, teenagers, parents and couples on stress, anxiety, exam pressure, relationships and family conflict, drawing on my training in REBT. I run aptitude, personality and IQ assessments that guide students in classes 9 to 12 towards the right stream and career. I write on parenting and psychology for Loksatta and Maharashtra Times, and I love to interact with parents and students in Marathi, Hindi and English.",
+    facts: [
+      "PhD in Psychology, MSW in Labour Welfare",
+      "Co-founder of SETU since 2003",
+      "17 years running Amar Pre-School",
+      "Works in Marathi, Hindi and English",
+    ],
+    about: [
+      {
+        title: "About me",
+        text: "Co-founder of SETU, a parents' support group, since 2003. I have 17 years of experience in successfully running Amar Pre-School.",
+      },
+      {
+        title: "Counselling",
+        text: "I am a Nagpur-based counsellor with a PhD in Psychology and MSW in Labour Welfare. I work with children, teenagers, parents and couples on stress, anxiety, exam pressure, relationships and family conflict, drawing on my training in REBT.",
+      },
+      {
+        title: "Assessments",
+        text: "I run aptitude, personality and IQ assessments that guide students in classes 9 to 12 towards the right stream and career.",
+      },
+      {
+        title: "Writing",
+        text: "I write on parenting and psychology for Loksatta and Maharashtra Times, and I love to interact with parents and students in Marathi, Hindi and English.",
+      },
+    ],
     photo: "/team/advisory-board/sneha-damle.webp",
   },
   {
     id: "ab4",
     name: "Sonia Govardhan",
     designation: "Director, Beamish",
-    bio: "I am a happy and enthusiastic Leader who doesn't want to walk on a trodden path. I love to be amongst children as they are innocent and purest souls. I like my work and my team. Being a Cambridge author for Parent Handbook and Cambridge Professional Development Trainer gives me great pleasure. I am an Internationally Trained Phonics Trainer. Crafting beautiful experiences for children and paving their future path into wonderful journeys is my passion.",
+    facts: [
+      "Cambridge author, Parent Handbook",
+      "Cambridge Professional Development Trainer",
+      "Internationally trained phonics trainer",
+    ],
+    about: [
+      {
+        title: "About me",
+        text: "I am a happy and enthusiastic Leader who doesn't want to walk on a trodden path. I love to be amongst children as they are innocent and purest souls. I like my work and my team.",
+      },
+      {
+        title: "Writing and training",
+        text: "Being a Cambridge author for Parent Handbook and Cambridge Professional Development Trainer gives me great pleasure. I am an Internationally Trained Phonics Trainer.",
+      },
+      {
+        title: "What drives me",
+        text: "Crafting beautiful experiences for children and paving their future path into wonderful journeys is my passion.",
+      },
+    ],
     photo: "/team/advisory-board/sonia-govardhan.webp",
   },
   {
     id: "ab5",
     name: "Syed Ali Jafri",
     designation: "Director, FPA Edutech",
-    bio: "I am a finance professional, educator and mentor passionate about making industry knowledge accessible and practical. My interests span financial services, investment banking, fund accounting, financial markets and the evolving role of technology in finance. Through my association with FPA Edutech, I actively engage in knowledge-sharing, professional development and mentoring aspiring professionals. I enjoy simplifying complex concepts, sharing industry insights and helping individuals strengthen their professional presence through LinkedIn optimisation and personal branding. I believe in continuous learning, meaningful networking and empowering the next generation with practical knowledge, industry exposure and the confidence to navigate an ever-changing professional world.",
+    interests: ["Investment banking", "Fund accounting", "Financial markets", "LinkedIn and personal branding"],
+    about: [
+      {
+        title: "About me",
+        text: "I am a finance professional, educator and mentor passionate about making industry knowledge accessible and practical.",
+      },
+      {
+        title: "Areas of work",
+        text: "My interests span financial services, investment banking, fund accounting, financial markets and the evolving role of technology in finance.",
+      },
+      {
+        title: "Mentoring",
+        text: "Through my association with FPA Edutech, I actively engage in knowledge-sharing, professional development and mentoring aspiring professionals. I enjoy simplifying complex concepts, sharing industry insights and helping individuals strengthen their professional presence through LinkedIn optimisation and personal branding.",
+      },
+      {
+        title: "What I believe",
+        text: "I believe in continuous learning, meaningful networking and empowering the next generation with practical knowledge, industry exposure and the confidence to navigate an ever-changing professional world.",
+      },
+    ],
     photo: "/team/advisory-board/syed-ali-jafri.webp",
   },
 ];
@@ -184,14 +276,18 @@ export const AdvisoryBoard = () => {
                   selected ? "visible opacity-100" : "invisible opacity-0",
                 )}
               >
-                <div className="self-start neo-frame neo-inset xl:row-span-2">
-                  <img
-                    src={member.photo}
-                    alt={member.name}
-                    loading="lazy"
-                    decoding="async"
-                    className="aspect-[4/5] w-full object-cover object-[50%_20%]"
-                  />
+                <div className="self-start xl:row-span-2">
+                  <div className="neo-frame neo-inset">
+                    <img
+                      src={member.photo}
+                      alt={member.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="aspect-[4/5] w-full object-cover object-[50%_20%]"
+                    />
+                  </div>
+                  {/* xl: the key points fill the space under the portrait; below that they lead the bio. */}
+                  <ProfileAbout className="mt-5 max-xl:hidden" facts={member.facts} interests={member.interests} />
                 </div>
                 <header className="min-w-0 self-center xl:self-start">
                   <h3
@@ -205,9 +301,10 @@ export const AdvisoryBoard = () => {
                   </p>
                   <div className="mt-4 h-px w-12 bg-neo-accent/40" aria-hidden="true" />
                 </header>
-                <p className="col-span-2 xl:col-span-1 xl:col-start-2 text-neo-fg/80 leading-relaxed text-[0.95rem] max-w-prose">
-                  {member.bio ?? member.description}
-                </p>
+                <div className="col-span-2 space-y-4 xl:col-span-1 xl:col-start-2">
+                  <ProfileAbout className="xl:hidden" facts={member.facts} interests={member.interests} />
+                  <ProfileAbout about={member.about} />
+                </div>
               </article>
             );
           })}

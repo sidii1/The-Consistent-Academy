@@ -38,7 +38,7 @@ export const NeumorphicCard = ({
     <motion.div
       className={cn(
         // Shape (slimmer padding on phones; ≥640px unchanged)
-        "rounded-neo-card p-8 max-sm:p-5",
+        "rounded-neo-card p-8 max-sm:rounded-xl max-sm:p-4",
         // Transitions
         "transition-[box-shadow,transform] duration-200 ease-out motion-reduce:hover:translate-y-0",
         // Surface state: extruded or inset

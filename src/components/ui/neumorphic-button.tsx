@@ -82,6 +82,9 @@ export const NeumorphicButton = ({
       "bg-[#42106F]",
       "shadow-[inset_0_0.3rem_0.9rem_rgba(224,190,255,0.4),inset_0_-0.1rem_0.3rem_rgba(20,5,35,0.8),inset_0_-0.4rem_0.9rem_rgba(190,130,255,0.5),0_3rem_3rem_rgba(80,20,140,0.35),0_1rem_1rem_-0.6rem_rgba(20,5,40,0.85)]",
       "hover:shadow-[inset_0_0.3rem_0.5rem_rgba(255,255,255,0.5),inset_0_-0.1rem_0.3rem_rgba(20,5,35,0.8),inset_0_-0.4rem_0.9rem_rgba(196,145,255,0.7),0_3rem_3rem_rgba(120,30,190,0.35),0_1rem_1rem_-0.6rem_rgba(20,5,40,0.85),0_0_32px_rgba(168,85,247,0.28)]",
+      // Phones: the 96px-deep glow ran past the section and was cut off by the next one's
+      // background; this one stays within ~22px of the button.
+      "max-md:shadow-[inset_0_0.3rem_0.9rem_rgba(224,190,255,0.4),inset_0_-0.1rem_0.3rem_rgba(20,5,35,0.8),inset_0_-0.4rem_0.9rem_rgba(190,130,255,0.5),0_0.4rem_0.9rem_-0.15rem_rgba(80,20,140,0.4)]",
       "before:bg-[rgba(192,132,252,0.22)]",
       "after:bg-[linear-gradient(180deg,rgba(255,255,255,0.38)_0%,rgba(168,85,247,0)_50%)]",
     ),
@@ -92,6 +95,7 @@ export const NeumorphicButton = ({
       "bg-[#B8261E]",
       "shadow-[inset_0_0.3rem_0.9rem_rgba(247,239,226,0.4),inset_0_-0.1rem_0.3rem_rgba(45,8,5,0.8),inset_0_-0.4rem_0.9rem_rgba(242,164,147,0.5),0_1.25rem_1.75rem_rgba(216,50,42,0.18),0_1rem_1rem_-0.6rem_rgba(45,8,5,0.85)]",
       "hover:shadow-[inset_0_0.3rem_0.5rem_rgba(255,255,255,0.5),inset_0_-0.1rem_0.3rem_rgba(45,8,5,0.8),inset_0_-0.4rem_0.9rem_rgba(242,164,147,0.7),0_1.25rem_1.75rem_rgba(216,50,42,0.22),0_1rem_1rem_-0.6rem_rgba(45,8,5,0.85)]",
+      "max-md:shadow-[inset_0_0.3rem_0.9rem_rgba(247,239,226,0.4),inset_0_-0.1rem_0.3rem_rgba(45,8,5,0.8),inset_0_-0.4rem_0.9rem_rgba(242,164,147,0.5),0_0.4rem_0.9rem_-0.15rem_rgba(120,20,15,0.35)]",
       "before:bg-[rgba(216,50,42,0.45)]",
       "after:bg-[linear-gradient(180deg,rgba(255,255,255,0.38)_0%,rgba(216,50,42,0)_50%)]",
     ),
@@ -116,7 +120,7 @@ export const NeumorphicButton = ({
   const sizes = {
     sm: "h-9 px-6 py-2 text-sm max-md:h-11",
     md: "h-11 px-9 py-2.5 text-base max-sm:h-auto max-sm:min-h-11 max-sm:px-6 max-sm:leading-snug",
-    lg: "h-12 px-12 py-3 text-lg max-sm:h-auto max-sm:min-h-12 max-sm:px-7 max-sm:text-base max-sm:leading-snug",
+    lg: "h-12 px-12 py-3 text-lg max-sm:h-auto max-sm:min-h-11 max-sm:px-7 max-sm:text-[0.95rem] max-sm:leading-snug",
   };
 
   const hover = !disabled && !reduceMotion

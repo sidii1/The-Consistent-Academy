@@ -12,17 +12,26 @@ interface MobileSectionNavProps {
 }
 
 /**
- * Sticky "jump to" chip bar for phones (hidden from md up, where the page has
- * room for its own section index). Appears once the hero has scrolled away.
+ * "Jump to" links for phones (hidden from md up, where the page has room for its
+ * own section index). Once the hero has scrolled away they take the logo's place
+ * inside the 56px navbar, left of the menu button, so there is only ever one bar.
  */
 export const MobileSectionNav = ({
   sections,
   label = "Sections on this page",
-  offset = 168,
+  offset = 72,
   className,
 }: MobileSectionNavProps) => {
-  const { active, visible, go } = useActiveSection(sections, { offset, showAfter: 0.8 });
+  const { active, visible, go } = useActiveSection(sections, { offset, showAfter: 0.3 });
   const listRef = useRef<HTMLUListElement>(null);
+
+  // The navbar hides its logo while the links are showing.
+  useEffect(() => {
+    document.body.dataset.sectionNav = String(visible);
+    return () => {
+      delete document.body.dataset.sectionNav;
+    };
+  }, [visible]);
 
   // Keep the active chip in view as the reader scrolls.
   useEffect(() => {
@@ -37,18 +46,18 @@ export const MobileSectionNav = ({
     <nav
       aria-label={label}
       className={cn(
-        "md:hidden fixed inset-x-0 top-24 z-30 px-4 transition-[opacity,transform] duration-200 ease-out",
-        visible ? "opacity-100 translate-y-0" : "pointer-events-none -translate-y-2 opacity-0",
+        "md:hidden fixed left-0 right-16 top-0 z-50 h-14 transition-opacity duration-200 ease-out [body[data-menu-open=true]_&]:hidden",
+        visible ? "opacity-100" : "pointer-events-none opacity-0",
         className,
       )}
       aria-hidden={!visible}
     >
       <ul
         ref={listRef}
-        className="flex gap-2 overflow-x-auto rounded-neo-btn neo-surface-sm bg-neo-base/95 p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x"
+        className="relative flex h-full items-center overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,transparent,#000_12px,#000_calc(100%-24px),transparent)]"
       >
         {sections.map((s, i) => (
-          <li key={s.id} className="snap-start shrink-0">
+          <li key={s.id} className="shrink-0">
             <button
               type="button"
               data-index={i}
@@ -56,12 +65,19 @@ export const MobileSectionNav = ({
               aria-current={i === active ? "true" : undefined}
               onClick={() => go(i)}
               className={cn(
-                "min-h-11 whitespace-nowrap rounded-neo-inner px-4 text-sm font-semibold transition-colors duration-150",
-                "focus-visible:outline-none focus-visible:shadow-neo-focus",
-                i === active ? "neo-inset-sm text-neo-accent-deep" : "text-neo-muted hover:text-neo-fg",
+                "group flex min-h-11 items-center whitespace-nowrap px-1 text-sm font-semibold transition-colors duration-150",
+                "focus-visible:outline-none",
+                i === active ? "text-neo-accent-deep" : "text-neo-muted hover:text-neo-fg",
               )}
             >
-              {s.label}
+              <span
+                className={cn(
+                  "rounded-full px-3 py-1.5 group-focus-visible:shadow-neo-focus",
+                  i === active && "neo-inset-sm",
+                )}
+              >
+                {s.label}
+              </span>
             </button>
           </li>
         ))}

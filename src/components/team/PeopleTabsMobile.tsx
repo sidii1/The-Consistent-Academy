@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatedHeading } from "@/components/ui/animated-text";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PersonCard, ReadMore, SnapRail } from "@/components/mobile";
+import { PersonCard, SnapRail } from "@/components/mobile";
 import { advisoryBoardMembers } from "./AdvisoryBoard";
 import { eleTeamMembers } from "./ExperientialLearningExperts";
 import { toPerson } from "./TeamMemberCard";
 
 type Tab = "visionaries" | "experts";
 
-/** Room for the fixed navbar + jump chips when scrolling the tabs into view. */
-const JUMP_OFFSET = 168;
+/** Room for the fixed 56px navbar when scrolling the tabs into view. */
+const JUMP_OFFSET = 72;
 
 /**
  * Phones only: Board of Visionaries and Experiential Learning Experts share one
@@ -55,12 +55,12 @@ export const PeopleTabsMobile = () => {
   );
 
   return (
-    <div id="visionaries" className="mt-16 relative scroll-mt-24">
-      <div className="text-center mb-8">
-        <AnimatedHeading delay={0.1} className="mb-4">
+    <div id="visionaries" className="mt-9 relative scroll-mt-16">
+      <div className="mb-4">
+        <AnimatedHeading delay={0.1} className="mb-1">
           Board of <span className="text-gradient">Visionaries</span>
         </AnimatedHeading>
-        <p className="text-neo-muted text-base max-w-2xl mx-auto leading-relaxed">
+        <p className="text-neo-muted text-[0.95rem] leading-normal">
           A distinguished group of leaders, experts and mentors shaping the future of young achievers.
         </p>
       </div>
@@ -77,24 +77,22 @@ export const PeopleTabsMobile = () => {
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="visionaries" className="mt-5 space-y-3">
+          <TabsContent value="visionaries" className="mt-4 space-y-2.5">
             {advisoryBoardMembers.map((m) => (
               <PersonCard key={m.id} person={toPerson(m)} />
             ))}
           </TabsContent>
 
-          <TabsContent value="experts" className="mt-5">
-            <div className="text-center mb-5">
-              <h3 className="text-2xl font-bold tracking-tight mb-2">
+          <TabsContent value="experts" className="mt-4">
+            <div className="mb-1">
+              <h3 className="text-lg font-bold tracking-tight mb-1 [word-spacing:0.08em]">
                 Experiential Learning <span className="text-gradient">Experts</span>
               </h3>
-              <ReadMore lines={2}>
-                <p className="text-neo-muted text-base leading-relaxed">
-                  Our dedicated team of facilitators crafting immersive, project-driven learning journeys that transform passive knowledge into real-world fluency and leadership confidence.
-                </p>
-              </ReadMore>
+              <p className="text-neo-muted text-sm leading-normal">
+                Our dedicated team of facilitators crafting immersive, project-driven learning journeys that transform passive knowledge into real-world fluency and leadership confidence.
+              </p>
             </div>
-            <SnapRail label="Experiential Learning Experts" slideClassName="w-[70%]">
+            <SnapRail label="Experiential Learning Experts" slideClassName="w-[62%]">
               {eleTeamMembers.map((m) => (
                 <PersonCard key={m.id} person={toPerson(m)} layout="tile" />
               ))}

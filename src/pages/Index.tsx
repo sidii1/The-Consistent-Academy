@@ -5,6 +5,7 @@ import { LITE_MOTION, PREFERS_REDUCED_MOTION, reveal } from "@/lib/device";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  ChevronRight,
   BookOpen,
   Users,
   Trophy,
@@ -110,7 +111,7 @@ const EnrollButton = ({ delay, startAnim }: { delay: number; startAnim: boolean 
     initial={{ opacity: 0, y: 20 }}
     animate={startAnim ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
     transition={{ delay, duration: 0.8, ease: "easeOut" }}
-    className="relative top-6"
+    className="relative md:top-6"
   >
     <EnrollNowButton to="/contact" aria-label="Join today" />
   </motion.div>
@@ -140,13 +141,13 @@ const HeroSection = ({ startAnim }: { startAnim: boolean }) => {
   return (
     <section
       id="home"
-      className="relative min-h-screen flex flex-col items-start justify-center overflow-hidden"
+      className="relative md:min-h-screen flex flex-col items-start justify-center overflow-hidden"
     >
-      <div className="relative z-10 container mx-auto px-8 max-sm:px-6 lg:px-16 flex flex-col items-start justify-center min-h-[90vh] pt-24">
+      <div className="relative z-10 container mx-auto px-8 max-sm:px-5 lg:px-16 flex flex-col items-start justify-center md:min-h-[90vh] pt-24 max-md:pt-[5.5rem] max-md:pb-4">
 
         {/* Main heading — left aligned, massive, Erica One */}
         <h1 className="sr-only">The Consistent Academy - IELTS & English Learning</h1>
-        <div style={{ fontFamily: '"Erica One", cursive' }} className="w-full mb-4 flex flex-col leading-[1.0] tracking-tight">
+        <div style={{ fontFamily: '"Erica One", cursive' }} className="w-full mb-4 max-md:mb-3 flex flex-col leading-[1.0] tracking-tight">
 
           {/* "The" — animated as a single word */}
           {startAnim && (
@@ -154,7 +155,7 @@ const HeroSection = ({ startAnim }: { startAnim: boolean }) => {
               text="The"
               tag="span"
               splitType="words"
-              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-neo-fg mb-1"
+              className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl text-neo-fg mb-1 max-sm:mb-0"
               textAlign="left"
               delay={80}
               duration={0.7}
@@ -172,7 +173,7 @@ const HeroSection = ({ startAnim }: { startAnim: boolean }) => {
               text="Consistent"
               tag="span"
               splitType="chars"
-              className="text-[clamp(2.5rem,14.5vw,4rem)] sm:text-[5.5rem] md:text-[7.5rem] lg:text-[10rem] leading-none py-2"
+              className="text-[clamp(2.5rem,14.5vw,4rem)] sm:text-[5.5rem] md:text-[7.5rem] lg:text-[10rem] leading-none py-2 max-sm:py-1"
               style={{ color: "#9738F9" }}
               textAlign="left"
               delay={LITE_MOTION ? 60 : 120}
@@ -191,7 +192,7 @@ const HeroSection = ({ startAnim }: { startAnim: boolean }) => {
               text="Academy"
               tag="span"
               splitType="chars"
-              className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl text-neo-fg mt-2"
+              className="text-[2.5rem] sm:text-6xl md:text-7xl lg:text-8xl text-neo-fg mt-2 max-sm:mt-0"
               textAlign="left"
               delay={LITE_MOTION ? 35 : 55}
               duration={LITE_MOTION ? 0.5 : 0.65}
@@ -208,31 +209,31 @@ const HeroSection = ({ startAnim }: { startAnim: boolean }) => {
           initial={{ opacity: 0, y: 20 }}
           animate={startAnim ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
           transition={{ delay: 0.45, duration: 0.8, ease: "easeOut" }}
-          className="mb-10 max-sm:mb-8 text-lg md:text-xl text-neo-muted font-medium"
+          className="mb-10 max-md:mb-5 text-lg max-md:text-base max-md:text-balance md:text-xl text-neo-muted font-medium"
         >
           IELTS, communication &amp; leadership training in Pune
         </motion.p>
 
-        {/* CTA */}
+        {/* CTA. Phones: "Join Today" and the C.C. Club orb (84px = 140px × 0.6) share one row. */}
+        <div className="max-sm:flex max-sm:items-center max-sm:gap-6">
         <EnrollButton delay={0.6} startAnim={startAnim} />
 
-        {/* Phones: the C.C. Club orb sits in the flow under "Join Today", scaled to 96px
-            (140px × 0.6857), instead of floating over the button. */}
         {startAnim && isPhone && (
           <motion.div
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 1.0, duration: 0.6 }}
-            className="relative mt-14 h-24 w-24"
+            className="relative h-[84px] w-[84px] shrink-0"
           >
-            <div className="absolute left-0 top-0 origin-top-left scale-[0.6857]">
+            <div className="absolute left-0 top-0 origin-top-left scale-[0.6]">
               <CCButton />
             </div>
           </motion.div>
         )}
+        </div>
 
         {/* Spacer to bring title text and enroll button slightly up (restores previous flex centering) */}
-        <div className="mt-10 h-[72px] max-sm:hidden" aria-hidden="true" />
+        <div className="mt-10 h-[72px] max-md:hidden" aria-hidden="true" />
       </div>
 
       {/* Social links - Right center vertical, aligned with "Consistent" and above C.C. Club */}
@@ -304,6 +305,23 @@ const LazyGallery = (props: React.ComponentProps<typeof CircularGallery>) => {
   );
 };
 
+/** Phones: the same courses as the desktop flowing menu, as a compact list of links. */
+const CourseLinks = () => (
+  <ul className="rounded-xl neo-surface px-4 divide-y divide-neo-fg/10">
+    {courses.map((c) => (
+      <li key={c.title}>
+        <Link
+          to={c.link}
+          className="flex min-h-12 items-center justify-between gap-3 rounded-neo-inner py-2 text-[0.95rem] font-semibold leading-snug text-neo-fg active:text-primary-dark focus-visible:outline-none focus-visible:shadow-neo-focus"
+        >
+          {c.title}
+          <ChevronRight className="h-4 w-4 shrink-0 text-neo-muted" aria-hidden="true" />
+        </Link>
+      </li>
+    ))}
+  </ul>
+);
+
 const Index = () => {
   const [loading, setLoading] = useState(shouldShowLoader);
 
@@ -370,8 +388,8 @@ const Index = () => {
 
           {/* COURSES */}
           <SectionWrapper id="courses">
-            <div className="text-center mb-10">
-              <AnimatedText className="text-primary-dark text-sm uppercase tracking-widest font-semibold mb-3">
+            <div className="text-center mb-10 max-md:mb-4 max-md:text-left">
+              <AnimatedText className="max-md:hidden text-primary-dark text-sm uppercase tracking-widest font-semibold mb-3">
                 Learn with Clarity & Confidence
               </AnimatedText>
               <AnimatedHeading>
@@ -379,6 +397,9 @@ const Index = () => {
               </AnimatedHeading>
             </div>
 
+            {isMobile ? (
+              <CourseLinks />
+            ) : (
             <div className="relative h-[60vh] sm:h-[60vh] w-full overflow-hidden rounded-neo-card shadow-neo-flat">
               <FlowingMenu
                 items={courseMenuItems}
@@ -390,6 +411,7 @@ const Index = () => {
                 borderColor="rgba(0,0,0,0.05)"
               />
             </div>
+            )}
 
             <motion.div
               {...reveal({
@@ -397,9 +419,9 @@ const Index = () => {
                 whileInView: { opacity: 1, y: 0 },
                 transition: { duration: 0.5 },
               })}
-              className="text-center mt-8"
+              className="text-center mt-8 max-md:mt-5"
             >
-              <p className="text-lg text-neo-muted font-medium mb-6">and more…</p>
+              <p className="max-md:hidden text-lg text-neo-muted font-medium mb-6">and more…</p>
               <NeumorphicButton to="/courses" size="lg" className="px-10">
                 View All Courses
                 <ArrowRight className="w-5 h-5" aria-hidden="true" />
@@ -412,7 +434,7 @@ const Index = () => {
 
           {/* GALLERY */}
           <SectionWrapper id="gallery">
-            <div className="text-center mb-6">
+            <div className="text-center mb-6 max-md:mb-3 max-md:text-left">
               <AnimatedHeading>
                 Learning in{" "}
                 <span className="text-gradient">Action</span>
@@ -420,8 +442,10 @@ const Index = () => {
             </div>
 
             {/* Phones: the arc runs edge to edge (no clipping card, so the photos keep their own
-                rounded corners), with a flatter bend and a lighter drag. */}
-            <div className="relative h-[620px] w-full overflow-hidden md:rounded-neo-card max-md:h-[480px] max-md:left-1/2 max-md:w-screen max-md:-translate-x-1/2">
+                rounded corners), with a flatter bend and a lighter drag. The photos only fill the
+                middle ~70% of the canvas, so the frame crops the empty bands above and below. */}
+            <div className="relative h-[620px] w-full overflow-hidden md:rounded-neo-card max-md:h-[270px] max-md:left-1/2 max-md:w-screen max-md:-translate-x-1/2">
+              <div className="h-full w-full max-md:absolute max-md:inset-x-0 max-md:-top-[45px] max-md:h-[360px]">
               <LazyGallery
                 items={galleryItems}
                 bend={isMobile ? 1 : 3}
@@ -430,12 +454,13 @@ const Index = () => {
                 scrollSpeed={isMobile ? 3 : 2}
                 scrollEase={0.08}
               />
+              </div>
             </div>
           </SectionWrapper>
 
           {/* Testimonials renders its own <section id="testimonials">; the fallback holds
               the id (and its height, so jumps past it land right) until the chunk loads. */}
-          <Suspense fallback={<div id="testimonials" className="min-h-[615px] max-md:min-h-[732px]" />}>
+          <Suspense fallback={<div id="testimonials" className="min-h-[615px] max-md:min-h-[400px]" />}>
             <Testimonials />
           </Suspense>
 

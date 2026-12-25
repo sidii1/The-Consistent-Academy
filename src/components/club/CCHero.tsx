@@ -75,7 +75,7 @@ const CCHero: React.FC<CCHeroProps> = ({ onScrollToAuth }) => {
   }, []);
 
   return (
-    <section id="cc-hero"
+    <section id="cc-hero" className="cc-hero"
       style={{
         minHeight: "100vh",
         display: "flex",
@@ -202,6 +202,7 @@ const CCHero: React.FC<CCHeroProps> = ({ onScrollToAuth }) => {
           initial={{ opacity: 0, scale: 0.85 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5, delay: 0.05 }}
+          className="cc-hero-badge"
           style={{
             display: "inline-flex",
             alignItems: "center",
@@ -249,6 +250,7 @@ const CCHero: React.FC<CCHeroProps> = ({ onScrollToAuth }) => {
           initial={{ scaleX: 0, opacity: 0 }}
           animate={{ scaleX: 1, opacity: 1 }}
           transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+          className="cc-hero-rule"
           style={{
             height: "2px",
             width: "180px",
@@ -264,6 +266,7 @@ const CCHero: React.FC<CCHeroProps> = ({ onScrollToAuth }) => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.2 }}
+          className="cc-hero-tagline"
           style={{
             fontSize: "clamp(0.95rem, 2vw, 1.15rem)",
             color: "var(--cc-text-muted)",

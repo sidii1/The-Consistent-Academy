@@ -123,7 +123,7 @@ const PeekingPanda = () => {
     <motion.div
       ref={ref}
       aria-hidden="true"
-      className="pointer-events-none absolute right-8 top-0 h-[84px] w-[144px] md:right-16"
+      className="pointer-events-none absolute right-6 top-0 h-14 w-24 md:h-[84px] md:w-[144px] md:right-16"
       initial={PREFERS_REDUCED_MOTION ? "up" : "down"}
       whileInView="up"
       viewport={{ once: true, amount: 1 }}
@@ -152,7 +152,7 @@ const PeekingPanda = () => {
       {["left-0", "right-0"].map((side) => (
         <motion.span
           key={side}
-          className={`absolute -bottom-2 ${side} z-10 h-[18px] w-7 rounded-full`}
+          className={`absolute -bottom-2 ${side} z-10 h-[18px] w-7 max-md:h-3.5 max-md:w-5 rounded-full`}
           style={{ backgroundColor: INK }}
           variants={{ down: { opacity: 0, y: -6 }, up: { opacity: 1, y: 0 } }}
           transition={{ duration: 0.3, delay: 0.2, ease: "easeOut" }}
@@ -164,15 +164,14 @@ const PeekingPanda = () => {
 
 /** Landing page: the partner card between the testimonials and the footer. */
 export const TechPartnerSection = () => (
-  // scroll-mt: on phones the navbar and section strip cover the top ~152px.
-  <SectionWrapper id={TECH_PARTNER_ID} className="max-md:scroll-mt-24">
-    <div className="relative mx-auto max-w-5xl pt-[84px]">
-      <div className="grid items-center gap-6 rounded-neo-card neo-surface p-8 max-sm:p-6 md:grid-cols-[auto_1fr] md:gap-x-8 lg:grid-cols-[auto_1fr_auto]">
-        <div className="flex h-28 w-28 items-center justify-center rounded-full neo-inset max-sm:h-24 max-sm:w-24">
+  <SectionWrapper id={TECH_PARTNER_ID} className="max-md:scroll-mt-14 max-md:pt-2">
+    <div className="relative mx-auto max-w-5xl pt-[84px] max-md:pt-14">
+      <div className="grid items-center gap-6 rounded-neo-card neo-surface p-8 max-md:grid-cols-[auto_1fr] max-md:gap-x-4 max-md:gap-y-3 max-md:rounded-xl max-md:p-4 md:grid-cols-[auto_1fr] md:gap-x-8 lg:grid-cols-[auto_1fr_auto]">
+        <div className="flex h-28 w-28 items-center justify-center rounded-full neo-inset max-md:h-14 max-md:w-14 max-md:shadow-neo-inset-sm">
           <img src={PARTNER.crest} alt="SneakyPandas logo" width={88} height={88} className="h-[78%] w-[78%]" />
         </div>
         <div>
-          <h2 className="text-balance text-2xl font-bold tracking-tight text-neo-fg md:text-3xl">
+          <h2 className="text-balance text-lg leading-tight font-bold tracking-tight text-neo-fg md:text-3xl md:leading-[1.2]">
             Our tech partner is{" "}
             <a
               href={PARTNER.url}
@@ -184,14 +183,14 @@ export const TechPartnerSection = () => (
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
           </h2>
-          <p className="mt-2 max-w-[44ch] text-pretty text-neo-muted">
+          <p className="mt-2 max-w-[44ch] text-pretty text-neo-muted max-md:mt-1 max-md:text-sm max-md:leading-snug">
             The web development agency that designed and built this website, from the first page to the last.
           </p>
         </div>
         {/* The website leads; email is the quieter second option. */}
-        <div className="flex flex-col items-center gap-2 max-md:items-stretch md:max-lg:col-start-2 md:max-lg:flex-row md:max-lg:gap-4">
-          <NeumorphicButton href={PARTNER.url} variant="vermilion" size="lg" className="whitespace-nowrap px-7">
-            <Globe className="h-5 w-5" aria-hidden="true" />
+        <div className="flex flex-col items-center gap-2 max-md:col-span-2 max-md:flex-row max-md:justify-between max-md:gap-0 md:max-lg:col-start-2 md:max-lg:flex-row md:max-lg:gap-4">
+          <NeumorphicButton href={PARTNER.url} variant="vermilion" size="lg" className="whitespace-nowrap px-7 max-md:px-4 max-md:text-sm">
+            <Globe className="h-5 w-5 max-md:hidden" aria-hidden="true" />
             Visit their website
             <span className="sr-only"> (SneakyPandas, opens in a new tab)</span>
             <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
@@ -203,7 +202,7 @@ export const TechPartnerSection = () => (
               focus-visible:shadow-neo-focus focus-visible:outline-none"
           >
             <Mail className="h-4 w-4" aria-hidden="true" />
-            Email {PARTNER.name}
+            Email <span className="max-md:sr-only">{PARTNER.name}</span>
           </a>
         </div>
       </div>

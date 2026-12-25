@@ -20,12 +20,12 @@ export const FAQ = ({ items, title = "Frequently asked questions", className }: 
         <script type="application/ld+json">{JSON.stringify(faqJsonLd(items))}</script>
       </Helmet>
       <div className="max-w-3xl mx-auto">
-        <h2 className="text-3xl max-sm:text-2xl font-bold text-neo-fg text-center mb-8">{title}</h2>
-        <NeumorphicCard className="p-2 sm:p-4">
+        <h2 className="text-3xl max-md:text-[1.375rem] font-bold text-neo-fg text-center mb-8 max-md:mb-3 max-md:text-left">{title}</h2>
+        <NeumorphicCard className="p-2 max-sm:px-1 max-sm:py-1 sm:p-4">
           <Accordion type="single" collapsible className="w-full">
             {items.map((f, i) => (
-              <AccordionItem key={f.question} value={`faq-${i}`} className="border-neo-fg/10 px-3">
-                <AccordionTrigger className="text-left text-neo-fg">{f.question}</AccordionTrigger>
+              <AccordionItem key={f.question} value={`faq-${i}`} className="border-neo-fg/10 px-3 max-md:last:border-b-0">
+                <AccordionTrigger className="text-left text-neo-fg max-md:py-3 max-md:text-[0.95rem] max-md:leading-snug">{f.question}</AccordionTrigger>
                 <AccordionContent className="text-neo-muted leading-relaxed">{f.answer}</AccordionContent>
               </AccordionItem>
             ))}

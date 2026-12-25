@@ -129,6 +129,9 @@ export default {
         'neo-flat-xs':
           '3px 3px 6px rgb(163 177 198 / 0.5), -3px -3px 6px rgba(255,255,255,0.4)',
 
+        // Full-width bar pinned to the top of the screen (phone navbar): falls downwards only.
+        'neo-bar': '0 6px 14px rgb(163 177 198 / 0.45)',
+
         // ── Inset (Pressed) — element is carved into surface ──
         'neo-inset':
           'inset 6px 6px 10px rgb(163 177 198 / 0.6), inset -6px -6px 10px rgba(255,255,255,0.5)',

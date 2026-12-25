@@ -61,7 +61,8 @@ export const SnapRail = ({ children, label, slideClassName = "w-[82%]", classNam
   };
 
   const btn =
-    "flex h-11 w-11 items-center justify-center rounded-full neo-surface-sm text-neo-fg transition-[box-shadow,opacity] duration-150 active:neo-inset-sm focus-visible:outline-none focus-visible:shadow-neo-focus disabled:opacity-40";
+    // 36px disc, 44px hit area.
+    "relative after:absolute after:-inset-1 flex h-9 w-9 items-center justify-center rounded-full neo-surface-sm text-neo-fg transition-[box-shadow,opacity] duration-150 active:neo-inset-sm focus-visible:outline-none focus-visible:shadow-neo-focus disabled:opacity-40";
 
   return (
     <section aria-roledescription="carousel" aria-label={label} className={cn("relative", className)} onKeyDown={onKeyDown}>
@@ -71,7 +72,7 @@ export const SnapRail = ({ children, label, slideClassName = "w-[82%]", classNam
         // Keyboard users can focus the track and scroll it with the arrow keys (also when the
         // slides themselves hold nothing focusable).
         tabIndex={0}
-        className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-6 px-6 pb-6 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline-none focus-visible:shadow-neo-focus"
+        className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-5 pt-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline-none focus-visible:shadow-neo-focus"
       >
         {slides.map((child, i) => (
           <li
@@ -85,7 +86,7 @@ export const SnapRail = ({ children, label, slideClassName = "w-[82%]", classNam
         ))}
       </ul>
       {count > 1 && (
-        <div className="mt-1 flex items-center justify-between">
+        <div className="flex items-center justify-center gap-4">
           <button type="button" className={btn} onClick={() => goTo(index - 1)} disabled={index === 0} aria-controls={id} aria-label={`Previous: ${label}`}>
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </button>

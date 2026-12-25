@@ -36,11 +36,11 @@ export const AnimatedText = ({
  * clay ground (~6.7:1) and on the purple-tinted section backgrounds (~5.9:1);
  * `text-neo-accent` is only ~3.7:1 there.
  */
-export const EYEBROW_CLASS = "text-primary-dark text-sm font-semibold uppercase tracking-widest";
+export const EYEBROW_CLASS = "text-primary-dark text-sm max-md:text-xs font-semibold uppercase tracking-widest max-md:tracking-wider";
 
 /** Section eyebrow that reveals like AnimatedText. Spacing below defaults to mb-3. */
 export const AnimatedEyebrow = ({ children, className, delay = 0 }: Omit<AnimatedTextProps, "as">) => (
-  <AnimatedText className={cn(EYEBROW_CLASS, "mb-3", className)} delay={delay}>
+  <AnimatedText className={cn(EYEBROW_CLASS, "mb-3 max-md:mb-1.5", className)} delay={delay}>
     {children}
   </AnimatedText>
 );
@@ -53,7 +53,7 @@ export const AnimatedHeading = ({
   return (
     <motion.h2
       className={cn(
-        "text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight",
+        "text-[1.625rem] leading-tight md:text-5xl md:leading-none lg:text-6xl lg:leading-none font-bold tracking-tight max-md:text-balance max-md:[word-spacing:0.08em]",
         className
       )}
       {...reveal({

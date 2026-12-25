@@ -4,7 +4,7 @@ import { Quote, Award, BookOpen, ExternalLink } from "lucide-react";
 import { AnimatedEyebrow, AnimatedText, AnimatedHeading, EYEBROW_CLASS } from "@/components/ui/animated-text";
 import { NeumorphicCard } from "@/components/ui/neumorphic-card";
 import { SectionWrapper } from "@/components/ui/section-wrapper";
-import { BookCard } from "@/components/ui/book-card";
+import { BookCard, BookCardCompact } from "@/components/ui/book-card";
 import AdvisoryBoard from "@/components/team/AdvisoryBoard";
 import ExperientialLearningExperts from "@/components/team/ExperientialLearningExperts";
 import PeopleTabsMobile from "@/components/team/PeopleTabsMobile";
@@ -60,12 +60,9 @@ const books = [
   },
 ];
 
-/** Phones (vertical timeline, below sm) show this many milestones until expanded. */
-const MILESTONES_PREVIEW = 3;
-
-/** Visibility classes for one half of the timeline line: phone rail, 3-column rows (sm), 6-column row (lg). */
-const segmentVisibility = (phone: boolean, sm: boolean, lg: boolean) =>
-  [phone ? "block" : "hidden", sm ? "sm:block" : "sm:hidden", lg ? "lg:block" : "lg:hidden"].join(" ");
+/** Visibility classes for one half of the timeline line: 3-column rows (md), 6-column row (lg). */
+const segmentVisibility = (md: boolean, lg: boolean) =>
+  [md ? "block" : "hidden", lg ? "lg:block" : "lg:hidden"].join(" ");
 
 const Founder = () => {
   const isMobile = useIsMobile();
@@ -78,7 +75,7 @@ const Founder = () => {
 
       <SectionWrapper className="relative z-10">
         <div className="container mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 max-md:gap-0 items-start">
 
             {/* Content */}
             <motion.div
@@ -89,15 +86,27 @@ const Founder = () => {
                 transition: { duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] },
               }, "none")}
             >
-              <AnimatedEyebrow className="mb-4">Meet the Founder</AnimatedEyebrow>
+              {/* Phones: small portrait beside the name; md+ uses the large one in the next column. */}
+              <div className="max-md:mb-3 max-md:flex max-md:items-center max-md:gap-4">
+                <img
+                  src="/gallery/vidya.webp"
+                  alt="Vidya Wankhade"
+                  loading="lazy"
+                  decoding="async"
+                  className="md:hidden h-24 w-24 shrink-0 rounded-full object-cover shadow-neo-flat-sm"
+                />
+                <div>
+                  <AnimatedEyebrow className="mb-4">Meet the Founder</AnimatedEyebrow>
 
-              <AnimatedHeading delay={0.1} className="mb-6">
-                <span className="text-foreground">Vidya </span>
-                <span className="text-gradient">Wankhade</span>
-              </AnimatedHeading>
+                  <AnimatedHeading delay={0.1} className="mb-6 max-md:mb-0">
+                    <span className="text-foreground">Vidya </span>
+                    <span className="text-gradient">Wankhade</span>
+                  </AnimatedHeading>
+                </div>
+              </div>
 
-              <ReadMore lines={3} className="mb-6 md:mb-0">
-              <AnimatedText className="text-muted-foreground text-lg mb-6" delay={0.2}>
+              <ReadMore lines={4}>
+              <AnimatedText className="text-muted-foreground text-lg mb-6 max-md:mb-3 max-md:text-[0.95rem] max-md:leading-relaxed" delay={0.2}>
                 Author, IELTS full course (speaking + reading + writing) & Interview Coach, and Founder of{" "}
                 <strong>The Consistent Academy</strong>. With over{" "}
                 <strong>19 years of experience</strong>, Vidya has helped students,
@@ -105,7 +114,7 @@ const Founder = () => {
                 confidence, and impact.
               </AnimatedText>
 
-              <AnimatedText className="text-muted-foreground text-lg mb-6" delay={0.3}>
+              <AnimatedText className="text-muted-foreground text-lg mb-6 max-md:mb-3 max-md:text-[0.95rem] max-md:leading-relaxed" delay={0.3}>
                 A <strong>British Council Certified IELTS Master Trainer</strong>,{" "}
                 <strong>Certified Soft Skills & Corporate Trainer</strong>, and{" "}
                 <strong>Train-the-Trainer professional</strong>, she blends language mastery
@@ -113,7 +122,7 @@ const Founder = () => {
                 not just speak up.
               </AnimatedText>
 
-              <AnimatedText className="text-muted-foreground text-lg mb-6" delay={0.4}>
+              <AnimatedText className="text-muted-foreground text-lg mb-6 max-md:mb-3 max-md:text-[0.95rem] max-md:leading-relaxed" delay={0.4}>
                 Vidya Wankhade holds <strong>B.Sc, B.Ed, and MPM</strong> qualifications and is{" "}
                 <strong>UGC NET qualified</strong>. She is also certified as a{" "}
                 <strong>TOEFL Trainer, PET Trainer</strong>, and is{" "}
@@ -126,7 +135,7 @@ const Founder = () => {
 
             {/* Image */}
             <motion.div
-              className="relative"
+              className="relative max-md:hidden"
               {...reveal({
                 initial: { opacity: 0, x: 50 },
                 whileInView: { opacity: 1, x: 0 },
@@ -150,9 +159,43 @@ const Founder = () => {
 
           </div>
 
-          {/* Milestones Timeline - Full Width */}
+          {/* Phones: the milestones are background detail, so they stay one tap away. */}
+          <div className="md:hidden mt-3 rounded-neo-btn neo-surface-sm">
+            <h3>
+              <button
+                type="button"
+                aria-expanded={journeyOpen}
+                aria-controls={journeyId}
+                onClick={() => setJourneyOpen((o) => !o)}
+                className="flex min-h-12 w-full items-center gap-2 rounded-neo-btn px-4 text-left text-[0.95rem] font-semibold text-neo-fg focus-visible:outline-none focus-visible:shadow-neo-focus"
+              >
+                Journey of Excellence
+                <span className="ml-auto whitespace-nowrap text-[0.8125rem] font-medium tabular-nums text-neo-muted">
+                  {milestones[0].year}–{milestones[milestones.length - 1].year}
+                </span>
+                <ChevronDown
+                  className={`h-4 w-4 shrink-0 text-neo-muted transition-transform duration-200 ${journeyOpen ? "rotate-180" : ""}`}
+                  aria-hidden="true"
+                />
+              </button>
+            </h3>
+            <ol id={journeyId} hidden={!journeyOpen} className="px-4 pb-3">
+              {milestones.map((m) => (
+                <li key={m.year} className="flex gap-4 border-t border-neo-fg/10 py-2 text-sm leading-snug text-neo-fg">
+                  <span className="w-9 shrink-0 font-bold tabular-nums text-primary-dark">{m.year}</span>
+                  <span className="space-y-1">
+                    {m.achievements.map((a) => (
+                      <span key={a} className="block">{a}</span>
+                    ))}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          {/* Milestones Timeline - Full Width (md and up) */}
           <motion.div
-            className="mt-12 md:mt-16"
+            className="max-md:hidden mt-16"
             {...reveal({
               initial: { opacity: 0, y: 30 },
               whileInView: { opacity: 1, y: 0 },
@@ -161,37 +204,27 @@ const Founder = () => {
             }, "none")}
           >
             <AnimatedText
-              className="text-foreground text-2xl font-semibold mb-8 sm:mb-10 text-center"
+              className="text-foreground text-2xl font-semibold mb-10 text-center"
               delay={0.6}
             >
               Journey of Excellence
             </AnimatedText>
 
             {/*
-              One list, three layouts: a vertical rail on phones, 3 columns x 2 rows
-              from sm, one 6-column row from lg. Each item draws the two halves of the
+              One list, two layouts: 3 columns x 2 rows from md, one 6-column row
+              from lg. Each item draws the two halves of the
               line on either side of its own marker, so the line always runs exactly
               between marker centres and stops at the first and last marker of a row.
             */}
-            <ol
-              id={journeyId}
-              className="grid grid-cols-1 sm:grid-cols-3 sm:gap-y-10 lg:grid-cols-6 lg:gap-y-0"
-            >
+            <ol className="grid grid-cols-3 gap-y-10 lg:grid-cols-6 lg:gap-y-0">
               {milestones.map((milestone, index) => {
-                const lastPhone = journeyOpen ? milestones.length - 1 : MILESTONES_PREVIEW - 1;
-                const showBefore = segmentVisibility(index > 0, index % 3 !== 0, index > 0);
-                const showAfter = segmentVisibility(
-                  index < lastPhone,
-                  index % 3 !== 2,
-                  index < milestones.length - 1,
-                );
+                const showBefore = segmentVisibility(index % 3 !== 0, index > 0);
+                const showAfter = segmentVisibility(index % 3 !== 2, index < milestones.length - 1);
 
                 return (
                   <motion.li
                     key={milestone.year}
-                    className={`relative flex items-start gap-4 pb-4 sm:flex-col sm:items-center sm:gap-0 sm:px-2 sm:pb-0 lg:px-2.5${
-                      !journeyOpen && index >= MILESTONES_PREVIEW ? " max-sm:hidden" : ""
-                    }`}
+                    className="relative flex flex-col items-center px-2 lg:px-2.5"
                     {...reveal({
                       initial: { opacity: 0, y: 30 },
                       whileInView: { opacity: 1, y: 0 },
@@ -199,29 +232,29 @@ const Founder = () => {
                       transition: { delay: 0.7 + index * 0.12, duration: 0.6 },
                     })}
                   >
-                    {/* Line halves: vertical through the marker on phones, horizontal from sm */}
+                    {/* Line halves, left and right of the marker */}
                     <span
                       aria-hidden="true"
-                      className={`${showBefore} absolute left-[23px] top-0 h-6 w-0.5 bg-primary/30 sm:left-0 sm:right-1/2 sm:top-[27px] sm:h-0.5 sm:w-auto`}
+                      className={`${showBefore} absolute left-0 right-1/2 top-[27px] h-0.5 bg-primary/30`}
                     />
                     <span
                       aria-hidden="true"
-                      className={`${showAfter} absolute left-[23px] top-6 bottom-0 w-0.5 bg-primary/30 sm:left-1/2 sm:right-0 sm:top-[27px] sm:bottom-auto sm:h-0.5 sm:w-auto`}
+                      className={`${showAfter} absolute left-1/2 right-0 top-[27px] h-0.5 bg-primary/30`}
                     />
 
                     {/* Year marker: raised clay disc with a carved lavender centre */}
-                    <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full neo-surface-sm sm:h-14 sm:w-14">
+                    <div className="relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-full neo-surface-sm">
                       <div className="absolute inset-1 rounded-full bg-gradient-to-br from-primary/15 to-accent/15 shadow-neo-inset-sm" />
-                      <span className="relative text-xs font-bold tabular-nums text-primary-dark sm:text-sm">
+                      <span className="relative text-sm font-bold tabular-nums text-primary-dark">
                         {milestone.year}
                       </span>
                     </div>
 
-                    {/* Stem tying the card to its marker (columns only) */}
-                    <span aria-hidden="true" className="hidden h-4 w-0.5 bg-primary/30 sm:block" />
+                    {/* Stem tying the card to its marker */}
+                    <span aria-hidden="true" className="block h-4 w-0.5 bg-primary/30" />
 
                     {/* Achievement card: sized to its own content */}
-                    <div className="min-w-0 flex-1 rounded-neo-btn neo-surface-sm px-4 py-3.5 text-left sm:w-full sm:flex-none sm:px-3 sm:py-3 sm:text-center lg:px-3.5">
+                    <div className="w-full min-w-0 rounded-neo-btn neo-surface-sm px-3 py-3 text-center lg:px-3.5">
                       {milestone.achievements.map((achievement, i) => (
                         <p
                           key={achievement}
@@ -237,29 +270,12 @@ const Founder = () => {
                 );
               })}
             </ol>
-
-            {/* Phones: the vertical timeline starts with the first milestones only */}
-            <div className="sm:hidden mt-4 flex justify-center">
-              <button
-                type="button"
-                aria-expanded={journeyOpen}
-                aria-controls={journeyId}
-                onClick={() => setJourneyOpen((o) => !o)}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-neo-btn neo-surface-sm px-5 text-sm font-semibold text-neo-accent-deep active:neo-inset-sm focus-visible:outline-none focus-visible:shadow-neo-focus"
-              >
-                {journeyOpen ? "Show less" : "Show full journey"}
-                <ChevronDown
-                  className={`h-4 w-4 transition-transform duration-200 ${journeyOpen ? "rotate-180" : ""}`}
-                  aria-hidden="true"
-                />
-              </button>
-            </div>
           </motion.div>
 
           {/* ================= BOOKS SECTION ================= */}
           <motion.div 
             id="books"
-            className="mt-8 relative scroll-mt-24"
+            className="mt-8 relative scroll-mt-24 max-md:scroll-mt-16"
             {...reveal({
               initial: { opacity: 0 },
               whileInView: { opacity: 1 },
@@ -274,7 +290,7 @@ const Founder = () => {
             </div>
 
             {/* Section Header */}
-            <div className="text-center mb-10">
+            <div className="text-center mb-10 max-md:mb-2 max-md:text-left">
               <motion.div
                 {...reveal({
                   initial: { opacity: 0, y: 20 },
@@ -283,10 +299,10 @@ const Founder = () => {
                   transition: { duration: 0.6 },
                 })}
               >
-                <p className={`${EYEBROW_CLASS} mb-3`}>
+                <p className={`${EYEBROW_CLASS} mb-3 max-md:hidden`}>
                   Published Works
                 </p>
-                <h2 className="text-3xl md:text-4xl font-bold">
+                <h2 className="text-[1.375rem] max-md:[word-spacing:0.1em] md:text-4xl font-bold">
                   Books by <span className="text-gradient">Vidya Wankhade</span>
                 </h2>
               </motion.div>
@@ -294,16 +310,9 @@ const Founder = () => {
 
             {/* Books: swipe row on phones, grid from md up */}
             {isMobile ? (
-              <SnapRail label="Books by Vidya Wankhade" slideClassName="w-[78%]">
-                {books.map((book, i) => (
-                  <BookCard
-                    key={i}
-                    title={book.title}
-                    description={book.description}
-                    imagePath={book.imagePath}
-                    links={book.links}
-                    index={i}
-                  />
+              <SnapRail label="Books by Vidya Wankhade" slideClassName="w-[88%]">
+                {books.map((book) => (
+                  <BookCardCompact key={book.title} {...book} />
                 ))}
               </SnapRail>
             ) : (

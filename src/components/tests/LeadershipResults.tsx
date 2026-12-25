@@ -6,6 +6,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Award, TrendingUp, AlertCircle, Lightbulb, RotateCcw, Home, ChevronDown, ChevronRight, Star, Zap, Users, Target, BarChart } from "lucide-react";
 import type { LeadershipTestData, LeadershipStyle } from "@/lib/tests/leadershipTestData";
 import { leadershipStyleDescriptions } from "@/lib/tests/leadershipTestData";
+import { PhoneLeadershipResults } from "./PhoneLeadershipResults";
 
 interface LeadershipResultsProps {
   testData: LeadershipTestData;
@@ -99,7 +100,19 @@ const LeadershipResults = ({
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-gradient-to-b from-background via-background to-secondary/5">
+      <PhoneLeadershipResults
+        testData={testData}
+        scores={scores}
+        sortedStyles={sortedStyles}
+        dominantStyle={dominantStyle}
+        secondaryStyle={secondaryStyle}
+        confidenceLabel={confidenceMeta[confidence].label}
+        confidenceMessage={confidenceMeta[confidence].message}
+        imageFor={getStyleImage}
+        onRetry={onRetry}
+        onBackToSelection={onBackToSelection}
+      />
+      <div className="min-h-screen bg-gradient-to-b from-background via-background to-secondary/5 max-md:hidden">
         <div className="max-w-7xl mx-auto px-4 py-8">
           {/* Hero Section - Above the Fold */}
           <motion.div

@@ -116,8 +116,8 @@ const Testimonials = () => {
         <div className="container mx-auto">
 
           {/* HEADER */}
-          <div className="text-center mb-16 max-sm:mb-10">
-            <AnimatedEyebrow>Testimonials</AnimatedEyebrow>
+          <div className="text-center mb-16 max-md:mb-4 max-md:text-left">
+            <AnimatedEyebrow className="max-md:hidden">Testimonials</AnimatedEyebrow>
             <AnimatedHeading>
               Stories of <span className="text-gradient">Success</span>
             </AnimatedHeading>
@@ -125,7 +125,7 @@ const Testimonials = () => {
 
           {/* SLIDER */}
           <div
-            className="max-w-4xl mx-auto max-md:pb-16"
+            className="max-w-4xl mx-auto"
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
             onFocus={() => setFocusWithin(true)}
@@ -137,7 +137,7 @@ const Testimonials = () => {
                 taken out of flow (popLayout) and fades while the next fades in, so the frame is
                 never empty or half-transparent mid-transition. */}
             <motion.div
-              className="relative rounded-3xl bg-gradient-to-br from-primary/10 via-card to-accent/10 p-8 max-sm:p-6 shadow-neu"
+              className="relative rounded-3xl bg-gradient-to-br from-primary/10 via-card to-accent/10 p-8 max-md:grid max-md:rounded-xl max-md:bg-none max-md:bg-neo-base max-md:p-5 shadow-neu max-md:shadow-neo-flat"
               // Touch: swipe left/right to change testimonial.
               {...(IS_TOUCH && {
                 drag: "x" as const,
@@ -151,39 +151,62 @@ const Testimonials = () => {
                 },
               })}
             >
-              <Quote className="w-10 h-10 text-primary/30 mb-4" aria-hidden="true" />
+              {/* Phones: every story is laid out invisibly in the same cell, so the card keeps the
+                  height of the longest one and the page never jumps when the slide changes. */}
+              {testimonials.map((t) => (
+                <div key={t.name} aria-hidden="true" className="md:hidden invisible [grid-area:1/1]">
+                  <p className="text-[0.95rem] leading-relaxed mb-3">"{t.text}"</p>
+                  <p>{t.name}</p>
+                  <p className="text-sm">{t.role}</p>
+                </div>
+              ))}
+              <Quote className="max-md:hidden w-10 h-10 text-primary/30 mb-4" aria-hidden="true" />
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.div
                   key={current}
+                  className="max-md:[grid-area:1/1] max-md:flex max-md:flex-col"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: PREFERS_REDUCED_MOTION ? 0 : 0.35, ease: "easeInOut" }}
                 >
-                  <p className="text-lg max-sm:text-base leading-relaxed mb-1">
+                  <p className="text-lg max-md:text-[0.95rem] leading-relaxed mb-1 max-md:mb-3">
                     "{testimonials[current].text}"
                   </p>
 
-                  <div className="flex gap-1 mb-3">
+                  <div className="flex gap-1 mb-3 max-md:hidden">
                     {Array.from({ length: testimonials[current].rating }).map((_, i) => (
                       <Star key={i} size={16} className="text-yellow-500 fill-yellow-500" />
                     ))}
                   </div>
 
-                  <p className="font-semibold text-lg">{testimonials[current].name}</p>
-                  <p className="text-sm text-muted-foreground">{testimonials[current].role}</p>
-                  <p className="text-sm text-primary">{testimonials[current].course}</p>
+                  <p className="font-semibold text-lg max-md:mt-auto max-md:flex max-md:items-center max-md:justify-between max-md:text-base">
+                    {testimonials[current].name}
+                    <span className="md:hidden flex gap-0.5" role="img" aria-label={`${testimonials[current].rating} out of 5 stars`}>
+                      {Array.from({ length: testimonials[current].rating }).map((_, i) => (
+                        <Star key={i} size={14} className="text-yellow-500 fill-yellow-500" />
+                      ))}
+                    </span>
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {testimonials[current].role}
+                    <span className="md:hidden">, {testimonials[current].course}</span>
+                  </p>
+                  <p className="text-sm text-primary max-md:hidden">{testimonials[current].course}</p>
                 </motion.div>
               </AnimatePresence>
             </motion.div>
 
   {/* CONTROLS */}
-  <div className="flex flex-wrap justify-center items-center gap-4 max-sm:gap-y-3 mt-6">
-    <NeumorphicButton variant="secondary" onClick={prev} aria-label="Previous testimonial">
+  <div className="flex flex-wrap justify-center items-center gap-4 mt-6 max-md:mt-3">
+    <NeumorphicButton variant="secondary" onClick={prev} className="max-md:px-4 max-md:py-1.5" aria-label="Previous testimonial">
       <ChevronLeft aria-hidden="true" />
     </NeumorphicButton>
 
-    <div className="flex justify-center max-sm:order-first max-sm:basis-full">
+    <p className="md:hidden min-w-14 text-center text-sm font-semibold tabular-nums text-neo-muted">
+      {current + 1} / {testimonials.length}
+    </p>
+    <div className="max-md:hidden flex justify-center">
       {testimonials.map((_, i) => (
         <button
           key={i}
@@ -203,7 +226,7 @@ const Testimonials = () => {
       ))}
     </div>
 
-    <NeumorphicButton variant="secondary" onClick={next} aria-label="Next testimonial">
+    <NeumorphicButton variant="secondary" onClick={next} className="max-md:px-4 max-md:py-1.5" aria-label="Next testimonial">
       <ChevronRight aria-hidden="true" />
     </NeumorphicButton>
   </div>

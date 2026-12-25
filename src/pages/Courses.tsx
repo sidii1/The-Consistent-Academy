@@ -37,12 +37,12 @@ const Courses = () => {
       <main>
 
       {/* Hero Section */}
-      <section className="relative pt-28 max-sm:pt-24 max-sm:pb-2 overflow-hidden">
+      <section className="relative pt-28 max-md:pt-[4.5rem] overflow-hidden">
 
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-5xl mx-auto text-center">
+        <div className="container mx-auto px-4 max-md:px-5 relative z-10">
+          <div className="max-w-5xl mx-auto text-center max-md:text-left">
             <motion.h1
-              className="text-4xl md:text-6xl font-bold mb-6"
+              className="text-4xl md:text-6xl font-bold mb-6 max-md:mb-1.5 max-md:text-[1.625rem] max-md:leading-tight"
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
@@ -51,7 +51,7 @@ const Courses = () => {
               <span className="text-gradient">Every Goal</span>
             </motion.h1>
             <motion.p
-              className="text-xl max-sm:text-lg text-muted-foreground"
+              className="text-xl max-md:text-[0.95rem] max-md:leading-normal text-muted-foreground"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
@@ -63,17 +63,17 @@ const Courses = () => {
       </section>
 
       {/* Audience toggle */}
-      <section className="pb-2 pt-7">
-        <div className="container mx-auto px-4 flex items-center justify-center gap-3 sm:gap-5">
+      <section className="pb-2 pt-7 max-md:pb-0 max-md:pt-3">
+        <div className="container mx-auto px-4 max-md:px-5 flex items-center justify-center gap-3 sm:gap-5">
           <button
             type="button"
             onClick={() => setAudience("professional")}
             className={cn(
-              "min-h-11 text-sm sm:text-xl font-bold transition-colors duration-300",
+              "min-h-11 px-1 md:px-0 text-[0.95rem] md:text-xl font-bold transition-colors duration-300",
               audience === "professional" ? "text-primary-dark" : "text-neo-muted hover:text-neo-fg",
             )}
           >
-            Professional Courses
+            Professional<span className="max-md:hidden"> Courses</span>
           </button>
           <button
             type="button"
@@ -91,18 +91,18 @@ const Courses = () => {
             type="button"
             onClick={() => setAudience("kids")}
             className={cn(
-              "min-h-11 text-sm sm:text-xl font-bold transition-colors duration-300",
+              "min-h-11 px-1 md:px-0 text-[0.95rem] md:text-xl font-bold transition-colors duration-300",
               audience === "kids" ? "text-primary-dark" : "text-neo-muted hover:text-neo-fg",
             )}
           >
-            Kids Courses
+            Kids<span className="max-md:hidden"> Courses</span>
           </button>
         </div>
       </section>
 
       {/* Phones: compact rows (thumbnail + details in a bottom sheet) instead of the card stack. */}
-      <section className="md:hidden pt-4 pb-4">
-        <div className="container mx-auto px-6">
+      <section className="md:hidden pt-3">
+        <div className="container mx-auto px-5">
           <CourseFinder audience={audience} />
         </div>
       </section>
@@ -217,14 +217,14 @@ const Courses = () => {
       <FAQ items={GENERAL_FAQS} />
 
       {/* CTA Section */}
-      <SectionWrapper className="bg-secondary/30">
+      <SectionWrapper className="bg-secondary/30 max-md:py-7">
         <div className="container mx-auto">
-          <div className="max-w-3xl mx-auto text-center">
-            <AnimatedHeading>
+          <div className="max-w-3xl mx-auto text-center max-md:text-left">
+            <AnimatedHeading className="max-md:text-xl">
               <span className="text-foreground">Not Sure Which </span>
               <span className="text-gradient">Course to Choose?</span>
             </AnimatedHeading>
-            <AnimatedText className="text-muted-foreground text-lg mt-6 mb-8" delay={0.1}>
+            <AnimatedText className="text-muted-foreground text-lg mt-6 mb-8 max-md:mt-1.5 max-md:mb-4 max-md:text-[0.95rem] max-md:leading-normal" delay={0.1}>
               Book a free consultation with our course advisors who can help you identify 
               the best program based on your goals and current English proficiency.
             </AnimatedText>

@@ -76,7 +76,7 @@ const BlogPost: React.FC = () => {
     return (
       <>
         <Navbar />
-        <div className="min-h-screen pt-24 px-6 bg-gradient-to-br from-background to-secondary/30">
+        <div className="min-h-screen pt-24 px-6 max-md:px-5 max-md:pt-[4.5rem] bg-gradient-to-br from-background to-secondary/30">
           <div className="max-w-3xl mx-auto text-center">
             <p className="text-muted-foreground">Loading blog post...</p>
           </div>
@@ -89,21 +89,21 @@ const BlogPost: React.FC = () => {
     return (
       <>
         <Navbar />
-        <div className="min-h-screen pt-24 px-6 bg-gradient-to-br from-background to-secondary/30">
+        <div className="min-h-screen pt-24 px-6 max-md:px-5 max-md:pt-[4.5rem] bg-gradient-to-br from-background to-secondary/30">
           <div className="max-w-3xl mx-auto text-center">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
             >
-              <h1 className="text-3xl font-bold text-foreground mb-4">
+              <h1 className="text-3xl max-md:text-[1.625rem] font-bold text-foreground mb-4 max-md:mb-2">
                 Blog not found
               </h1>
-              <p className="text-muted-foreground mb-6">
+              <p className="text-muted-foreground mb-6 max-md:mb-3">
                 This blog post doesn't exist or hasn't been approved yet.
               </p>
               <Link
                 to="/blog"
-                className="inline-flex items-center gap-2 text-primary font-semibold hover:underline"
+                className="inline-flex items-center gap-2 max-md:min-h-11 text-primary font-semibold hover:underline"
               >
                 <ArrowLeft className="w-4 h-4" />
                 Back to Blog
@@ -148,7 +148,7 @@ const BlogPost: React.FC = () => {
       image={blog.coverImageUrl}
     />
     <Navbar />
-    <main className="min-h-screen pt-24 px-6 max-sm:px-4 max-sm:pb-12 bg-gradient-to-br from-background to-secondary/30">
+    <main className="min-h-screen pt-24 px-6 max-md:px-5 max-md:pt-16 max-md:pb-9 bg-gradient-to-br from-background to-secondary/30">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -156,18 +156,19 @@ const BlogPost: React.FC = () => {
       >
         <Link
           to="/blog"
-          className="inline-flex items-center gap-2 min-h-11 text-primary font-semibold hover:underline mb-8 max-sm:mb-5 rounded-md focus-visible:outline-none focus-visible:shadow-neo-focus"
+          className="inline-flex items-center gap-2 min-h-11 text-primary font-semibold hover:underline mb-8 max-md:mb-1 max-md:text-[0.95rem] rounded-md focus-visible:outline-none focus-visible:shadow-neo-focus"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Blog
         </Link>
 
-        <article className="bg-card p-8 md:p-12 max-sm:px-5 max-sm:py-6 rounded-3xl shadow-neu-xl">
-          <h1 className="text-3xl md:text-4xl max-sm:text-[1.65rem] max-sm:leading-tight font-bold text-foreground mb-4">
+        {/* Phones: no card around the article, so the text gets the full page width. */}
+        <article className="bg-card p-12 rounded-3xl shadow-neu-xl max-md:rounded-none max-md:bg-transparent max-md:p-0 max-md:shadow-none">
+          <h1 className="text-4xl max-md:text-2xl max-md:leading-tight font-bold text-foreground mb-4 max-md:mb-2">
             {blog.title}
           </h1>
 
-          <div className="flex flex-wrap items-center gap-6 max-sm:gap-x-5 max-sm:gap-y-2 text-sm text-muted-foreground mb-8 max-sm:mb-6 border-b border-border pb-6">
+          <div className="flex flex-wrap items-center gap-6 max-md:gap-x-5 max-md:gap-y-1 text-sm text-muted-foreground mb-8 max-md:mb-4 border-b border-border pb-6 max-md:pb-3">
             <div className="flex items-center gap-2">
               <User className="w-4 h-4" />
               {blog.author}
@@ -186,12 +187,12 @@ const BlogPost: React.FC = () => {
             <img 
               src={blog.coverImageUrl} 
               alt={blog.title} 
-              className="w-full rounded-2xl object-cover max-h-[400px] shadow-md mb-8"
+              className="w-full rounded-2xl object-cover max-h-[400px] shadow-md mb-8 max-md:mb-4 max-md:rounded-neo-btn"
             />
           )}
 
           <div
-            className="blog-content max-w-none text-foreground leading-relaxed"
+            className="blog-content max-w-none text-foreground leading-relaxed max-md:[&_h1]:!text-xl max-md:[&_h2]:!text-lg max-md:[&_h3]:!text-base max-md:[&_li]:!leading-relaxed max-md:[&_p]:!mb-3 max-md:[&_p]:!leading-relaxed"
             dangerouslySetInnerHTML={{ __html: articleHtml(blog.content) }}
           />
         </article>

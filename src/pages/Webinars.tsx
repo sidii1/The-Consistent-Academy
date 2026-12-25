@@ -31,6 +31,7 @@ import { AnimatedEyebrow, AnimatedHeading, AnimatedText } from "@/components/ui/
 import { SEO } from "@/components/SEO";
 import { routeSeo } from "@/seo/routes";
 import { trackEvent } from "@/lib/analytics";
+import { cn } from "@/lib/utils";
 import { IS_TOUCH, reveal } from "@/lib/device";
 import { loadPublicWebinars, effectiveStatus, type Webinar } from "@/lib/webinars";
 import type { Speaker } from "@/data/sampleWebinars";
@@ -90,7 +91,7 @@ const SpeakerAvatar = ({
   const sizeClasses = {
     sm: "w-10 h-10 text-sm",
     md: "w-14 h-14 text-base",
-    lg: "w-20 h-20 text-xl",
+    lg: "w-20 h-20 text-xl max-md:w-12 max-md:h-12 max-md:text-sm",
   };
 
   return (
@@ -200,8 +201,8 @@ const RegistrationForm = ({
 
   if (submitted) {
     return (
-      <div className="flex flex-col items-center justify-center gap-4 py-8 text-center">
-        <div className="w-16 h-16 rounded-full neo-inset flex items-center justify-center">
+      <div className="flex flex-col items-center justify-center gap-4 py-8 text-center max-md:gap-2.5 max-md:py-3">
+        <div className="w-16 h-16 rounded-full neo-inset flex items-center justify-center max-md:w-12 max-md:h-12">
           <CheckCircle className="text-neo-success" size={32} />
         </div>
         <div>
@@ -222,10 +223,10 @@ const RegistrationForm = ({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-4 max-md:space-y-3">
       {/* Pre-filled webinar field */}
       <div>
-        <label className="block text-xs font-semibold text-neo-muted uppercase tracking-widest mb-1.5">
+        <label className="block text-xs font-semibold text-neo-muted uppercase tracking-widest mb-1.5 max-md:text-sm max-md:normal-case max-md:tracking-normal max-md:text-neo-fg">
           Webinar
         </label>
         <div className="w-full px-4 py-3 rounded-neo-btn neo-inset text-neo-fg font-medium text-sm">
@@ -235,7 +236,7 @@ const RegistrationForm = ({
 
       {/* Name */}
       <div>
-        <label className="block text-xs font-semibold text-neo-muted uppercase tracking-widest mb-1.5">
+        <label className="block text-xs font-semibold text-neo-muted uppercase tracking-widest mb-1.5 max-md:text-sm max-md:normal-case max-md:tracking-normal max-md:text-neo-fg">
           Full Name <span className="text-primary-dark">*</span>
         </label>
         <div className="relative">
@@ -254,7 +255,7 @@ const RegistrationForm = ({
               w-full pl-10 pr-4 py-3 rounded-neo-btn
               neo-inset-sm
               text-neo-fg placeholder:text-neo-placeholder
-              text-sm focus:outline-none focus:shadow-neo-focus
+              text-sm max-md:text-base focus:outline-none focus:shadow-neo-focus
               transition-shadow duration-300
             "
           />
@@ -263,7 +264,7 @@ const RegistrationForm = ({
 
       {/* Email */}
       <div>
-        <label className="block text-xs font-semibold text-neo-muted uppercase tracking-widest mb-1.5">
+        <label className="block text-xs font-semibold text-neo-muted uppercase tracking-widest mb-1.5 max-md:text-sm max-md:normal-case max-md:tracking-normal max-md:text-neo-fg">
           Email Address <span className="text-primary-dark">*</span>
         </label>
         <div className="relative">
@@ -282,7 +283,7 @@ const RegistrationForm = ({
               w-full pl-10 pr-4 py-3 rounded-neo-btn
               neo-inset-sm
               text-neo-fg placeholder:text-neo-placeholder
-              text-sm focus:outline-none focus:shadow-neo-focus
+              text-sm max-md:text-base focus:outline-none focus:shadow-neo-focus
               transition-shadow duration-300
             "
           />
@@ -291,7 +292,7 @@ const RegistrationForm = ({
 
       {/* Phone */}
       <div>
-        <label className="block text-xs font-semibold text-neo-muted uppercase tracking-widest mb-1.5">
+        <label className="block text-xs font-semibold text-neo-muted uppercase tracking-widest mb-1.5 max-md:text-sm max-md:normal-case max-md:tracking-normal max-md:text-neo-fg">
           Phone Number <span className="text-primary-dark">*</span>
         </label>
         <div className="relative">
@@ -310,7 +311,7 @@ const RegistrationForm = ({
               w-full pl-10 pr-4 py-3 rounded-neo-btn
               neo-inset-sm
               text-neo-fg placeholder:text-neo-placeholder
-              text-sm focus:outline-none focus:shadow-neo-focus
+              text-sm max-md:text-base focus:outline-none focus:shadow-neo-focus
               transition-shadow duration-300
             "
           />
@@ -387,6 +388,9 @@ const RegistrationForm = ({
   );
 };
 
+/** Phones: label left, value right, instead of a stacked label and value. */
+const DETAIL_ROW_PHONE = "max-md:flex max-md:w-full max-md:items-baseline max-md:justify-between max-md:gap-4";
+
 /** Expanded detail panel that slides open below a card */
 const WebinarDetailPanel = ({
   webinar,
@@ -405,26 +409,27 @@ const WebinarDetailPanel = ({
       transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
       className="overflow-hidden"
     >
-      <div className="neo-inset rounded-neo-card p-6 md:p-8 mt-4 space-y-6">
+      <div className="neo-inset rounded-neo-card p-8 mt-4 space-y-6 max-md:mt-2.5 max-md:space-y-3.5 max-md:rounded-3xl max-md:p-4">
         {/* Speaker section */}
-        <div className="flex items-start gap-4">
+        <div className="flex items-start gap-4 max-md:gap-3">
           <SpeakerAvatar speaker={webinar.speaker} size="lg" />
           <div className="flex-1 min-w-0">
-            <h4 className="font-bold text-neo-fg text-lg leading-tight">
+            <h4 className="font-bold text-neo-fg text-lg leading-tight max-md:text-base">
               {webinar.speaker.name}
             </h4>
             <p className="text-primary-dark text-sm font-medium mt-0.5">
               {webinar.speaker.designation}
             </p>
-            <p className="text-neo-muted text-sm mt-2 leading-relaxed">
+            <p className="text-neo-muted text-sm mt-2 leading-relaxed max-md:hidden">
               {webinar.speaker.bio}
             </p>
           </div>
         </div>
+        <p className="md:hidden !mt-2.5 text-sm leading-normal text-neo-muted">{webinar.speaker.bio}</p>
 
         {/* Divider */}
         <div
-          className="h-px"
+          className="h-px max-md:hidden"
           style={{
             background:
               "linear-gradient(90deg, transparent, rgb(163 177 198 / 0.4), transparent)",
@@ -433,16 +438,16 @@ const WebinarDetailPanel = ({
 
         {/* Full description */}
         <div>
-          <p className="text-xs font-semibold text-neo-muted uppercase tracking-widest mb-2">
+          <p className="text-xs font-semibold text-neo-muted uppercase tracking-widest mb-2 max-md:mb-1 max-md:text-sm max-md:normal-case max-md:tracking-normal max-md:text-neo-fg">
             About This Webinar
           </p>
-          <p className="text-neo-fg text-sm leading-relaxed">
+          <p className="text-neo-fg text-sm leading-relaxed max-md:leading-normal max-md:text-neo-muted">
             {webinar.description}
           </p>
         </div>
 
         {/* Meta grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-md:grid-cols-1 max-md:gap-0 max-md:divide-y max-md:divide-neo-fg/10">
           {[
             {
               icon: <Calendar size={15} />,
@@ -477,27 +482,27 @@ const WebinarDetailPanel = ({
           ].map(({ icon, label, value }) => (
             <div
               key={label}
-              className="flex items-start gap-3 neo-surface-sm rounded-neo-inner p-3"
+              className="flex items-start gap-3 rounded-neo-inner p-3 md:neo-surface-sm max-md:rounded-none max-md:px-0 max-md:py-2"
             >
-              <span className="text-primary-dark mt-0.5 flex-shrink-0">{icon}</span>
-              <div>
-                <p className="text-xs text-neo-muted uppercase tracking-wider font-semibold">
+              <span className="text-primary-dark mt-0.5 flex-shrink-0 max-md:hidden">{icon}</span>
+              <div className={DETAIL_ROW_PHONE}>
+                <p className="text-xs text-neo-muted uppercase tracking-wider font-semibold max-md:shrink-0 max-md:text-sm max-md:normal-case max-md:tracking-normal max-md:font-normal">
                   {label}
                 </p>
-                <p className="text-neo-fg text-sm font-medium mt-0.5">{value}</p>
+                <p className="text-neo-fg text-sm font-medium mt-0.5 max-md:mt-0 max-md:text-right">{value}</p>
               </div>
             </div>
           ))}
           {webinar.prerequisites && (
-            <div className="flex items-start gap-3 neo-surface-sm rounded-neo-inner p-3 sm:col-span-2">
-              <span className="text-primary-dark mt-0.5 flex-shrink-0">
+            <div className="flex items-start gap-3 rounded-neo-inner p-3 md:col-span-2 md:neo-surface-sm max-md:rounded-none max-md:px-0 max-md:py-2">
+              <span className="text-primary-dark mt-0.5 flex-shrink-0 max-md:hidden">
                 <MapPin size={15} />
               </span>
-              <div>
-                <p className="text-xs text-neo-muted uppercase tracking-wider font-semibold">
+              <div className={DETAIL_ROW_PHONE}>
+                <p className="text-xs text-neo-muted uppercase tracking-wider font-semibold max-md:shrink-0 max-md:text-sm max-md:normal-case max-md:tracking-normal max-md:font-normal">
                   Prerequisites
                 </p>
-                <p className="text-neo-fg text-sm font-medium mt-0.5">
+                <p className="text-neo-fg text-sm font-medium mt-0.5 max-md:mt-0 max-md:text-right">
                   {webinar.prerequisites}
                 </p>
               </div>
@@ -507,7 +512,7 @@ const WebinarDetailPanel = ({
 
         {/* Divider */}
         <div
-          className="h-px"
+          className="h-px max-md:hidden"
           style={{
             background:
               "linear-gradient(90deg, transparent, rgb(163 177 198 / 0.4), transparent)",
@@ -516,13 +521,13 @@ const WebinarDetailPanel = ({
 
         {/* Registration / Completed state */}
         {isCompleted ? (
-          <div className="flex items-center gap-3 neo-inset-sm rounded-neo-btn px-5 py-4">
+          <div className="flex items-center gap-3 neo-inset-sm rounded-neo-btn px-5 py-4 max-md:px-3.5 max-md:py-2.5">
             <CheckCircle className="text-neo-muted flex-shrink-0" size={20} />
             <div>
               <p className="text-neo-muted font-semibold text-sm">
                 This webinar has been completed.
               </p>
-              <p className="text-neo-muted text-xs mt-0.5 opacity-70">
+              <p className="text-neo-muted text-xs mt-0.5 opacity-70 max-md:text-[0.8125rem] max-md:opacity-100">
                 Stay tuned for upcoming sessions.
               </p>
             </div>
@@ -532,7 +537,7 @@ const WebinarDetailPanel = ({
         )}
 
         {/* Close */}
-        <div className="flex justify-center pt-2">
+        <div className="flex justify-center pt-2 max-md:!mt-1.5 max-md:pt-0">
           <NeumorphicButton variant="ghost" size="sm" onClick={onClose}>
             <ChevronDown size={16} />
             Collapse
@@ -561,7 +566,7 @@ const WebinarCard = ({
     <div>
       <motion.div
         className={`
-          rounded-neo-card overflow-hidden cursor-pointer
+          rounded-neo-card max-md:rounded-3xl overflow-hidden cursor-pointer
           transition-shadow duration-300 outline-none focus-visible:shadow-neo-focus
           ${isSelected ? "neo-inset" : "neo-surface hover:shadow-neo-lifted"}
         `}
@@ -588,7 +593,34 @@ const WebinarCard = ({
         }}
       >
 
-        <div className="p-6">
+        {/* Phones: title, one meta line and the chevron; everything else is in the panel. */}
+        <div className="md:hidden flex items-center gap-3 px-4 py-3.5">
+          <div className="min-w-0 flex-1">
+            <h3 className="text-base font-semibold leading-snug text-neo-fg">{webinar.title}</h3>
+            <p className="mt-1 text-[0.8125rem] leading-snug text-neo-muted">
+              {webinar.speaker.name}
+              {isCompleted ? (
+                <> · {webinar.date}</>
+              ) : (
+                <span className="block">
+                  {webinar.date} · {webinar.time}
+                </span>
+              )}
+            </p>
+            {!isCompleted && (
+              <p className="mt-1 text-[0.8125rem] font-semibold text-primary-dark">
+                {webinar.status === "registration_open" ? statusConfig.registration_open.label : "Learn More & Register"}
+              </p>
+            )}
+          </div>
+          <ChevronDown
+            size={18}
+            aria-hidden="true"
+            className={cn("shrink-0 text-neo-muted transition-transform duration-200", isSelected && "rotate-180")}
+          />
+        </div>
+
+        <div className="p-6 max-md:hidden">
           {/* Header row */}
           <div className="flex items-start justify-between gap-3 mb-4">
             <StatusBadge status={webinar.status} />
@@ -714,16 +746,16 @@ const Webinars = () => {
 
       <main>
         {/* ── HERO ───────────────────────────────────────────── */}
-        <div className="pt-28 pb-4">
-          <div className="container mx-auto px-4 max-sm:px-6 max-w-5xl md:max-w-4xl text-center">
-            <AnimatedEyebrow>Live Learning Sessions</AnimatedEyebrow>
+        <div className="pt-28 pb-4 max-md:pt-[4.5rem] max-md:pb-0">
+          <div className="container mx-auto px-4 max-md:px-5 max-w-5xl md:max-w-4xl text-center max-md:text-left">
+            <AnimatedEyebrow className="max-md:hidden">Live Learning Sessions</AnimatedEyebrow>
             <AnimatedHeading delay={0.1}>
               Expert{" "}
               <span className="text-gradient">Webinars</span>{" "}
              
             </AnimatedHeading>
             <AnimatedText
-              className="text-neo-muted text-lg mt-5 leading-relaxed max-w-2xl mx-auto"
+              className="text-neo-muted text-lg mt-5 leading-relaxed max-w-2xl mx-auto max-md:mt-1.5 max-md:text-[0.95rem] max-md:leading-normal"
               delay={0.2}
             >
               Learn directly from seasoned trainers across communication, English proficiency, and professional skills — from the comfort of your screen.
@@ -732,19 +764,20 @@ const Webinars = () => {
         </div>
 
         {/* ── SAMPLE CONTENT BANNER ──────────────────────────── */}
-        <SectionWrapper>
+        <SectionWrapper className="max-md:pt-4 max-md:pb-7">
           {/* ── TAB SWITCHER ─────────────────────────────────── */}
           <div className="flex justify-center">
-            <div className="neo-inset rounded-full p-1.5 flex gap-1">
+            <div className="neo-inset rounded-full p-1.5 flex gap-1 max-md:w-full max-md:p-1">
               {(["upcoming", "past"] as TabKey[]).map((tab) => (
                 <motion.button
                   key={tab}
+                  aria-pressed={activeTab === tab}
                   onClick={() => {
                     setActiveTab(tab);
                     setSelectedWebinarId(null);
                   }}
                   className={`
-                    relative inline-flex items-center min-h-11 px-7 py-2.5 rounded-full font-semibold text-sm
+                    relative inline-flex items-center min-h-11 px-7 py-2.5 rounded-full font-semibold text-sm max-md:flex-1 max-md:justify-center max-md:px-3 max-md:py-0
                     transition-all duration-300 capitalize
                     focus:outline-none focus-visible:shadow-neo-focus
                     ${
@@ -791,7 +824,7 @@ const Webinars = () => {
           </div>
 
           {/* ── WEBINAR CARDS GRID ───────────────────────────── */}
-          <div className="mt-10">
+          <div className="mt-10 max-md:mt-4">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeTab}
@@ -801,16 +834,25 @@ const Webinars = () => {
                 transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
               >
                 {displayedWebinars.length === 0 ? (
-                  <div className="text-center py-16">
-                    <div className="w-16 h-16 rounded-full neo-inset mx-auto flex items-center justify-center mb-4">
+                  <div className="text-center py-16 max-md:rounded-3xl max-md:neo-surface max-md:p-4 max-md:text-left">
+                    <div className="max-md:hidden w-16 h-16 rounded-full neo-inset mx-auto flex items-center justify-center mb-4">
                       <Video className="text-neo-muted" size={28} />
                     </div>
-                    <p className="text-neo-muted text-lg font-medium">
+                    <p className="text-neo-muted text-lg font-medium max-md:text-base max-md:text-neo-fg">
                       {loaded === null ? "Loading webinars…" : `No ${activeTab === "upcoming" ? "upcoming" : "past"} webinars yet.`}
                     </p>
-                    <p className="text-neo-muted text-sm mt-1 opacity-70">
+                    <p className="text-neo-muted text-sm mt-1 opacity-70 max-md:mt-0.5 max-md:opacity-100">
                       Check back soon!
                     </p>
+                    {activeTab === "upcoming" && pastWebinars.length > 0 && (
+                      <NeumorphicButton
+                        variant="secondary"
+                        className="mt-3 w-full md:hidden"
+                        onClick={() => setActiveTab("past")}
+                      >
+                        See past webinars ({pastWebinars.length})
+                      </NeumorphicButton>
+                    )}
                   </div>
                 ) : (
                   /* Phones/tablets (< md): wrapping rows centred, so a lone card sits in the middle.
@@ -818,9 +860,9 @@ const Webinars = () => {
                      narrower and dimmed), restored from commit ab125fd. */
                   <div
                     className={`
-                      flex flex-wrap justify-center gap-6 mx-auto
+                      flex flex-wrap justify-center gap-6 max-md:gap-2.5 mx-auto
                       md:grid md:grid-cols-2
-                      ${activeTab === "past" ? "max-w-3xl opacity-80" : "max-w-5xl md:max-w-none lg:grid-cols-3"}
+                      ${activeTab === "past" ? "max-w-3xl md:opacity-80" : "max-w-5xl md:max-w-none lg:grid-cols-3"}
                     `}
                   >
                     {displayedWebinars.map((webinar, i) => (
@@ -828,8 +870,8 @@ const Webinars = () => {
                         key={webinar.id}
                         className={
                           displayedWebinars.length === 1
-                            ? "w-full max-w-md md:max-w-none"
-                            : "w-full sm:w-[calc((100%-1.5rem)/2)] md:w-auto"
+                            ? "w-full"
+                            : "w-full md:w-auto"
                         }
                       >
                         <WebinarCard
@@ -848,17 +890,18 @@ const Webinars = () => {
         </SectionWrapper>
 
         {/* ── INTEREST CTA STRIP ───────────────────────────────── */}
-        <SectionWrapper>
-          <NeumorphicCard className="text-center max-w-2xl mx-auto py-12">
-            <div className="w-14 h-14 rounded-full neo-inset mx-auto flex items-center justify-center mb-5">
+        {/* Phones: the text points at an upcoming card, so it is left out while there is none. */}
+        <SectionWrapper className={cn("max-md:pt-0 max-md:pb-7", upcomingWebinars.length === 0 && "max-md:hidden")}>
+          <NeumorphicCard className="text-center max-w-2xl mx-auto py-12 max-md:p-4 max-sm:py-4 max-md:text-left">
+            <div className="w-14 h-14 rounded-full neo-inset mx-auto flex items-center justify-center mb-5 max-md:hidden">
               <Mail className="text-neo-accent" size={24} />
             </div>
-            <AnimatedHeading className="text-3xl md:text-4xl mb-3">
+            <AnimatedHeading className="text-xl md:text-4xl mb-3 max-md:mb-1">
               Want to be{" "}
               <span className="text-gradient">notified?</span>
             </AnimatedHeading>
             <AnimatedText
-              className="text-neo-muted text-base leading-relaxed mb-6"
+              className="text-neo-muted text-base leading-relaxed mb-6 max-md:mb-3.5 max-md:text-[0.95rem] max-md:leading-normal"
               delay={0.1}
             >
               Click on any upcoming webinar card above and register your interest

@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronRight, Linkedin, ExternalLink, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ProfileAbout, type AboutSection } from "@/components/team/ProfileAbout";
 import { BottomSheet } from "./BottomSheet";
 
 export interface Person {
@@ -9,8 +10,12 @@ export interface Person {
   /** Job title / designation line. */
   role: string;
   photo: string;
-  /** Full bio; the card shows its opening as a 2-line preview. */
+  /** Full bio as plain text; tiles show its opening as a preview. */
   bio?: string;
+  /** The same bio in titled paragraphs, with its key points; shown in the full profile. */
+  about?: AboutSection[];
+  facts?: string[];
+  interests?: string[];
   expertise?: string;
   linkedin?: string | null;
   link?: string | null;
@@ -89,9 +94,7 @@ const ProfileDialog = ({ trigger, person }: { trigger: ReactNode; person: Person
                 {person.expertise}
               </p>
             )}
-            {person.bio && (
-              <p className="mt-5 text-base leading-relaxed text-neo-fg/85 whitespace-pre-line">{person.bio}</p>
-            )}
+            <ProfileAbout className="mt-5" about={person.about} facts={person.facts} interests={person.interests} />
             <div className="mt-5 empty:hidden">
               <ProfileLinks person={person} />
             </div>
@@ -122,18 +125,18 @@ export const PersonCard = ({ person, layout = "row", presentation = "sheet", cla
       type="button"
       aria-haspopup="dialog"
       className={cn(
-        "group w-full text-left rounded-neo-card neo-surface transition-shadow duration-150 active:neo-inset-sm",
+        "group w-full text-left rounded-neo-card max-md:rounded-xl neo-surface transition-shadow duration-150 active:neo-inset-sm",
         "focus-visible:outline-none focus-visible:shadow-neo-focus motion-reduce:transition-none",
         isDialog && "hover:shadow-neo-lifted",
-        layout === "row" ? "flex items-center gap-4 p-3 pr-4" : "flex h-full flex-col p-3",
+        layout === "row" ? "flex items-center gap-3 p-2.5 pr-4" : "flex h-full flex-col p-3",
         className,
       )}
     >
       <span
         className={cn(
-          // Card is rounded-neo-card (32px) with 12px padding, so the frame is 20px and the photo 16px.
-          "block shrink-0 neo-frame [--frame-r:20px] [--frame-pad:4px] neo-inset-sm",
-          layout === "row" ? "h-20 w-20" : isDialog ? "aspect-[5/4] w-full" : "aspect-square w-full",
+          // Concentric with the card: 32px radius - 12px padding (phones: 24px - 10px).
+          "block shrink-0 neo-frame [--frame-r:20px] max-md:[--frame-r:14px] max-md:[--frame-pad:3px] [--frame-pad:4px] neo-inset-sm",
+          layout === "row" ? "h-16 w-16" : isDialog ? "aspect-[5/4] w-full" : "aspect-square w-full",
         )}
       >
         <img
@@ -170,13 +173,22 @@ export const PersonCard = ({ person, layout = "row", presentation = "sheet", cla
   if (isDialog) return <ProfileDialog trigger={trigger} person={person} />;
 
   return (
-    <BottomSheet trigger={trigger} title={person.name} subtitle={person.role}>
-      <div className="flex flex-col gap-5">
-        <div className="mx-auto w-40 neo-frame neo-inset">
-          <img src={person.photo} alt={person.name} loading="lazy" decoding="async" className="aspect-[4/5] w-full object-cover object-top" />
-        </div>
+    <BottomSheet
+      trigger={trigger}
+      title={person.name}
+      subtitle={person.role}
+      media={
+        <img
+          src={person.photo}
+          alt=""
+          decoding="async"
+          className="h-20 w-20 shrink-0 rounded-neo-btn object-cover object-top shadow-neo-flat-sm"
+        />
+      }
+    >
+      <div className="flex flex-col gap-4">
         {hasExpertise(person) && <p className="text-sm font-semibold text-neo-fg">{person.expertise}</p>}
-        {person.bio && <p className="text-base leading-relaxed text-neo-fg/85 whitespace-pre-line">{person.bio}</p>}
+        <ProfileAbout about={person.about} facts={person.facts} interests={person.interests} />
         <ProfileLinks person={person} />
       </div>
     </BottomSheet>

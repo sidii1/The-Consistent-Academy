@@ -42,8 +42,8 @@ export const Footer = () => {
       <div className="absolute bottom-0 left-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl" />
       <div className="absolute bottom-0 right-0 w-48 h-48 bg-accent/10 rounded-full blur-3xl" />
       
-      <div className="container mx-auto px-4 max-sm:px-6 py-16 max-sm:pt-12 max-sm:pb-24 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-12 max-sm:gap-10">
+      <div className="container mx-auto px-4 max-sm:px-5 py-16 max-md:pt-8 max-md:pb-20 relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-12 max-md:gap-5">
           {/* Brand */}
           <motion.div
             {...reveal({
@@ -53,15 +53,15 @@ export const Footer = () => {
               transition: { duration: 0.6 },
             })}
           >
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-primary to-accent shadow-neu flex items-center justify-center overflow-hidden">
+            <div className="flex items-center gap-3 mb-6 max-md:mb-2">
+              <div className="w-11 h-11 max-md:h-9 max-md:w-9 rounded-xl bg-gradient-to-br from-primary to-accent shadow-neu flex items-center justify-center overflow-hidden">
                 <img src="/logo.png" alt="The Consistent Academy" className="w-full h-full object-cover" />
               </div>
               <span className="font-bold text-lg text-foreground">
                 The Consistent Academy
               </span>
             </div>
-            <p className="text-muted-foreground text-sm leading-relaxed mb-6">
+            <p className="text-muted-foreground text-sm leading-relaxed mb-6 max-md:mb-3 max-md:leading-normal">
               Building confident communicators and leaders through IELTS preparation, business communication, public speaking and consistent expert guidance.
             </p>
             <div className="flex gap-3">
@@ -95,8 +95,8 @@ export const Footer = () => {
               transition: { duration: 0.6, delay: 0.1 },
             })}
           >
-            <h4 className="font-semibold text-foreground mb-6 max-sm:mb-4">Quick Links</h4>
-            <ul className="grid grid-cols-2 gap-x-6 sm:w-fit sm:gap-x-12">
+            <h4 className="font-semibold text-foreground mb-6 max-md:mb-1">Quick Links</h4>
+            <ul className="grid grid-cols-2 max-md:grid-cols-3 gap-x-6 max-md:gap-x-3 sm:w-fit sm:gap-x-12">
               {footerLinks.pages.map((link, index) => (
                 <li key={index}>
                   {link.path ? (
@@ -129,7 +129,7 @@ export const Footer = () => {
               transition: { duration: 0.6, delay: 0.3 },
             })}
           >
-            <h4 className="font-semibold text-foreground mb-6 max-sm:mb-4">Contact Us</h4>
+            <h4 className="font-semibold text-foreground mb-6 max-md:mb-3">Contact Us</h4>
             <ul className="space-y-4">
               <li className="flex items-start gap-3 text-sm text-muted-foreground">
                 <MapPin size={18} className="text-primary mt-0.5 flex-shrink-0" />
@@ -149,7 +149,7 @@ export const Footer = () => {
 
         {/* Bottom */}
         <motion.div
-          className="mt-16 max-sm:mt-12 pt-8 border-t border-primary/20 flex flex-col md:flex-row justify-between items-center gap-6"
+          className="mt-16 max-md:mt-5 pt-8 max-md:pt-4 border-t border-primary/20 flex flex-col max-md:flex-col-reverse md:flex-row justify-between items-center gap-6 max-md:gap-1"
           {...reveal({
             initial: { opacity: 0 },
             whileInView: { opacity: 1 },
@@ -158,12 +158,12 @@ export const Footer = () => {
           })}
         >
           <div className="flex flex-col items-center md:items-start gap-3">
-            <p className="text-sm text-muted-foreground max-sm:text-center">
+            <p className="text-sm text-muted-foreground max-md:text-xs max-md:text-center">
               © {currentYear} The Consistent Academy. All rights reserved.
             </p>
 
           </div>
-          <div className="flex gap-6 max-sm:flex-wrap max-sm:justify-center max-sm:gap-x-6 max-sm:gap-y-2">
+          <div className="flex gap-6 max-md:flex-wrap max-md:justify-center max-md:gap-x-5 max-md:gap-y-0 max-md:[&>a]:text-[0.8125rem]">
             <Link to="/login?redirect=admin" className="inline-flex items-center min-h-11 text-sm text-muted-foreground hover:text-primary transition-colors">
               Admin Login
             </Link>

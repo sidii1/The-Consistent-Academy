@@ -10,16 +10,14 @@ import {
   signOut,
   User,
 } from "firebase/auth";
-import { Baby, GraduationCap, Award, TrendingUp } from "lucide-react";
 
 import { db, auth } from "@/lib/firebase";
 import { saveTestResult } from "@/lib/saveTestResult"; // ← single source of truth
 import { kidsTestData, adultsTestData } from "@/lib/tests/testData";
 import { leadershipTestData } from "@/lib/tests/leadershipTestData";
-import { NeumorphicButton } from "@/components/ui/neumorphic-button";
-import { NeumorphicCard } from "@/components/ui/neumorphic-card";
 import { Navbar } from "@/components/layout/Navbar";
 import { AuthCard, type AuthField } from "@/components/auth/AuthCard";
+import { TestSelection, type TestKey } from "@/components/tests/TestSelection";
 import TestInterface from "@/components/tests/TestInterface";
 import LeadershipTestInterface from "@/components/tests/LeadershipTestInterface";
 import { SEO } from "@/components/SEO";
@@ -38,7 +36,7 @@ const Tests = () => {
   const [authError, setAuthError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  const [selectedTest, setSelectedTest] = useState<"kids" | "adults" | "leadership" | null>(null);
+  const [selectedTest, setSelectedTest] = useState<TestKey | null>(null);
 
   useEffect(() => {
     signOut(auth);
@@ -93,7 +91,7 @@ const Tests = () => {
   if (selectedTest && user) {
     if (selectedTest === "leadership") {
       return (
-        <div className="min-h-screen pt-24 px-4">
+        <div className="min-h-screen pt-24 px-4 max-md:min-h-0 max-md:p-0">
           <LeadershipTestInterface
             testData={leadershipTestData}
             onBackToSelection={() => setSelectedTest(null)}
@@ -119,7 +117,7 @@ const Tests = () => {
 
     const testData = selectedTest === "kids" ? kidsTestData : adultsTestData;
     return (
-      <div className="min-h-screen pt-24 px-4">
+      <div className="min-h-screen pt-24 px-4 max-md:min-h-0 max-md:p-0">
         <TestInterface
           testData={testData}
           onBackToSelection={() => setSelectedTest(null)}
@@ -158,8 +156,8 @@ const Tests = () => {
       <main
         className={
           user
-            ? "min-h-screen pt-24 px-4"
-            : "min-h-screen bg-neo-base overflow-x-hidden flex items-center justify-center px-4 pt-28 pb-16 max-md:pb-24"
+            ? "min-h-screen pt-24 px-4 max-md:bg-neo-base max-md:px-5 max-md:pb-6 max-md:pt-[4.5rem]"
+            : "min-h-screen bg-neo-base overflow-x-hidden flex items-center justify-center px-4 pt-28 pb-16 max-md:min-h-[100dvh] max-md:pb-6 max-md:pt-[4.5rem]"
         }
       >
         <div className="max-w-6xl mx-auto w-full">
@@ -194,118 +192,10 @@ const Tests = () => {
                 transition={{ duration: 0.5 }}
                 className="max-w-6xl mx-auto"
               >
-                <div className="text-center mb-7">
-                  <motion.div
-                    initial={PREFERS_REDUCED_MOTION ? false : { scale: 0.9, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-                    className="w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-neu-lg"
-                  >
-                    <Award className="w-10 h-10 text-white" />
-                  </motion.div>
-                  <h1 className="text-4xl md:text-5xl font-bold mb-3 text-gradient">
-                    Choose Your Test
-                  </h1>
-                  <p className="text-lg text-muted-foreground">
-                    Select a test to begin your assessment
-                  </p>
-                </div>
-
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-                  {/* Kids Test */}
-                  <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }}>
-                    <NeumorphicCard className="h-full hover:shadow-neu-xl">
-                      <div className="p-8 max-sm:p-2 h-full flex flex-col">
-                        <div className="flex items-center gap-4 mb-6">
-                          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-neu-lg">
-                            <Baby className="w-8 h-8 text-white" />
-                          </div>
-                          <div>
-                            <h2 className="text-2xl font-bold text-foreground">Kids Test</h2>
-                            <p className="text-sm text-muted-foreground">Age 5-17 Years</p>
-                          </div>
-                        </div>
-                        <div className="flex-1 space-y-2 mb-6">
-                          {["25 Questions covering basic grammar concepts", "Fill in the blanks, analogies, synonyms, and more", "Age-appropriate difficulty level"].map((t) => (
-                            <div key={t} className="flex items-start gap-2">
-                              <TrendingUp className="w-4 h-4 text-primary mt-1 flex-shrink-0" />
-                              <p className="text-sm text-muted-foreground">{t}</p>
-                            </div>
-                          ))}
-                        </div>
-                        <NeumorphicButton variant="primary" onClick={() => setSelectedTest("kids")} className="w-full">
-                          Start Kids Test
-                        </NeumorphicButton>
-                      </div>
-                    </NeumorphicCard>
-                  </motion.div>
-
-                  {/* Adults Test */}
-                  <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 }}>
-                    <NeumorphicCard className="h-full hover:shadow-neu-xl">
-                      <div className="p-8 max-sm:p-2 h-full flex flex-col">
-                        <div className="flex items-center gap-4 mb-6">
-                          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-neu-lg">
-                            <GraduationCap className="w-8 h-8 text-white" />
-                          </div>
-                          <div>
-                            <h2 className="text-2xl font-bold text-foreground">Adults Test</h2>
-                            <p className="text-sm text-muted-foreground">Advanced Learners</p>
-                          </div>
-                        </div>
-                        <div className="flex-1 space-y-2 mb-6">
-                          {["28 Questions covering advanced grammar", "Idioms, analogies, vocabulary, and sentence improvement", "Professional-level difficulty"].map((t) => (
-                            <div key={t} className="flex items-start gap-2">
-                              <TrendingUp className="w-4 h-4 text-primary mt-1 flex-shrink-0" />
-                              <p className="text-sm text-muted-foreground">{t}</p>
-                            </div>
-                          ))}
-                        </div>
-                        <NeumorphicButton variant="primary" onClick={() => setSelectedTest("adults")} className="w-full">
-                          Start Adults Test
-                        </NeumorphicButton>
-                      </div>
-                    </NeumorphicCard>
-                  </motion.div>
-
-                  {/* Leadership Test */}
-                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
-                    <NeumorphicCard className="h-full hover:shadow-neu-xl">
-                      <div className="p-8 max-sm:p-2 h-full flex flex-col">
-                        <div className="flex items-center gap-4 mb-6">
-                          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-neu-lg">
-                            <Award className="w-8 h-8 text-white" />
-                          </div>
-                          <div>
-                            <h2 className="text-2xl font-bold text-foreground">Leadership</h2>
-                            <p className="text-sm text-muted-foreground">Style Assessment</p>
-                          </div>
-                        </div>
-                        <div className="flex-1 space-y-2 mb-6">
-                          {["60 Questions across 6 leadership dimensions", "Discover your dominant leadership style", "Psychometric self-assessment"].map((t) => (
-                            <div key={t} className="flex items-start gap-2">
-                              <TrendingUp className="w-4 h-4 text-primary mt-1 flex-shrink-0" />
-                              <p className="text-sm text-muted-foreground">{t}</p>
-                            </div>
-                          ))}
-                        </div>
-                        <NeumorphicButton variant="primary" onClick={() => setSelectedTest("leadership")} className="w-full">
-                          Start Leadership Test
-                        </NeumorphicButton>
-                      </div>
-                    </NeumorphicCard>
-                  </motion.div>
-                </div>
-
-                <div className="mt-8 text-center">
-                  <button
-                    type="button"
-                    onClick={() => { signOut(auth); setUser(null); }}
-                    className="inline-flex items-center min-h-11 px-4 rounded-full text-sm text-muted-foreground hover:text-destructive transition-colors duration-200 focus-visible:outline-none focus-visible:shadow-neo-focus"
-                  >
-                    Sign Out
-                  </button>
-                </div>
+                <TestSelection
+                  onSelect={setSelectedTest}
+                  onSignOut={() => { signOut(auth); setUser(null); }}
+                />
               </motion.div>
             )}
           </AnimatePresence>

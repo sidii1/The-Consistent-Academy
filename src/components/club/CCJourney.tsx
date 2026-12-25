@@ -2,7 +2,8 @@ import React from "react";
 import { motion } from "framer-motion";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { reveal } from "@/lib/device";
-import { CalendarCheck, Mic2, Users, Trophy, Maximize2, X } from "lucide-react";
+import { CalendarCheck, ChevronDown, Mic2, Users, Trophy, Maximize2, X } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 /**
  * CC Club landing: "Consistent Communicator's Path" illustration, the weekly
@@ -175,11 +176,39 @@ const PathIllustration: React.FC = () => (
   </DialogPrimitive.Root>
 );
 
-const CCJourney: React.FC = () => (
-  <section id="cc-journey" style={{ padding: "72px 20px", maxWidth: 1100, margin: "0 auto" }}>
+/** Phones: the five levels as one tappable list instead of five tall cards. */
+const LevelList: React.FC = () => (
+  <div className="cc-level-list" style={{ background: "var(--cc-surface-raised)", borderRadius: 20, boxShadow: "var(--cc-neu-md)", padding: "4px 16px" }}>
+    {LEVELS.map((l) => (
+      <details key={l.n} className="group" style={{ borderTop: l.n > 1 ? "1px solid rgba(255,255,255,0.07)" : undefined }}>
+        <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 py-2 [&::-webkit-details-marker]:hidden">
+          <span aria-hidden="true" className="w-5 shrink-0 text-center text-lg font-bold" style={{ color: l.color }}>{l.n}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-base font-bold leading-snug" style={{ color: "var(--cc-text)" }}>
+              <span className="sr-only">Level {l.n}: </span>{l.name}
+            </span>
+            <span className="block text-[0.8125rem] leading-snug" style={{ color: "var(--cc-text-muted)" }}>{l.subtitle}</span>
+          </span>
+          <ChevronDown size={16} aria-hidden="true" className="shrink-0 transition-transform duration-200 group-open:rotate-180" style={{ color: "var(--cc-text-muted)" }} />
+        </summary>
+        <div className="pb-4 pl-8 text-sm leading-relaxed">
+          <p style={{ color: "var(--cc-text-muted)", margin: 0 }}>{l.body}</p>
+          <p style={{ color: "var(--cc-text)", fontWeight: 600, margin: "8px 0 0" }}>
+            <span style={{ color: l.color }}>Milestone: </span>{l.milestone}
+          </p>
+        </div>
+      </details>
+    ))}
+  </div>
+);
+
+const CCJourney: React.FC = () => {
+  const isMobile = useIsMobile();
+  return (
+  <section id="cc-journey" className="cc-journey" style={{ padding: "72px 20px", maxWidth: 1100, margin: "0 auto" }}>
     {/* Heading */}
-    <div style={{ textAlign: "center", marginBottom: 40 }}>
-      <span style={{ color: "var(--cc-accent-bright)", fontSize: "0.75rem", letterSpacing: "0.18em", textTransform: "uppercase", fontWeight: 700 }}>
+    <div className="cc-journey-head" style={{ textAlign: "center", marginBottom: 40 }}>
+      <span className="max-md:hidden" style={{ color: "var(--cc-accent-bright)", fontSize: "0.75rem", letterSpacing: "0.18em", textTransform: "uppercase", fontWeight: 700 }}>
         The Journey
       </span>
       <h2 style={{ color: "var(--cc-text)", fontSize: "clamp(1.8rem, 4vw, 2.8rem)", fontWeight: 800, margin: "8px 0 0" }}>
@@ -192,6 +221,7 @@ const CCJourney: React.FC = () => (
 
     {/* Path illustration — dark line-art, so it sits on a light "paper" well */}
     <motion.div
+      className="cc-journey-map"
       {...reveal({
         initial: { opacity: 0, y: 24 },
         whileInView: { opacity: 1, y: 0 },
@@ -217,10 +247,11 @@ const CCJourney: React.FC = () => (
         viewport: { once: true },
         transition: { duration: 0.6 },
       })}
+      className="cc-journey-meeting"
       style={{ background: "var(--cc-surface-raised)", borderRadius: 24, padding: "28px", boxShadow: "var(--cc-neu-md)", marginBottom: 56 }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 18, flexWrap: "wrap" }}>
-        <span style={{ width: 44, height: 44, borderRadius: "50%", background: "var(--cc-surface-inset)", boxShadow: "var(--cc-neu-inset-sm)", display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--cc-accent-bright)" }}>
+        <span className="max-md:!hidden" style={{ width: 44, height: 44, borderRadius: "50%", background: "var(--cc-surface-inset)", boxShadow: "var(--cc-neu-inset-sm)", display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--cc-accent-bright)" }}>
           <CalendarCheck size={20} />
         </span>
         <div>
@@ -230,7 +261,7 @@ const CCJourney: React.FC = () => (
           </p>
         </div>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(220px, 100%), 1fr))", gap: 14 }}>
+      <div className="cc-journey-parts" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(220px, 100%), 1fr))", gap: 14 }}>
         {MEETING_PARTS.map((m) => (
           <div key={m.title} style={{ background: "var(--cc-surface-inset)", boxShadow: "var(--cc-neu-inset-sm)", borderRadius: 16, padding: "14px 16px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, color: "var(--cc-accent-bright)", fontWeight: 700, fontSize: "0.9rem" }}>
@@ -243,9 +274,12 @@ const CCJourney: React.FC = () => (
     </motion.div>
 
     {/* Five levels */}
-    <h3 style={{ color: "var(--cc-text)", fontSize: "1.4rem", fontWeight: 800, textAlign: "center", marginBottom: 24 }}>
+    <h3 className="cc-journey-levels-title" style={{ color: "var(--cc-text)", fontSize: "1.4rem", fontWeight: 800, textAlign: "center", marginBottom: 24 }}>
       Five Levels of Development
     </h3>
+    {isMobile ? (
+      <LevelList />
+    ) : (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", gap: 20 }}>
       {LEVELS.map((l, i) => (
         <motion.div
@@ -271,7 +305,9 @@ const CCJourney: React.FC = () => (
         </motion.div>
       ))}
     </div>
+    )}
   </section>
-);
+  );
+};
 
 export default CCJourney;

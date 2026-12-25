@@ -6,6 +6,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { cn } from "@/lib/utils";
 import type { LeadershipTestData, LeadershipStyle } from "@/lib/tests/leadershipTestData";
 import LeadershipResults from "./LeadershipResults";
+import { PhoneQuestionScreen } from "./PhoneQuestionScreen";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { getAuth } from "firebase/auth";
 import { db } from "@/lib/firebase";
@@ -215,51 +216,8 @@ const handleClearResponse = () => {
 
 
 
-  // Submit Confirmation Screen
-  if (isTestCompleted) {
-    const answeredQuestions = Object.keys(userResponses).length;
-    const unansweredCount = totalQuestions - answeredQuestions;
-
-    return (
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.5 }}
-      >
-        <NeumorphicCard className="max-w-2xl mx-auto mt-24">
-          <div className="p-4 md:p-8 text-center">
-            <h2 className="text-2xl font-bold mb-4 text-foreground">
-              Ready to Submit?
-            </h2>
-
-            <div className="mb-6">
-              <p className="text-base text-muted-foreground mb-3">
-                You have answered <span className="font-bold text-primary">{answeredQuestions}</span> out of{" "}
-                <span className="font-bold">{totalQuestions}</span> questions.
-              </p>
-              {unansweredCount > 0 && (
-                <p className="text-destructive font-medium text-sm">
-                  ⚠️ {unansweredCount} question{unansweredCount > 1 ? "s" : ""} remaining unanswered
-                </p>
-              )}
-            </div>
-
-            <div className="flex gap-4 justify-center">
-              <NeumorphicButton
-                variant="secondary"
-                onClick={() => setIsTestCompleted(false)}
-              >
-                Review Answers
-              </NeumorphicButton>
-              <NeumorphicButton variant="primary" onClick={handleSubmit}>
-                Submit Assessment
-              </NeumorphicButton>
-            </div>
-          </div>
-        </NeumorphicCard>
-      </motion.div>
-    );
-  }
+  const answeredQuestions = Object.keys(userResponses).length;
+  const unansweredCount = totalQuestions - answeredQuestions;
 
   // Test Interface
   const progress = ((currentQuestionIndex + 1) / totalQuestions) * 100;
@@ -310,10 +268,77 @@ const handleClearResponse = () => {
     }
   };
 
+  // Phones keep the question screen on show and confirm in a bottom sheet;
+  // from md up the confirmation replaces the question card, without the navbar.
   return (
     <>
-      <Navbar />
-      <div className="max-w-6xl mx-auto mt-12 px-4">
+      <div className={isTestCompleted ? "md:hidden" : undefined}>
+        <Navbar />
+      </div>
+
+      <PhoneQuestionScreen
+        index={currentQuestionIndex}
+        answered={allQuestions.map((q) => userResponses[q.id] !== undefined)}
+        section={currentQuestion.section}
+        hint="Pick what fits you best"
+        question={currentQuestion.question}
+        options={LIKERT_OPTIONS.map(({ value, label }) => ({ value: String(value), label }))}
+        selected={selectedResponse === undefined ? undefined : String(selectedResponse)}
+        onSelect={(value) => handleResponseSelect(Number(value))}
+        onClear={handleClearResponse}
+        onPrevious={handlePrevious}
+        onNext={handleNext}
+        onJump={setCurrentQuestionIndex}
+        onFinish={() => setIsTestCompleted(true)}
+        allowBlank
+        onExit={onBackToSelection}
+        confirmOpen={isTestCompleted}
+        onConfirmClose={() => setIsTestCompleted(false)}
+        onSubmit={handleSubmit}
+        submitLabel="Submit"
+      />
+
+      {isTestCompleted ? (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5 }}
+          className="max-md:hidden"
+        >
+          <NeumorphicCard className="max-w-2xl mx-auto mt-24">
+            <div className="p-4 md:p-8 text-center">
+              <h2 className="text-2xl font-bold mb-4 text-foreground">
+                Ready to Submit?
+              </h2>
+
+              <div className="mb-6">
+                <p className="text-base text-muted-foreground mb-3">
+                  You have answered <span className="font-bold text-primary">{answeredQuestions}</span> out of{" "}
+                  <span className="font-bold">{totalQuestions}</span> questions.
+                </p>
+                {unansweredCount > 0 && (
+                  <p className="text-destructive font-medium text-sm">
+                    ⚠️ {unansweredCount} question{unansweredCount > 1 ? "s" : ""} remaining unanswered
+                  </p>
+                )}
+              </div>
+
+              <div className="flex gap-4 justify-center">
+                <NeumorphicButton
+                  variant="secondary"
+                  onClick={() => setIsTestCompleted(false)}
+                >
+                  Review Answers
+                </NeumorphicButton>
+                <NeumorphicButton variant="primary" onClick={handleSubmit}>
+                  Submit Assessment
+                </NeumorphicButton>
+              </div>
+            </div>
+          </NeumorphicCard>
+        </motion.div>
+      ) : (
+      <div className="max-w-6xl mx-auto mt-12 px-4 max-md:hidden">
         <div className="grid lg:grid-cols-[1fr_300px] gap-4">
           {/* Question Card - Left Side */}
           <AnimatePresence mode="wait">
@@ -325,7 +350,7 @@ const handleClearResponse = () => {
               transition={{ duration: 0.3 }}
             >
               <NeumorphicCard className="mb-4 hover:shadow-neu">
-                <div className="p-5 md:p-8 max-sm:p-1">
+                <div className="p-5 md:p-8">
                   {currentQuestion.section && (
                     <div className="mb-6">
                       <div className="inline-block px-3 py-1.5 rounded-lg shadow-neu-inset bg-gradient-to-br from-primary/10 to-accent/10 border mb-2 border-primary/20">
@@ -345,8 +370,8 @@ const handleClearResponse = () => {
 
                   {/* 5-Point Likert Scale */}
                   <div className="space-y-6">
-                    {/* Desktop: Enhanced Horizontal Scale */}
-                    <div className="hidden md:block">
+                    {/* Horizontal scale (phones use PhoneQuestionScreen) */}
+                    <div>
                       <div className="relative">
                         {/* Option Labels */}
                         <div className="flex justify-between mb-4">
@@ -408,47 +433,6 @@ const handleClearResponse = () => {
                         </div>
                       </div>
                     </div>
-
-                    {/* Mobile: Enhanced Vertical Scale */}
-                    <div className="md:hidden space-y-3">
-                      {LIKERT_OPTIONS.map((option) => {
-                        const isSelected = selectedResponse === option.value;
-                        
-                        return (
-                          <motion.button
-                            key={option.value}
-                            onClick={() => handleResponseSelect(option.value)}
-                            className={cn(
-                              "w-full p-4 rounded-xl text-left transition-[background-color,border-color,box-shadow] duration-200 flex items-center gap-4",
-                              "shadow-neu border-2",
-                              getOptionColor(option.value, isSelected)
-                            )}
-                            whileHover={{ x: 4 }}
-                            whileTap={{ scale: 0.98 }}
-                          >
-                            <div
-                              className={cn(
-                                "w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-lg shadow-sm",
-                                getNumberColor(option.value, isSelected)
-                              )}
-                            >
-                              {option.value}
-                            </div>
-                            <div className="flex-1">
-                              <span className="text-sm md:text-base font-semibold text-foreground block">
-                                {option.label}
-                              </span>
-                              <span className="text-xs text-muted-foreground mt-0.5">
-                                Click to select
-                              </span>
-                            </div>
-                            {isSelected && (
-                              <div className="w-3 h-3 rounded-full bg-primary flex-shrink-0"></div>
-                            )}
-                          </motion.button>
-                        );
-                      })}
-                    </div>
                   </div>
 
                   {/* Clear Selection Button */}
@@ -466,7 +450,7 @@ const handleClearResponse = () => {
                 </div>
               </NeumorphicCard>
 
-              {/* Navigation - Below Question Card (Mobile) */}
+              {/* Navigation below the question card (tablet) */}
               <div className="flex items-center justify-between lg:hidden mt-4">
                 <NeumorphicButton
                   variant="secondary"
@@ -616,6 +600,7 @@ const handleClearResponse = () => {
           </div>
         </div>
       </div>
+      )}
     </>
   );
 };

@@ -127,8 +127,8 @@ export const Navbar = () => {
       <motion.header
         data-intro="navbar"
         className={cn(
-          "fixed top-0 left-0 right-0 z-50 transition-all duration-500",
-          isScrolled ? "py-3" : "py-5"
+          "fixed top-0 left-0 right-0 z-50 transition-all duration-500 max-md:py-0",
+          isScrolled ? "py-3 max-md:bg-neo-base max-md:shadow-neo-bar" : "py-5"
         )}
         initial={{ y: -100 }}
         animate={{ y: 0 }}
@@ -137,16 +137,22 @@ export const Navbar = () => {
         <div className="container mx-auto px-4 pl-[15px] md:pl-[15px] lg:pl-4 lg:max-w-6xl xl:max-w-7xl">
           <motion.nav
             className={cn(
-              "rounded-neo-card px-6 py-4 transition-all duration-500",
+              // Phones: one 56px bar, no floating card. The section chips (MobileSectionNav)
+              // sit inside this same bar and replace the logo once the page has scrolled.
+              "md:rounded-neo-card md:px-6 md:py-4 max-md:flex max-md:h-14 max-md:items-center max-md:[&>div]:w-full transition-all duration-500",
               isScrolled
-                ? "neo-surface"
+                ? "md:neo-surface"
                 : "bg-transparent"
             )}
           >
             <div className="flex items-center justify-between">
-              <Link to="/" className="flex items-center gap-3">
+              <Link
+                to="/"
+                aria-label="The Consistent Academy, home"
+                className="flex items-center gap-3 max-md:min-h-11 max-md:gap-2 transition-opacity duration-200 max-md:[body[data-section-nav=true]:not([data-menu-open=true])_&]:invisible max-md:[body[data-section-nav=true]:not([data-menu-open=true])_&]:opacity-0"
+              >
                 <motion.div
-                  className="w-10 h-10 rounded-neo-btn neo-surface flex items-center justify-center overflow-hidden"
+                  className="w-10 h-10 max-md:h-9 max-md:w-9 max-md:rounded-neo-inner max-md:shadow-neo-flat-sm rounded-neo-btn neo-surface flex items-center justify-center overflow-hidden"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   transition={{ type: "spring", stiffness: 400, damping: 17 }}
@@ -201,7 +207,7 @@ export const Navbar = () => {
 
               {/* Mobile Menu Button */}
               <motion.button
-                className="lg:hidden flex h-11 w-11 items-center justify-center rounded-neo-btn neo-surface-sm text-neo-fg active:neo-inset-sm"
+                className="lg:hidden flex h-11 w-11 items-center justify-center rounded-neo-btn neo-surface-sm max-md:-mr-2 max-md:bg-transparent max-md:shadow-none text-neo-fg active:neo-inset-sm"
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
                 aria-expanded={isMobileMenuOpen}
@@ -232,13 +238,13 @@ export const Navbar = () => {
             {/* Panel — extruded surface */}
             <motion.div
               id="mobile-menu"
-              className="absolute top-24 left-4 right-4 rounded-neo-card neo-surface p-6 max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain"
+              className="absolute top-24 left-4 right-4 rounded-neo-card neo-surface p-6 max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain max-md:top-16 max-md:p-3 max-md:max-h-[calc(100dvh-5rem)]"
               initial={{ opacity: 0, y: -20, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -20, scale: 0.95 }}
               transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
             >
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-2 max-md:grid max-md:grid-cols-2 max-md:gap-1.5">
                 {navLinks.map((item, index) => (
                   <motion.div
                     key={item.name}
@@ -249,7 +255,7 @@ export const Navbar = () => {
                     <button
                       onClick={() => handleNavClick(item)}
                       className={cn(
-                        "block w-full text-left px-5 py-3.5 rounded-neo-btn text-base font-medium transition-all duration-300",
+                        "block w-full text-left px-5 py-3.5 max-md:min-h-12 max-md:px-4 max-md:py-2 max-md:leading-tight rounded-neo-btn text-base font-medium transition-all duration-300",
                         isActive(item)
                           ? "neo-inset text-primary-dark"
                           : "text-neo-fg hover:neo-surface-sm active:neo-inset-sm"
@@ -266,13 +272,13 @@ export const Navbar = () => {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: navLinks.length * 0.05 }}
-                  className="mt-4"
+                  className="mt-4 max-md:col-span-2 max-md:mt-2"
                 >
                   <NeumorphicButton to="/contact" variant="primary" className="w-full">
                     Enroll Now
                   </NeumorphicButton>
                 </motion.div>
-                <div className="mt-4">
+                <div className="mt-4 max-md:col-span-2 max-md:mt-2">
                   <TechPartnerCredit onSelect={() => handleNavClick({ name: "Tech partner", sectionId: TECH_PARTNER_ID })} />
                 </div>
               </div>

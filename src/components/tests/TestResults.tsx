@@ -17,6 +17,8 @@ import { cn } from "@/lib/utils";
 import type { TestData, Question } from "@/lib/tests/testData";
 import { Navbar } from "@/components/layout/Navbar";
 import { PREFERS_REDUCED_MOTION } from "@/lib/device";
+import { PhoneTestResults } from "./PhoneTestResults";
+import { answerExplanation, overallFeedback, sectionAdvice, sectionPriority } from "./testFeedback";
 
 /** Badge pop-in; skipped entirely under reduced motion. */
 const popIn = {
@@ -93,14 +95,25 @@ const TestResults = ({
     return (
       <>
         <Navbar />
+        <PhoneTestResults
+          testData={testData}
+          userAnswers={userAnswers}
+          allQuestions={allQuestions}
+          score={score}
+          level={getLevel(score.percentage).label}
+          errorsBySection={errorsBySection}
+          showReview={showAIReview}
+          onShowReview={setShowAIReview}
+          onBackToSelection={onBackToSelection}
+        />
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5 }}
-          className="max-w-4xl mx-auto px-4"
+          className="max-w-4xl mx-auto px-4 max-md:hidden"
         >
           <NeumorphicCard>
-            <div className="p-6 md:p-8 max-sm:p-1">
+            <div className="p-6 md:p-8">
               {/* Header */}
               <div className="text-center mb-6">
                 <motion.div
@@ -129,18 +142,7 @@ const TestResults = ({
                   <div className="flex-1">
                     <h3 className="font-bold text-lg text-foreground mb-2">Overall Performance</h3>
                     <p className="text-sm text-muted-foreground leading-relaxed">
-                      {score.percentage >= 80 && (
-                        <>Outstanding work! You've demonstrated <strong className="text-neo-accent-deep">excellent mastery</strong> of grammar concepts with a {score.percentage}% score. Your strong performance across {Object.keys(errorsBySection).length > 0 ? "most" : "all"} sections shows solid understanding. {incorrectQuestions.length > 0 ? "Let's refine those few areas that need attention." : "Keep up this exceptional level!"}</>
-                      )}
-                      {score.percentage >= 60 && score.percentage < 80 && (
-                        <>Good effort! You've scored {score.percentage}%, showing <strong className="text-neo-accent-deep">solid foundational knowledge</strong>. There are {incorrectQuestions.length} areas where focused practice will boost your confidence. You're on the right track—let's identify specific patterns to improve.</>
-                      )}
-                      {score.percentage >= 40 && score.percentage < 60 && (
-                        <>You're building your skills with a {score.percentage}% score. I've identified <strong className="text-neo-accent-deep">{incorrectQuestions.length} key learning opportunities</strong> that will significantly improve your grammar proficiency. With targeted practice on these concepts, you'll see rapid improvement.</>
-                      )}
-                      {score.percentage < 40 && (
-                        <>Thank you for completing this test! With {score.percentage}%, there's substantial room for growth. I've prepared a <strong className="text-neo-accent-deep">personalized learning roadmap</strong> focusing on {Object.keys(errorsBySection).length} core areas. Consistent practice with these fundamentals will build a strong foundation.</>
-                      )}
+                      {overallFeedback(score.percentage, Object.keys(errorsBySection).length, incorrectQuestions.length)}
                     </p>
                   </div>
                 </div>
@@ -174,23 +176,11 @@ const TestResults = ({
                           <div className="flex-1">
                             <h4 className="font-semibold text-foreground mb-1">{section}</h4>
                             <p className="text-sm text-muted-foreground mb-2">
-                              {section === "Fill in the Blanks" || section === "Grammar" ? (
-                                <>Found {questions.length} mistake{questions.length > 1 ? "s" : ""} in grammar rules. Focus on <strong>verb tenses, subject-verb agreement, and proper word usage</strong>.</>
-                              ) : section === "Analogy" ? (
-                                <>Identified {questions.length} analogy error{questions.length > 1 ? "s" : ""}. Work on <strong>understanding relationships between concepts</strong> and pattern recognition.</>
-                              ) : section === "Synonyms" || section === "Vocabulary" ? (
-                                <>Detected {questions.length} vocabulary gap{questions.length > 1 ? "s" : ""}. Expand your <strong>word bank and context understanding</strong>.</>
-                              ) : section === "Comparison" ? (
-                                <>Found {questions.length} error{questions.length > 1 ? "s" : ""} in comparative forms. Review <strong>positive, comparative, and superlative degrees</strong>.</>
-                              ) : section === "Idioms" ? (
-                                <>Missed {questions.length} idiom{questions.length > 1 ? "s" : ""}. Idioms require <strong>contextual learning and regular exposure</strong>.</>
-                              ) : (
-                                <>Found {questions.length} area{questions.length > 1 ? "s" : ""} needing attention. Review the fundamental concepts and practice with varied examples.</>
-                              )}
+                              {sectionAdvice(section, questions.length)}
                             </p>
                             <div className="flex items-center gap-2 text-xs text-neo-accent-deep">
                               <Sparkles className="w-3 h-3" />
-                              <span>Priority: {questions.length >= 3 ? "High" : questions.length >= 2 ? "Medium" : "Low"}</span>
+                              <span>Priority: {sectionPriority(questions.length)}</span>
                             </div>
                           </div>
                         </div>
@@ -245,19 +235,7 @@ const TestResults = ({
                                     <div>
                                       <p className="text-neo-fg font-medium mb-1">AI Explanation:</p>
                                       <p className="text-neo-muted leading-relaxed">
-                                        {question.section === "Grammar" || question.section === "Fill in the Blanks" ? (
-                                          <>This tests your understanding of proper grammar structure. The correct answer "{question.options[question.correctAnswer.charCodeAt(0) - 97]}" follows the grammatical rule, while your choice may have violated tense agreement, subject-verb consistency, or proper word form.</>
-                                        ) : question.section === "Analogy" ? (
-                                          <>Analogies test relationship patterns. The correct answer maintains the same relationship type as the given pair. Consider the nature of the connection: Is it function, category, hierarchy, or characteristic?</>
-                                        ) : question.section === "Synonyms" || question.section === "Vocabulary" ? (
-                                          <>This evaluates vocabulary knowledge. "{question.options[question.correctAnswer.charCodeAt(0) - 97]}" is the word closest in meaning. Context clues in the original word can help you identify similar meanings.</>
-                                        ) : question.section === "Comparison" ? (
-                                          <>Comparative and superlative forms have specific rules. Remember: comparative for two items (add -er or use 'more'), superlative for three or more (add -est or use 'most').</>
-                                        ) : question.section === "Idioms" ? (
-                                          <>Idioms have figurative meanings that differ from literal interpretations. "{question.options[question.correctAnswer.charCodeAt(0) - 97]}" represents the true meaning of this phrase in common usage.</>
-                                        ) : (
-                                          <>The correct answer is "{question.options[question.correctAnswer.charCodeAt(0) - 97]}" based on the grammatical principle being tested. Review this concept to strengthen your understanding.</>
-                                        )}
+                                        {answerExplanation(question)}
                                       </p>
                                     </div>
                                   </div>
@@ -329,7 +307,18 @@ const TestResults = ({
   return (
     <>
       <Navbar />
-      <div className="relative px-4">
+      <PhoneTestResults
+        testData={testData}
+        userAnswers={userAnswers}
+        allQuestions={allQuestions}
+        score={score}
+        level={getLevel(score.percentage).label}
+        errorsBySection={generateAIReview().errorsBySection}
+        showReview={showAIReview}
+        onShowReview={setShowAIReview}
+        onBackToSelection={onBackToSelection}
+      />
+      <div className="relative px-4 max-md:hidden">
         {onBackToSelection && (
           <motion.button
             onClick={onBackToSelection}
@@ -345,7 +334,7 @@ const TestResults = ({
 
         <div className="max-w-5xl mx-auto">
           <NeumorphicCard className="w-full">
-            <div className="p-6 md:p-4 max-sm:p-1 text-center">
+            <div className="p-6 md:p-4 text-center">
               <motion.div
                 {...popIn}
                 className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-neu-lg"

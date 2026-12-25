@@ -35,7 +35,7 @@ type RevealProps = Pick<MotionProps, "initial" | "whileInView" | "viewport" | "t
  *
  * - Desktop: returns `props` exactly as given.
  * - Lite motion, mode "fade" (default): a quick 0.3s opacity fade with no
- *   translate/scale and no stagger delay, triggered as soon as it enters.
+ *   translate/scale and no stagger delay, triggered just before it enters.
  * - Lite motion, mode "none": renders immediately in its final state. Use for
  *   large wrappers whose children already animate, to avoid nested fades.
  */
@@ -48,7 +48,8 @@ export function reveal<T extends RevealProps>(props: T, mode: "fade" | "none" = 
     ...props,
     initial: { opacity: 0 },
     whileInView: { opacity: 1 },
-    viewport: { once: true, amount: 0.05 },
+    // Starts 400px early, so a fast flick never scrolls into blank space.
+    viewport: { once: true, margin: "0px 0px 400px 0px" },
     transition: { duration: 0.3, ease: "easeOut" },
   };
 }

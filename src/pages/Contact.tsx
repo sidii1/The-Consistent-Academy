@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { reveal } from "@/lib/device";
-import { Send, Mail, Phone, MapPin, MessageCircle } from "lucide-react";
+import { Send, Mail, Phone, MapPin, MessageCircle, ChevronRight } from "lucide-react";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 
 import { NeumorphicButton } from "@/components/ui/neumorphic-button";
@@ -48,7 +48,24 @@ const contactInfo = [
 /* DESIGN.md "Text fields" recipe: carved-in well, accent ring on focus. */
 const fieldClass =
   "w-full min-h-11 px-4 py-3 rounded-neo-btn bg-neo-base neo-inset text-neo-fg placeholder:text-neo-placeholder outline-none focus-visible:shadow-neo-focus transition-shadow duration-200";
-const labelClass = "block text-sm font-semibold text-neo-fg mb-2";
+const labelClass = "block text-sm font-semibold text-neo-fg mb-2 max-md:mb-1.5";
+
+const linkTarget = (href: string) =>
+  href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {};
+
+/* Phones: calling and messaging are the quickest actions, so they come first. */
+const quickContacts = [
+  { ...contactInfo[1], onClick: () => trackEvent("click_call") },
+  {
+    icon: MessageCircle,
+    label: "WhatsApp",
+    value: "Chat with us directly",
+    href: WHATSAPP_URL,
+    onClick: () => trackEvent("click_whatsapp", { location: "contact_page" }),
+  },
+  { ...contactInfo[0], onClick: undefined },
+  { ...contactInfo[2], onClick: undefined },
+];
 
 const RequiredMark = () => (
   <>
@@ -161,13 +178,13 @@ const Contact = () => {
       <main>
 
       {/* Hero Section */}
-      <section className="relative pt-24 overflow-hidden mb-10">
+      <section className="relative pt-24 overflow-hidden mb-10 max-md:pt-[4.5rem] max-md:mb-4">
 
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-3xl mx-auto text-center">
+        <div className="container mx-auto px-4 max-md:px-5 relative z-10">
+          <div className="max-w-3xl mx-auto text-center max-md:text-left">
 
             <motion.h1
-              className="text-4xl md:text-6xl font-bold"
+              className="text-4xl md:text-6xl font-bold max-md:text-[1.625rem] max-md:leading-tight"
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
@@ -180,8 +197,41 @@ const Contact = () => {
       </section>
 
       {/* Contact Form & Info */}
-      <SectionWrapper className="pt-0 -mt-16 max-sm:mt-0">
+      <SectionWrapper className="pt-0 -mt-16 max-md:mt-0 max-md:pb-5">
         <div className="container mx-auto">
+          {/* Phones: one card of tap-to-call / chat / mail rows above the form. */}
+          <ul className="md:hidden mb-4 divide-y divide-neo-fg/10 rounded-3xl neo-surface px-4 py-1">
+            {quickContacts.map(({ icon: Icon, label, value, href, onClick }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  {...linkTarget(href)}
+                  onClick={onClick}
+                  className="flex min-h-12 items-center gap-3 rounded-neo-inner text-[0.95rem] font-medium text-neo-fg outline-none focus-visible:shadow-neo-focus"
+                >
+                  <Icon className="h-5 w-5 shrink-0 text-primary-dark" aria-hidden="true" />
+                  <span className="min-w-0 flex-1">
+                    {label !== "WhatsApp" && <span className="sr-only">{label}: </span>}
+                    {label === "WhatsApp" ? (
+                      <>
+                        WhatsApp <span className="font-normal text-neo-muted">· {value}</span>
+                      </>
+                    ) : label === "Email" ? (
+                      <>
+                        theconsistentacademy
+                        <wbr />
+                        @gmail.com
+                      </>
+                    ) : (
+                      value
+                    )}
+                  </span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-neo-muted max-[374px]:hidden" aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
             {/* Form */}
             <motion.div
@@ -193,13 +243,13 @@ const Contact = () => {
               }, "none")}
             >
               <NeumorphicCard className="p-8" hover={false}>
-                <h2 className="text-2xl font-bold text-foreground mb-6">
+                <h2 className="text-2xl font-bold text-foreground mb-6 max-md:mb-3 max-md:text-lg">
                   Send us a Message
                 </h2>
 
-                <form onSubmit={handleSubmit} className="space-y-6">
+                <form onSubmit={handleSubmit} className="space-y-6 max-md:space-y-3.5">
                   {/* Name & Email */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-md:gap-3.5">
                     <div>
                       <label htmlFor="contact-name" className={labelClass}>
                         Name <RequiredMark />
@@ -234,7 +284,7 @@ const Contact = () => {
                   </div>
 
                   {/* Phone & Course */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-md:gap-3.5">
                     <div>
                       <label htmlFor="contact-phone" className={labelClass}>
                         Phone
@@ -292,7 +342,7 @@ const Contact = () => {
                       rows={5}
                       required
                       placeholder="Tell us about your learning goals..."
-                      className={cn(fieldClass, "resize-none")}
+                      className={cn(fieldClass, "resize-none max-md:block max-md:h-28")}
                     />
                   </div>
 
@@ -318,13 +368,13 @@ const Contact = () => {
                 viewport: { once: true },
                 transition: { duration: 0.6 },
               })}
-              className="space-y-6"
+              className="space-y-6 max-md:hidden"
             >
               {contactInfo.map((info, index) => (
                 <a
                   key={index}
                   href={info.href}
-                  {...(info.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  {...linkTarget(info.href)}
                   onClick={() => info.label === "Phone" && trackEvent("click_call")}
                   className="block"
                 >
@@ -356,7 +406,7 @@ const Contact = () => {
           </div>
         </div>
       </SectionWrapper>
-      <FAQ items={GENERAL_FAQS} />
+      <FAQ items={GENERAL_FAQS} className="max-md:pt-5" />
       </main>
       <Footer />
     </div>

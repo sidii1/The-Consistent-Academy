@@ -7,6 +7,7 @@ import { XCircle, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { TestData } from "@/lib/tests/testData";
 import TestResults from "./TestResults";
+import { PhoneQuestionScreen } from "./PhoneQuestionScreen";
 
 interface TestInterfaceProps {
   testData: TestData;
@@ -141,68 +142,13 @@ const TestInterface = ({
 
   // ── Results Screen ──
   if (showResults) {
-  return (
-    <TestResults
-      testData={testData}
-      userAnswers={userAnswers}
-      allQuestions={allQuestions}
-      onBackToSelection={onBackToSelection}
-    />
-  );
-}if (showResults) {
     return (
       <TestResults
         testData={testData}
         userAnswers={userAnswers}
         allQuestions={allQuestions}
-
         onBackToSelection={onBackToSelection}
       />
-    );
-  }
-
-  // ── Submit Confirmation Screen ──
-  if (isTestCompleted) {
-    return (
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.5 }}
-      >
-        <NeumorphicCard className="max-w-2xl mx-auto mt-24">
-          <div className="p-4 md:p-8 text-center">
-            <h2 className="text-2xl font-bold mb-4 text-foreground">
-              Ready to Submit?
-            </h2>
-            <div className="mb-6">
-              <p className="text-base text-muted-foreground mb-3">
-                You have answered{" "}
-                <span className="font-bold text-primary">{answeredCount}</span> out of{" "}
-                <span className="font-bold">{totalQuestions}</span> questions.
-              </p>
-              {/* This screen is only reachable when allAnswered is true,
-                  but we keep this as a safety net display */}
-              {!allAnswered && (
-                <p className="text-destructive font-medium text-sm">
-                  ⚠️ {totalQuestions - answeredCount} question
-                  {totalQuestions - answeredCount !== 1 ? "s" : ""} still unanswered
-                </p>
-              )}
-            </div>
-            <div className="flex gap-4 justify-center">
-              <NeumorphicButton
-                variant="secondary"
-                onClick={() => setIsTestCompleted(false)}
-              >
-                Review Answers
-              </NeumorphicButton>
-              <NeumorphicButton variant="primary" onClick={handleSubmit}>
-                Submit Test
-              </NeumorphicButton>
-            </div>
-          </div>
-        </NeumorphicCard>
-      </motion.div>
     );
   }
 
@@ -211,10 +157,88 @@ const TestInterface = ({
   const selectedAnswer = userAnswers[currentQuestion.id];
   const unansweredCount = totalQuestions - answeredCount;
 
+  // Phones keep the question screen on show and confirm in a bottom sheet;
+  // from md up the confirmation replaces the question card, without the navbar.
   return (
     <>
-      <Navbar />
-      <div className="max-w-6xl mx-auto mt-12 px-4">
+      <div className={isTestCompleted ? "md:hidden" : undefined}>
+        <Navbar />
+      </div>
+
+      <PhoneQuestionScreen
+        index={currentQuestionIndex}
+        answered={allQuestions.map((q) => userAnswers[q.id] !== undefined)}
+        section={currentQuestion.section}
+        hint={currentQuestion.section && getSectionDescription(currentQuestion.section)}
+        question={currentQuestion.question}
+        options={currentQuestion.options.map((label, i) => ({
+          value: getOptionLetter(i),
+          label,
+          marker: getOptionLetter(i).toUpperCase(),
+        }))}
+        selected={selectedAnswer}
+        onSelect={handleAnswerSelect}
+        onClear={handleClearAnswer}
+        onPrevious={handlePrevious}
+        onNext={handleNext}
+        onJump={setCurrentQuestionIndex}
+        onFinish={handleAttemptSubmit}
+        warning={
+          showUnansweredWarning
+            ? `${unansweredCount} question${unansweredCount !== 1 ? "s" : ""} still to answer before you finish`
+            : undefined
+        }
+        onDismissWarning={() => setShowUnansweredWarning(false)}
+        onExit={onBackToSelection}
+        confirmOpen={isTestCompleted}
+        onConfirmClose={() => setIsTestCompleted(false)}
+        onSubmit={handleSubmit}
+        submitLabel="Submit test"
+      />
+
+      {isTestCompleted ? (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5 }}
+          className="max-md:hidden"
+        >
+          <NeumorphicCard className="max-w-2xl mx-auto mt-24">
+            <div className="p-4 md:p-8 text-center">
+              <h2 className="text-2xl font-bold mb-4 text-foreground">
+                Ready to Submit?
+              </h2>
+              <div className="mb-6">
+                <p className="text-base text-muted-foreground mb-3">
+                  You have answered{" "}
+                  <span className="font-bold text-primary">{answeredCount}</span> out of{" "}
+                  <span className="font-bold">{totalQuestions}</span> questions.
+                </p>
+                {/* This screen is only reachable when allAnswered is true,
+                    but we keep this as a safety net display */}
+                {!allAnswered && (
+                  <p className="text-destructive font-medium text-sm">
+                    ⚠️ {totalQuestions - answeredCount} question
+                    {totalQuestions - answeredCount !== 1 ? "s" : ""} still unanswered
+                  </p>
+                )}
+              </div>
+              <div className="flex gap-4 justify-center">
+                <NeumorphicButton
+                  variant="secondary"
+                  onClick={() => setIsTestCompleted(false)}
+                >
+                  Review Answers
+                </NeumorphicButton>
+                <NeumorphicButton variant="primary" onClick={handleSubmit}>
+                  Submit Test
+                </NeumorphicButton>
+              </div>
+            </div>
+          </NeumorphicCard>
+        </motion.div>
+      ) : (
+      <div className="max-w-6xl mx-auto mt-12 px-4 max-md:hidden">
 
         {/* ── Unanswered warning banner ── */}
         <AnimatePresence>
@@ -252,7 +276,7 @@ const TestInterface = ({
               transition={{ duration: 0.3 }}
             >
               <NeumorphicCard className="mb-4 ">
-                <div className="p-5 max-sm:p-1">
+                <div className="p-5">
                   {currentQuestion.section && (
                     <div className="mb-4">
                       <div className="inline-block px-3 py-1 rounded-lg shadow-neu-inset bg-gradient-to-br from-primary/10 to-accent/10">
@@ -323,7 +347,7 @@ const TestInterface = ({
                 </div>
               </NeumorphicCard>
 
-              {/* Mobile Navigation */}
+              {/* Tablet navigation (phones use PhoneQuestionScreen) */}
               <div className="flex items-center justify-between lg:hidden">
                 <NeumorphicButton
                   variant="secondary"
@@ -476,6 +500,7 @@ const TestInterface = ({
           </div>
         </div>
       </div>
+      )}
     </>
   );
 };

@@ -27,7 +27,7 @@ export const SectionWrapper = ({
     <motion.section
       id={id}
       className={cn(
-        "py-16 md:py-14 relative overflow-visible",
+        "py-9 md:py-14 relative overflow-visible",
         variants[variant],
         className
       )}
@@ -42,7 +42,7 @@ export const SectionWrapper = ({
         "none",
       )}
     >
-      <div className={cn("container mx-auto px-4 max-sm:px-6", variant !== "default" && "max-sm:px-0")}>
+      <div className={cn("container mx-auto px-4 max-sm:px-5", variant !== "default" && "max-sm:px-0")}>
         {children}
       </div>
     </motion.section>

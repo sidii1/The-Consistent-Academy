@@ -114,7 +114,7 @@ const roleDetails: RoleDetails[] = [
 const fieldClass =
   "w-full min-h-11 px-4 py-3 rounded-neo-btn bg-neo-base neo-inset text-neo-fg placeholder:text-neo-placeholder outline-none focus-visible:shadow-neo-focus transition-shadow duration-200";
 const labelClass = "block text-sm font-semibold text-neo-fg mb-1.5";
-const fieldIconClass = "pointer-events-none absolute left-3 top-3.5 text-neo-muted";
+const fieldIconClass = "pointer-events-none absolute left-3 top-3.5 text-neo-muted max-md:hidden";
 
 const roleSlug = (title: string) =>
   title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -190,13 +190,13 @@ const Careers = () => {
       <Navbar />
       <main>
       {/* HERO */}
-      <div className="pt-28 pb-2">
-        <div className="text-center max-w-6xl mx-auto max-sm:px-6">
+      <div className="pt-28 pb-2 max-md:pt-[4.5rem] max-md:pb-0">
+        <div className="text-center max-w-6xl mx-auto max-md:px-5 max-md:text-left">
           <AnimatedHeading>
             Join The <span className="text-gradient">Consistent</span> Academy
           </AnimatedHeading>
 
-          <AnimatedText className="text-muted-foreground text-lg mt-4">
+          <AnimatedText className="text-muted-foreground text-lg mt-4 max-md:mt-1.5 max-md:text-[0.95rem] max-md:leading-normal">
             We're always looking for passionate educators and mentors who believe
             in consistent growth and meaningful learning.
           </AnimatedText>
@@ -204,10 +204,14 @@ const Careers = () => {
       </div>
 
       {/* ROLES */}
-      <div className="py-6">
-        <div className="max-w-7xl mx-auto px-6 lg:px-12">
+      <div className="py-6 max-md:py-4">
+        <div className="max-w-7xl mx-auto px-6 lg:px-12 max-md:px-5">
+          <div className="md:hidden mb-2 flex items-baseline justify-between gap-3">
+            <h2 className="text-lg font-bold text-neo-fg">Roles</h2>
+            <p className="text-[0.8125rem] text-neo-muted">Part-time / Full-time</p>
+          </div>
           {/* Tap / Enter on a role reveals its details inline (no hover-only content). */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 grid-flow-row-dense">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 grid-flow-row-dense max-md:grid-cols-1 max-md:gap-0 max-md:divide-y max-md:divide-neo-fg/10 max-md:rounded-3xl max-md:neo-surface max-md:px-4 max-md:py-1">
             {roleDetails.map((role) => {
               const slug = roleSlug(role.title);
               const isOpen = openRole === role.title;
@@ -221,15 +225,16 @@ const Careers = () => {
                     onClick={() => setOpenRole(isOpen ? null : role.title)}
                     className={cn(
                       "w-full min-h-11 rounded-neo-card p-4 text-center text-neo-fg outline-none transition-shadow duration-200 focus-visible:shadow-neo-focus",
-                      isOpen ? "neo-inset" : "neo-surface hover:shadow-neo-lifted"
+                      "max-md:flex max-md:min-h-12 max-md:items-center max-md:justify-between max-md:gap-3 max-md:rounded-none max-md:px-0 max-md:py-2 max-md:text-left",
+                      isOpen ? "md:neo-inset" : "md:neo-surface md:hover:shadow-neo-lifted"
                     )}
                   >
                     <span className="flex flex-col items-center justify-center gap-1.5">
-                      <Briefcase className="text-neo-accent" size={20} aria-hidden="true" />
-                      <span className="font-semibold text-sm">{role.title}</span>
+                      <Briefcase className="text-neo-accent max-md:hidden" size={20} aria-hidden="true" />
+                      <span className="font-semibold text-sm max-md:text-base max-md:leading-snug">{role.title}</span>
                     </span>
-                    <span className="mt-2 flex items-center justify-center gap-1 text-xs text-neo-muted">
-                      Part-time / Full-time
+                    <span className="mt-2 flex items-center justify-center gap-1 text-xs text-neo-muted max-md:mt-0">
+                      <span className="max-md:hidden">Part-time / Full-time</span>
                       <ChevronDown
                         size={14}
                         aria-hidden="true"
@@ -243,17 +248,17 @@ const Careers = () => {
                     role="region"
                     aria-labelledby={`role-${slug}`}
                     hidden={!isOpen}
-                    className="col-span-full neo-inset rounded-neo-card p-5 md:p-6 text-left"
+                    className="col-span-full rounded-neo-card p-6 text-left md:neo-inset max-md:rounded-none max-md:!border-t-0 max-md:px-0 max-md:pb-4 max-md:pt-1"
                   >
-                    <div className="space-y-4 max-w-3xl">
-                      <div>
+                    <div className="space-y-4 max-md:space-y-3 max-w-3xl">
+                      <div className="max-md:hidden">
                         <h3 className="text-base font-bold text-neo-fg">{role.title}</h3>
                         <p className="text-xs text-neo-muted">Part-time / Full-time</p>
                       </div>
 
                       <p className="text-sm leading-relaxed text-neo-fg">{role.description}</p>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-md:gap-3">
                         <div className="space-y-1.5">
                           <h4 className="font-semibold text-neo-accent-deep text-sm">Key Responsibilities</h4>
                           <ul className="list-disc space-y-1 pl-5 text-sm text-neo-muted marker:text-neo-accent">
@@ -287,25 +292,25 @@ const Careers = () => {
       </div>
 
       {/* FORM */}
-      <div className="py-6" id="careers-apply">
-        <div className="max-w-3xl mx-auto max-sm:px-6">
+      <div className="py-6 max-md:pt-1 max-md:pb-7 max-md:scroll-mt-16" id="careers-apply">
+        <div className="max-w-3xl mx-auto max-md:px-5">
           <NeumorphicCard className="p-8">
-            <div className="text-center mb-6">
-              <AnimatedHeading className="text-primary">
+            <div className="text-center mb-6 max-md:mb-4 max-md:text-left">
+              <AnimatedHeading className="text-primary max-md:text-xl">
                 Apply Now
               </AnimatedHeading>
-              <AnimatedText className="text-muted-foreground mt-2">
+              <AnimatedText className="text-muted-foreground mt-2 max-md:mt-1 max-md:text-sm">
                 Your application will be securely stored and reviewed by our
                 team.
               </AnimatedText>
 
-              <p className="mt-3 text-sm text-primary-dark flex justify-center items-center gap-2">
+              <p className="mt-3 text-sm text-primary-dark flex justify-center items-center gap-2 max-md:mt-1.5 max-md:justify-start">
                 <Mail size={16} />
                 theconsistentacademy@gmail.com
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4 max-md:space-y-3.5">
               {/* Name */}
               <div>
                 <label htmlFor="career-name" className={labelClass}>
@@ -320,7 +325,7 @@ const Careers = () => {
                     required
                     value={form.name}
                     onChange={handleChange}
-                    className={cn(fieldClass, "pl-10")}
+                    className={cn(fieldClass, "pl-10 max-md:pl-4")}
                   />
                 </div>
               </div>
@@ -339,7 +344,7 @@ const Careers = () => {
                     required
                     value={form.email}
                     onChange={handleChange}
-                    className={cn(fieldClass, "pl-10")}
+                    className={cn(fieldClass, "pl-10 max-md:pl-4")}
                   />
                 </div>
               </div>
@@ -360,7 +365,7 @@ const Careers = () => {
                     required
                     value={form.contact}
                     onChange={handleChange}
-                    className={cn(fieldClass, "pl-10")}
+                    className={cn(fieldClass, "pl-10 max-md:pl-4")}
                   />
                 </div>
               </div>
@@ -404,7 +409,7 @@ const Careers = () => {
               {/* Resume Link */}
               <div>
                 <label htmlFor="career-resumeLink" className={labelClass}>
-                  Resume Link (make sure the link is accessible)
+                  Resume Link<span className="max-md:hidden"> (make sure the link is accessible)</span>
                 </label>
                 <div className="relative">
                   <FileText className={fieldIconClass} size={18} aria-hidden="true" />
@@ -417,11 +422,12 @@ const Careers = () => {
                     aria-describedby="career-resumeLink-hint"
                     value={form.resumeLink}
                     onChange={handleChange}
-                    className={cn(fieldClass, "pl-10")}
+                    className={cn(fieldClass, "pl-10 max-md:pl-4")}
                   />
                 </div>
-                <p id="career-resumeLink-hint" className="text-xs text-neo-muted mt-1">
+                <p id="career-resumeLink-hint" className="text-xs text-neo-muted mt-1 max-md:text-[0.8125rem]">
                   Upload your resume to Google Drive and paste the link here
+                  <span className="md:hidden"> (make sure the link is accessible)</span>
                 </p>
               </div>
 
@@ -437,13 +443,13 @@ const Careers = () => {
                   required
                   value={form.message}
                   onChange={handleChange}
-                  className={fieldClass}
+                  className={cn(fieldClass, "max-md:block")}
                 />
               </div>
 
               {/* Submit */}
               <div className="pt-2 text-center">
-                <NeumorphicButton type="submit" size="lg" disabled={loading}>
+                <NeumorphicButton type="submit" size="lg" disabled={loading} className="max-md:w-full">
                   {loading ? "Submitting..." : "Submit Application"}
                   <ArrowRight size={18} />
                 </NeumorphicButton>

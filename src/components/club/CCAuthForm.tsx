@@ -180,8 +180,9 @@ const CCAuthForm: React.FC<CCAuthFormProps> = ({ onSignedUp }) => {
           }}
         >
           {/* Header */}
-          <div style={{ textAlign: "center", marginBottom: "2rem" }}>
+          <div className="max-md:!mb-4" style={{ textAlign: "center", marginBottom: "2rem" }}>
             <div
+              className="cc-auth-icon"
               style={{
                 width: "54px",
                 height: "54px",

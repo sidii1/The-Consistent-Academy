@@ -189,7 +189,7 @@ shadow-neo-focus:      0 0 0 2px #E0E5EC, 0 0 0 4px #9570C6
 
 Body background: `linear-gradient(180deg, hsl(250 30% 96%), hsl(260 25% 97%))`
 
-**Text gradient utility**: `.text-gradient` clips `--gradient-primary` as background.
+**Text gradient utility**: `.text-gradient` clips `--gradient-primary` as background (solid `--primary` below `md`).
 
 ---
 
@@ -295,6 +295,17 @@ Tooltip: neo-surface-sm rounded-full
 - Active nav item: `neo-inset text-primary-dark`
 - Inactive nav: `text-neo-muted hover:text-neo-fg hover:neo-surface-sm active:neo-inset-sm`
 - Mobile menu: `bg-neo-base/80 backdrop-blur-md`, panel `neo-surface rounded-neo-card`, staggered item entry `delay: index * 0.05`
+
+### Phones (below `md`)
+
+Phones get their own, denser layout; do not just stack the desktop one.
+
+- **One bar:** the navbar is a flat 56px bar. `MobileSectionNav` links take the logo's place inside it after scrolling (`body[data-section-nav]`). Never add a second fixed bar at the top. Page top padding is about 72px, `scroll-mt` about 64px.
+- **Type:** headings 26px (`AnimatedHeading`), card titles 16-17px, body 15px, meta 13px, inputs 16px. `.text-gradient` is solid violet.
+- **Spacing:** sections `py-9`, cards 16px padding and 24px radius (`rounded-xl`; `rounded-3xl` is 36px here), 10-12px between cards. Left-align headings and any text over two lines.
+- **Repetition:** use rows with `divide-y` in one card, not a card per item. Put secondary detail behind a disclosure, `BottomSheet` or `SnapRail`. No eyebrows, "Section 01" labels or an icon in a circle on every row.
+- **Depth:** `.neo-surface` and the primary button glow are shallower, so shadows stay inside their section and are not cut off.
+- **Reveals** start 400px before an element enters (`reveal()` in `src/lib/device.ts`), so fast scrolling never shows blank space.
 
 ---
 
@@ -795,9 +806,9 @@ These are print-context styles only — never used in the UI.
 | `src/components/home/PageLoader.tsx` | GSAP 4-phase iris page loader |
 | `src/components/home/TechPartner.tsx` | SneakyPandas credit: left-edge tab (desktop), mobile-menu row, landing-page card. Their vermilion/ink/cream stay inside the crest, the panda and the website button (`NeumorphicButton variant="vermilion"`); everything around them is standard clay |
 | `src/components/layout/Navbar.tsx` | Scroll-aware neumorphic navbar |
-| `src/components/layout/Footer.tsx` | Clay footer: two-column quick links, 44px links |
+| `src/components/layout/Footer.tsx` | Clay footer: two-column quick links (three on phones), 44px links |
 | `src/components/mobile/*` | Phone-only patterns: `MobileSectionNav`, `SnapRail`, `BottomSheet`, `PersonCard`, `ReadMore`, `useActiveSection` |
-| `src/components/team/*` | Visionaries (master-detail on desktop) and Experts (card grid + profile dialog); `PeopleTabsMobile` on phones |
+| `src/components/team/*` | Visionaries (master-detail on desktop) and Experts (card grid + profile dialog); `PeopleTabsMobile` on phones. Bios are titled paragraphs (`about`) plus `facts` / `interests`, rendered by `ProfileAbout` |
 | `src/components/auth/AuthCard.tsx` | Shared sign-in card for `/login` and the `/tests` gate |
 | `src/components/courses/CourseFinder.tsx` | Phone course list (thumbnail rows + bottom sheet), driven by the Professional/Kids switch |
 | `src/pages/Blog.tsx` | Community blog — reference light-neumorphic content page (search, validated form, draft autosave) |
