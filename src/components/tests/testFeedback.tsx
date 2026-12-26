@@ -2,6 +2,10 @@ import type { Question } from "@/lib/tests/testData";
 
 /** Wording of the grammar-test review, shared by the phone and desktop result screens. */
 
+/** "12 December 2026" */
+export const formatDay = (date: Date) =>
+  date.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+
 export const optionText = (question: Question, letter: string) => question.options[letter.charCodeAt(0) - 97];
 
 export const sectionPriority = (count: number) => (count >= 3 ? "High" : count >= 2 ? "Medium" : "Low");

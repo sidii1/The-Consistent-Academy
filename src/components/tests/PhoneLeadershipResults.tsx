@@ -12,8 +12,11 @@ export interface LeadershipResultsViewProps {
   sortedStyles: LeadershipStyle[];
   dominantStyle: LeadershipStyle;
   secondaryStyle: LeadershipStyle;
-  confidenceLabel: string;
-  confidenceMessage: string;
+  confidence?: { label: string; message: string };
+  /** The small line above the style's name. */
+  overline: string;
+  /** Replaces the usual "explore more tests" wording. */
+  backLabel?: string;
   imageFor: (style: LeadershipStyle) => string;
   onRetry: () => void;
   onBackToSelection?: () => void;
@@ -43,8 +46,9 @@ export const PhoneLeadershipResults = ({
   sortedStyles,
   dominantStyle,
   secondaryStyle,
-  confidenceLabel,
-  confidenceMessage,
+  confidence,
+  overline,
+  backLabel,
   imageFor,
   onRetry,
   onBackToSelection,
@@ -57,7 +61,7 @@ export const PhoneLeadershipResults = ({
     <div className="min-h-[100dvh] bg-neo-base px-5 pb-24 pt-[4.5rem] text-neo-fg md:hidden">
       <div className="flex items-center gap-4">
         <h1 className="min-w-0 flex-1">
-          <span className="block text-[0.9375rem] text-neo-muted">Your leadership style</span>
+          <span className="block text-[0.9375rem] text-neo-muted">{overline}</span>
           <span className="block text-[1.625rem] font-bold leading-tight tracking-tight">{dominant.name}</span>
         </h1>
         <img
@@ -85,9 +89,11 @@ export const PhoneLeadershipResults = ({
             </div>
           ))}
         </dl>
-        <p className="mt-3 border-t border-neo-fg/10 pt-3 text-sm text-neo-muted">
-          <span className="font-semibold text-neo-fg">{confidenceLabel}.</span> {confidenceMessage}
-        </p>
+        {confidence && (
+          <p className="mt-3 border-t border-neo-fg/10 pt-3 text-sm text-neo-muted">
+            <span className="font-semibold text-neo-fg">{confidence.label}.</span> {confidence.message}
+          </p>
+        )}
       </div>
 
       <Accordion type="single" collapsible defaultValue="strengths" className="mt-4 divide-y divide-neo-fg/10 rounded-3xl px-4 neo-surface">
@@ -131,7 +137,7 @@ export const PhoneLeadershipResults = ({
       <div className="mt-5 space-y-3">
         {onBackToSelection && (
           <NeumorphicButton className="w-full rounded-neo-btn" onClick={onBackToSelection}>
-            Explore more tests
+            {backLabel ?? "Explore more tests"}
           </NeumorphicButton>
         )}
         <NeumorphicButton variant="secondary" className="w-full" onClick={onRetry}>

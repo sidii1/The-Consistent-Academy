@@ -1,4 +1,4 @@
-// lib/saveTestResult.ts
+// lib/saveTestResult.ts: one document per finished test. Read back by getAttempts() in testAccount.ts.
 import { doc, getDoc, collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 

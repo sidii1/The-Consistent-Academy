@@ -3,12 +3,15 @@ import type { TestData, Question } from "@/lib/tests/testData";
 import { Navbar } from "@/components/layout/Navbar";
 import { DesktopTestResults } from "./DesktopTestResults";
 import { PhoneTestResults } from "./PhoneTestResults";
+import { formatDay } from "./testFeedback";
 
 interface TestResultsProps {
   testData: TestData;
   userAnswers: { [questionId: number]: string };
   allQuestions: Question[];
   onBackToSelection?: () => void;
+  /** Set when an earlier attempt is reopened from the account, rather than just finished. */
+  past?: { date: Date | null };
 }
 
 interface ScoreData {
@@ -21,7 +24,8 @@ const TestResults = ({
   testData, 
   userAnswers, 
   allQuestions, 
-  onBackToSelection 
+  onBackToSelection,
+  past,
 }: TestResultsProps) => {
   const [showAIReview, setShowAIReview] = useState(false);
 
@@ -62,6 +66,9 @@ const TestResults = ({
 
   const view = {
     testData,
+    heading: past ? "Your answers" : "Test Completed!",
+    subtitle: past?.date ? `${testData.title}, ${formatDay(past.date)}` : testData.title,
+    backLabel: past && "Back to my account",
     userAnswers,
     allQuestions,
     score,

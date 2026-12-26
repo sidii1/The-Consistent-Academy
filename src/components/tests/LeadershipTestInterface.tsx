@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import type { LeadershipTestData, LeadershipStyle } from "@/lib/tests/leadershipTestData";
 import LeadershipResults from "./LeadershipResults";
@@ -52,6 +52,7 @@ const LeadershipTestInterface = ({
   const [userResponses, setUserResponses] = useState<UserResponses>({});
   const [isTestCompleted, setIsTestCompleted] = useState(false);
   const [showResults, setShowResults] = useState(false);
+  const submitting = useRef(false); // a second tap while saving must not store the attempt twice
 
 const allQuestions = testData.sections.flatMap((s) => s.questions);
 const currentQuestion = allQuestions[currentQuestionIndex];
@@ -152,6 +153,9 @@ const handleNext = () => {
     return;
   }
 
+  if (submitting.current) return;
+  submitting.current = true;
+
   const results = calculateResults();
 
   try {
@@ -181,6 +185,7 @@ const handleNext = () => {
 
 
   const handleRetry = () => {
+    submitting.current = false;
     setUserResponses({});
     setCurrentQuestionIndex(0);
     setIsTestCompleted(false);

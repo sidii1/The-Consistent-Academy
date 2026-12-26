@@ -18,6 +18,8 @@ export interface AuthCardProps {
   onFieldChange: (field: AuthField, value: string) => void;
   onSubmit: () => void;
   onSwitchMode: () => void;
+  /** Shows "Forgot password?" beside the password field when signing in. */
+  onForgotPassword?: () => void;
   isLoading?: boolean;
   /** Inline error (announced to screen readers). Omit if the parent reports errors another way. */
   error?: string;
@@ -36,6 +38,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
   onFieldChange,
   onSubmit,
   onSwitchMode,
+  onForgotPassword,
   isLoading = false,
   error,
   className,
@@ -55,12 +58,16 @@ export const AuthCard: React.FC<AuthCardProps> = ({
     label: string,
     icon: React.ReactNode,
     props: React.InputHTMLAttributes<HTMLInputElement>,
+    aside?: React.ReactNode,
   ) => (
     <div className="space-y-2 max-md:space-y-1.5">
-      <label htmlFor={id(f)} className={labelClass}>
-        {icon}
-        {label}
-      </label>
+      <div className="flex items-center justify-between gap-3">
+        <label htmlFor={id(f)} className={labelClass}>
+          {icon}
+          {label}
+        </label>
+        {aside}
+      </div>
       <input
         id={id(f)}
         name={f}
@@ -132,7 +139,15 @@ export const AuthCard: React.FC<AuthCardProps> = ({
         placeholder: "Enter your password",
         autoComplete: isRegistering ? "new-password" : "current-password",
         required: true,
-      })}
+      }, !isRegistering && onForgotPassword && (
+        <button
+          type="button"
+          onClick={onForgotPassword}
+          className="-my-3 inline-flex min-h-11 items-center rounded-neo-inner px-1 text-sm font-semibold text-neo-accent-deep underline-offset-4 hover:underline focus-visible:outline-none focus-visible:shadow-neo-focus"
+        >
+          Forgot password?
+        </button>
+      ))}
 
       {error && (
         <p id={errorId} role="alert" className="rounded-neo-inner neo-inset-sm px-4 py-3 text-sm font-medium text-red-700">

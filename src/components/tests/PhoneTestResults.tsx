@@ -8,6 +8,10 @@ import { answerExplanation, optionText, overallFeedback, sectionAdvice, sectionP
 
 export interface TestResultsViewProps {
   testData: TestData;
+  heading: string;
+  subtitle: string;
+  /** Replaces the usual "back to the tests" wording. */
+  backLabel?: string;
   userAnswers: { [questionId: number]: string };
   allQuestions: Question[];
   score: { correct: number; total: number; percentage: number };
@@ -51,6 +55,9 @@ const ShowAll = ({ count, onClick }: { count: number; onClick: () => void }) => 
 /** Grammar-test results below md: score first, then the answers; the AI review is its own view. */
 export const PhoneTestResults = ({
   testData,
+  heading: title,
+  subtitle,
+  backLabel,
   userAnswers,
   allQuestions,
   score,
@@ -162,9 +169,9 @@ export const PhoneTestResults = ({
 
   return (
     <div className="min-h-[100dvh] bg-neo-base px-5 pb-24 pt-16 text-neo-fg md:hidden">
-      {onBackToSelection && <BackLink onClick={onBackToSelection}>All tests</BackLink>}
-      <h1 className="text-[1.625rem] font-bold leading-tight tracking-tight">Test Completed!</h1>
-      <p className="mt-1 text-[0.9375rem] text-neo-muted">{testData.title}</p>
+      {onBackToSelection && <BackLink onClick={onBackToSelection}>{backLabel ?? "All tests"}</BackLink>}
+      <h1 className="text-[1.625rem] font-bold leading-tight tracking-tight">{title}</h1>
+      <p className="mt-1 text-[0.9375rem] text-neo-muted">{subtitle}</p>
 
       <div className={cn(card, "mt-4 py-4")}>
         <div className="flex items-end justify-between gap-3">
@@ -246,7 +253,7 @@ export const PhoneTestResults = ({
 
       {onBackToSelection && (
         <NeumorphicButton variant="secondary" className="mt-5 w-full text-[0.9375rem]" onClick={onBackToSelection}>
-          Back to test selection
+          {backLabel ?? "Back to test selection"}
         </NeumorphicButton>
       )}
     </div>

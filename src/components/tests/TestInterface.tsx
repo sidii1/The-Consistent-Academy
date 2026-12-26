@@ -12,6 +12,8 @@ interface TestInterfaceProps {
     attempted: number;
     correct: number;
     wrong: number;
+    /** The option letter picked for each question id. */
+    answers: UserAnswers;
   }) => void;
 }
 
@@ -98,7 +100,7 @@ const TestInterface = ({
       return;
     }
     const results = calculateResults();
-    onTestComplete?.(results);
+    onTestComplete?.({ ...results, answers: userAnswers });
     setShowResults(true);
   };
 

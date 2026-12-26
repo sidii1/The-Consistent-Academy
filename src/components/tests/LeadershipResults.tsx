@@ -2,15 +2,19 @@ import { Navbar } from "@/components/layout/Navbar";
 import type { LeadershipTestData, LeadershipStyle } from "@/lib/tests/leadershipTestData";
 import { DesktopLeadershipResults } from "./DesktopLeadershipResults";
 import { PhoneLeadershipResults } from "./PhoneLeadershipResults";
+import { formatDay } from "./testFeedback";
 
 interface LeadershipResultsProps {
   testData: LeadershipTestData;
   scores: Record<LeadershipStyle, number>;
   dominantStyle: LeadershipStyle;
   secondaryStyle: LeadershipStyle;
-  confidence: "low" | "medium" | "high";
+  /** Missing on attempts saved before it was stored. */
+  confidence?: "low" | "medium" | "high";
   onRetry: () => void;
   onBackToSelection?: () => void;
+  /** Set when an earlier attempt is reopened from the account, rather than just finished. */
+  past?: { date: Date | null };
 }
 
 const LeadershipResults = ({
@@ -21,6 +25,7 @@ const LeadershipResults = ({
   confidence,
   onRetry,
   onBackToSelection,
+  past,
 }: LeadershipResultsProps) => {
   const confidenceMeta = {
   high: {
@@ -54,8 +59,9 @@ const LeadershipResults = ({
     sortedStyles,
     dominantStyle,
     secondaryStyle,
-    confidenceLabel: confidenceMeta[confidence].label,
-    confidenceMessage: confidenceMeta[confidence].message,
+    confidence: confidence && confidenceMeta[confidence],
+    overline: past?.date ? `Your leadership style on ${formatDay(past.date)}` : "Your leadership style",
+    backLabel: past && "Back to my account",
     imageFor: getStyleImage,
     onRetry,
     onBackToSelection,

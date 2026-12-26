@@ -21,8 +21,9 @@ export const DesktopLeadershipResults = ({
   sortedStyles,
   dominantStyle,
   secondaryStyle,
-  confidenceLabel,
-  confidenceMessage,
+  confidence,
+  overline,
+  backLabel,
   imageFor,
   onRetry,
   onBackToSelection,
@@ -41,15 +42,17 @@ export const DesktopLeadershipResults = ({
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-8 pt-1">
         <div>
           <h1>
-            <span className="block text-[0.9375rem] text-neo-muted">Your leadership style</span>
+            <span className="block text-[0.9375rem] text-neo-muted">{overline}</span>
             <span className="block text-[1.875rem] font-bold leading-tight tracking-tight text-tone-ink">{dominant.name}</span>
           </h1>
           <p className="mt-2 max-w-[42rem] leading-normal">{dominant.description}</p>
-          <p className="mt-2 max-w-[42rem] text-sm text-neo-muted">
-            <span className="font-semibold text-neo-fg">{confidenceLabel}.</span> {confidenceMessage}
-          </p>
+          {confidence && (
+            <p className="mt-2 max-w-[42rem] text-sm text-neo-muted">
+              <span className="font-semibold text-neo-fg">{confidence.label}.</span> {confidence.message}
+            </p>
+          )}
           <div className="mt-4 flex flex-wrap gap-4">
-            {onBackToSelection && <NeumorphicButton className="px-7 text-[0.9375rem]" onClick={onBackToSelection}>Explore More Tests</NeumorphicButton>}
+            {onBackToSelection && <NeumorphicButton className="px-7 text-[0.9375rem]" onClick={onBackToSelection}>{backLabel ?? "Explore More Tests"}</NeumorphicButton>}
             <NeumorphicButton variant="secondary" className="px-7 text-[0.9375rem]" onClick={onRetry}>
               Retake Assessment
             </NeumorphicButton>

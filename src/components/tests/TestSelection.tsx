@@ -1,4 +1,4 @@
-import { ChevronDown, ListChecks } from "lucide-react";
+import { ChevronDown, ListChecks, UserRound } from "lucide-react";
 import { NeumorphicButton } from "@/components/ui/neumorphic-button";
 import { cn } from "@/lib/utils";
 
@@ -6,6 +6,7 @@ export type TestKey = "kids" | "adults" | "leadership";
 
 interface TestSelectionProps {
   onSelect: (test: TestKey) => void;
+  onOpenAccount: () => void;
   onSignOut: () => void;
 }
 
@@ -34,10 +35,15 @@ const TESTS: { key: TestKey; name: string; audience: string; count: number; deta
 ];
 
 /** Phones: all three tests as rows of one card, details on request. */
-const PhoneSelection = ({ onSelect, onSignOut }: TestSelectionProps) => (
+const PhoneSelection = ({ onSelect, onOpenAccount, onSignOut }: TestSelectionProps) => (
   <div className="md:hidden">
     <h1 className="text-[1.625rem] font-bold leading-tight tracking-tight text-tone-ink">Choose Your Test</h1>
     <p className="mt-1 text-[0.9375rem] text-neo-muted">Select a test to begin your assessment</p>
+
+    <NeumorphicButton variant="secondary" className="mt-4 w-full rounded-neo-btn text-[0.9375rem]" onClick={onOpenAccount}>
+      <UserRound className="h-4 w-4" aria-hidden="true" />
+      My account
+    </NeumorphicButton>
 
     <ul className="mt-4 divide-y divide-neo-fg/10 rounded-3xl px-4 neo-surface">
       {TESTS.map(({ key, name, audience, count, details }) => (
@@ -86,9 +92,9 @@ const PhoneSelection = ({ onSelect, onSignOut }: TestSelectionProps) => (
   </div>
 );
 
-export const TestSelection = ({ onSelect, onSignOut }: TestSelectionProps) => (
+export const TestSelection = ({ onSelect, onOpenAccount, onSignOut }: TestSelectionProps) => (
   <>
-    <PhoneSelection onSelect={onSelect} onSignOut={onSignOut} />
+    <PhoneSelection onSelect={onSelect} onOpenAccount={onOpenAccount} onSignOut={onSignOut} />
 
     <div className="mx-auto max-w-[64rem] text-neo-fg max-md:hidden">
       <div className="flex items-end justify-between gap-6">
@@ -96,13 +102,19 @@ export const TestSelection = ({ onSelect, onSignOut }: TestSelectionProps) => (
           <h1 className="text-[1.875rem] font-bold leading-tight tracking-tight text-tone-ink">Choose Your Test</h1>
           <p className="mt-0.5 text-neo-muted">Select a test to begin your assessment</p>
         </div>
-        <button
-          type="button"
-          onClick={onSignOut}
-          className="min-h-11 shrink-0 rounded-neo-inner px-2 text-sm font-medium text-neo-muted underline underline-offset-4 hover:text-neo-fg focus-visible:shadow-neo-focus focus-visible:outline-none"
-        >
-          Sign out
-        </button>
+        <div className="flex shrink-0 items-center gap-4">
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="min-h-11 rounded-neo-inner px-2 text-sm font-medium text-neo-muted underline underline-offset-4 hover:text-neo-fg focus-visible:shadow-neo-focus focus-visible:outline-none"
+          >
+            Sign out
+          </button>
+          <NeumorphicButton variant="secondary" className="px-6 text-[0.9375rem]" onClick={onOpenAccount}>
+            <UserRound className="h-4 w-4" aria-hidden="true" />
+            My account
+          </NeumorphicButton>
+        </div>
       </div>
 
       <ul className="mt-5 grid grid-cols-3 gap-6 md:max-lg:gap-4">

@@ -27,6 +27,9 @@ const BackLink = ({ children, onClick }: { children: string; onClick: () => void
 /** Grammar-test results from md up: the score stays beside the answers; the AI review is its own view. */
 export const DesktopTestResults = ({
   testData,
+  heading: title,
+  subtitle,
+  backLabel,
   userAnswers,
   allQuestions,
   score,
@@ -137,9 +140,9 @@ export const DesktopTestResults = ({
 
   return (
     <div className={page}>
-      {onBackToSelection && <BackLink onClick={onBackToSelection}>Back to Test Selection</BackLink>}
-      <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight text-tone-ink">Test Completed!</h1>
-      <p className="mt-0.5 text-neo-muted">{testData.title}</p>
+      {onBackToSelection && <BackLink onClick={onBackToSelection}>{backLabel ?? "Back to Test Selection"}</BackLink>}
+      <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight text-tone-ink">{title}</h1>
+      <p className="mt-0.5 text-neo-muted">{subtitle}</p>
 
       <div className={columns}>
         <section aria-label="Your score" className={cn(side, "rounded-xl p-5 neo-surface")}>
