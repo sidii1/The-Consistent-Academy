@@ -1,7 +1,6 @@
+import { useFlitIn } from "@/lib/clayMotion";
 import React from "react";
-import { motion } from "framer-motion";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { reveal } from "@/lib/device";
 import { CalendarCheck, ChevronDown, Mic2, Users, Trophy, Maximize2, X } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -202,53 +201,69 @@ const LevelList: React.FC = () => (
   </div>
 );
 
+/** md and up: the same five levels, fully written out. */
+const LevelRows: React.FC = () => (
+  <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 16 }}>
+    {LEVELS.map((l) => (
+      <li key={l.n} style={{ display: "grid", gridTemplateColumns: "2.25rem 1fr", padding: "14px 18px", borderRadius: 18, background: "var(--cc-surface-raised)", boxShadow: "var(--cc-neu-sm)" }}>
+        <span aria-hidden="true" style={{ color: l.color, fontSize: "1.6rem", fontWeight: 800, lineHeight: 1.1 }}>{l.n}</span>
+        <div>
+          <h4 style={{ color: "var(--cc-text)", fontSize: "1.1rem", fontWeight: 700, margin: 0 }}>
+            <span className="sr-only">Level {l.n}: </span>{l.name}
+            <span style={{ color: "var(--cc-accent-bright)", fontSize: "0.9rem", fontWeight: 600, marginLeft: 10 }}>{l.subtitle}</span>
+          </h4>
+          <p style={{ color: "var(--cc-text-muted)", fontSize: "0.92rem", lineHeight: 1.5, margin: "4px 0 6px" }}>{l.body}</p>
+          <p style={{ color: "var(--cc-text)", fontSize: "0.92rem", fontWeight: 600, margin: 0 }}>
+            <span style={{ color: l.color }}>Milestone: </span>{l.milestone}
+          </p>
+        </div>
+      </li>
+    ))}
+  </ol>
+);
+
 const CCJourney: React.FC = () => {
+  const flitRef = useFlitIn<HTMLElement>();
   const isMobile = useIsMobile();
   return (
-  <section id="cc-journey" className="cc-journey" style={{ padding: "72px 20px", maxWidth: 1100, margin: "0 auto" }}>
+  <section ref={flitRef} id="cc-journey" className="cc-journey" style={{ padding: "40px 20px", maxWidth: 1240, margin: "0 auto" }}>
     {/* Heading */}
-    <div className="cc-journey-head" style={{ textAlign: "center", marginBottom: 40 }}>
-      <span className="max-md:hidden" style={{ color: "var(--cc-accent-bright)", fontSize: "0.75rem", letterSpacing: "0.18em", textTransform: "uppercase", fontWeight: 700 }}>
-        The Journey
-      </span>
-      <h2 style={{ color: "var(--cc-text)", fontSize: "clamp(1.8rem, 4vw, 2.8rem)", fontWeight: 800, margin: "8px 0 0" }}>
+    <div className="cc-journey-head" style={{ marginBottom: 28 }}>
+      <h2 style={{ color: "var(--cc-text)", fontSize: "clamp(1.8rem, 3.2vw, 2.6rem)", fontWeight: 800, margin: 0 }}>
         The Consistent Communicator&apos;s Path
       </h2>
-      <p style={{ color: "var(--cc-text-muted)", maxWidth: 620, margin: "12px auto 0", fontSize: "0.95rem" }}>
+      <p style={{ color: "var(--cc-text-muted)", maxWidth: 620, margin: "8px 0 0", fontSize: "1.05rem" }}>
         Five levels, from your first spoken sentence to mentoring others at the summit.
       </p>
     </div>
 
-    {/* Path illustration — dark line-art, so it sits on a light "paper" well */}
-    <motion.div
-      className="cc-journey-map"
-      {...reveal({
-        initial: { opacity: 0, y: 24 },
-        whileInView: { opacity: 1, y: 0 },
-        viewport: { once: true },
-        transition: { duration: 0.6 },
-      })}
-      style={{
-        background: "#F1E6D8",
-        borderRadius: 28,
-        padding: "20px",
-        boxShadow: "var(--cc-neu-lg)",
-        marginBottom: 48,
-      }}
-    >
-      <PathIllustration />
-    </motion.div>
+    {/* lg+: the mountain beside the five levels it shows; stacked below that */}
+    <div className="cc-journey-grid">
+      {/* Path illustration — dark line-art, so it sits on a light "paper" well */}
+      <div
+        className="cc-journey-map"
+        style={{
+          background: "#F1E6D8",
+          borderRadius: 28,
+          padding: "20px",
+          boxShadow: "var(--cc-neu-lg)",
+        }}
+      >
+        <PathIllustration />
+      </div>
+
+      <div>
+        <h3 className="cc-journey-levels-title" style={{ color: "var(--cc-text)", fontSize: "1.4rem", fontWeight: 800, marginBottom: 8 }}>
+          Five Levels of Development
+        </h3>
+        {isMobile ? <LevelList /> : <LevelRows />}
+      </div>
+    </div>
 
     {/* Weekly offline meeting */}
-    <motion.div
-      {...reveal({
-        initial: { opacity: 0, y: 24 },
-        whileInView: { opacity: 1, y: 0 },
-        viewport: { once: true },
-        transition: { duration: 0.6 },
-      })}
+    <div
       className="cc-journey-meeting"
-      style={{ background: "var(--cc-surface-raised)", borderRadius: 24, padding: "28px", boxShadow: "var(--cc-neu-md)", marginBottom: 56 }}
+      style={{ background: "var(--cc-surface-raised)", borderRadius: 24, padding: "28px", boxShadow: "var(--cc-neu-md)", marginTop: 36 }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 18, flexWrap: "wrap" }}>
         <span className="max-md:!hidden" style={{ width: 44, height: 44, borderRadius: "50%", background: "var(--cc-surface-inset)", boxShadow: "var(--cc-neu-inset-sm)", display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--cc-accent-bright)" }}>
@@ -271,41 +286,7 @@ const CCJourney: React.FC = () => {
           </div>
         ))}
       </div>
-    </motion.div>
-
-    {/* Five levels */}
-    <h3 className="cc-journey-levels-title" style={{ color: "var(--cc-text)", fontSize: "1.4rem", fontWeight: 800, textAlign: "center", marginBottom: 24 }}>
-      Five Levels of Development
-    </h3>
-    {isMobile ? (
-      <LevelList />
-    ) : (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", gap: 20 }}>
-      {LEVELS.map((l, i) => (
-        <motion.div
-          key={l.n}
-          {...reveal({
-            initial: { opacity: 0, y: 24 },
-            whileInView: { opacity: 1, y: 0 },
-            viewport: { once: true, margin: "-40px" },
-            transition: { duration: 0.5, delay: (i % 3) * 0.08 },
-          })}
-          style={{ background: "var(--cc-surface-raised)", borderRadius: 22, padding: "22px 22px 20px", boxShadow: `var(--cc-neu-md), 0 -6px 18px -8px ${l.color}` }}
-        >
-          <div style={{ color: l.color, fontSize: "0.7rem", fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase" }}>
-            Level {l.n}
-          </div>
-          <h4 style={{ color: "var(--cc-text)", fontSize: "1.15rem", fontWeight: 800, margin: "4px 0 2px", textTransform: "uppercase" }}>{l.name}</h4>
-          <div style={{ color: "var(--cc-accent-bright)", fontSize: "0.82rem", fontWeight: 600, marginBottom: 10 }}>{l.subtitle}</div>
-          <p style={{ color: "var(--cc-text-muted)", fontSize: "0.85rem", lineHeight: 1.55, margin: "0 0 14px" }}>{l.body}</p>
-          <div style={{ background: "var(--cc-surface-inset)", boxShadow: "var(--cc-neu-inset-sm)", borderRadius: 12, padding: "9px 12px", color: "var(--cc-text)", fontSize: "0.82rem", fontWeight: 600 }}>
-            <span style={{ color: l.color }}>Milestone: </span>
-            {l.milestone}
-          </div>
-        </motion.div>
-      ))}
     </div>
-    )}
   </section>
   );
 };

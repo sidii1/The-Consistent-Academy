@@ -220,7 +220,7 @@ export const PhoneQuestionScreen = ({
         </div>
       </div>
 
-      <div key={index} className="min-h-0 flex-1 overflow-y-auto overscroll-contain animate-in fade-in-0 duration-200 motion-reduce:animate-none">
+      <div key={index} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="flex min-h-full flex-col px-5 pt-3 [@media(max-height:700px)]:pt-1.5">
           <div className="flex items-baseline justify-between gap-3 text-sm">
             <p className="min-w-0">

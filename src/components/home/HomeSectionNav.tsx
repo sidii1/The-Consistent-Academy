@@ -16,7 +16,7 @@ export const SECTIONS = [
 const MOBILE_SECTIONS = SECTIONS.filter((s) => s.id !== "home");
 
 export const HomeSectionNav = () => (
-  <SectionNav sections={SECTIONS} accentColor="#9C37FC" textColor="#6B7280" markerColor="#A3B1C6" />
+  <SectionNav sections={SECTIONS} offset={40} accentColor="#9C37FC" textColor="#6B7280" markerColor="#A3B1C6" />
 );
 
 export const HomeMobileSectionNav = () => (

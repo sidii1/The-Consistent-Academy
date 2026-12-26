@@ -1,10 +1,11 @@
+import { ClayMain } from "@/components/ui/clay-main";
 import React, { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { motion } from "framer-motion";
 import { ArrowLeft, User, CalendarDays } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
 import DOMPurify from 'dompurify';
 import { SEO } from "@/components/SEO";
 import { htmlToText, parseSpaced } from "@/lib/htmlText";
@@ -76,8 +77,8 @@ const BlogPost: React.FC = () => {
     return (
       <>
         <Navbar />
-        <div className="min-h-screen pt-24 px-6 max-md:px-5 max-md:pt-[4.5rem] bg-gradient-to-br from-background to-secondary/30">
-          <div className="max-w-3xl mx-auto text-center">
+        <div className="min-h-screen max-md:bg-gradient-to-br max-md:from-background max-md:to-secondary/30 md:bg-neo-base pt-28 px-4 max-md:px-5 max-md:pt-[4.5rem]">
+          <div className="mx-auto max-w-[78rem] max-md:text-center">
             <p className="text-muted-foreground">Loading blog post...</p>
           </div>
         </div>
@@ -89,11 +90,9 @@ const BlogPost: React.FC = () => {
     return (
       <>
         <Navbar />
-        <div className="min-h-screen pt-24 px-6 max-md:px-5 max-md:pt-[4.5rem] bg-gradient-to-br from-background to-secondary/30">
-          <div className="max-w-3xl mx-auto text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
+        <div className="min-h-screen max-md:bg-gradient-to-br max-md:from-background max-md:to-secondary/30 md:bg-neo-base pt-28 px-4 max-md:px-5 max-md:pt-[4.5rem]">
+          <div className="mx-auto max-w-[78rem] max-md:text-center">
+            <div
             >
               <h1 className="text-3xl max-md:text-[1.625rem] font-bold text-foreground mb-4 max-md:mb-2">
                 Blog not found
@@ -108,7 +107,7 @@ const BlogPost: React.FC = () => {
                 <ArrowLeft className="w-4 h-4" />
                 Back to Blog
               </Link>
-            </motion.div>
+            </div>
           </div>
         </div>
       </>
@@ -148,56 +147,58 @@ const BlogPost: React.FC = () => {
       image={blog.coverImageUrl}
     />
     <Navbar />
-    <main className="min-h-screen pt-24 px-6 max-md:px-5 max-md:pt-16 max-md:pb-9 bg-gradient-to-br from-background to-secondary/30">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="max-w-3xl mx-auto"
+    <ClayMain className="min-h-screen max-md:bg-gradient-to-br max-md:from-background max-md:to-secondary/30 md:bg-neo-base px-4 pb-16 pt-28 max-md:px-5 max-md:pt-16 max-md:pb-9">
+      <div
+        className="mx-auto max-w-[78rem]"
       >
-        <Link
-          to="/blog"
-          className="inline-flex items-center gap-2 min-h-11 text-primary font-semibold hover:underline mb-8 max-md:mb-1 max-md:text-[0.95rem] rounded-md focus-visible:outline-none focus-visible:shadow-neo-focus"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Blog
-        </Link>
+        {/* Desktop: title and details stay beside the text. Phones: one column, no card. */}
+        <article className="lg:grid lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] lg:items-start lg:gap-12">
+          <header className="lg:sticky lg:top-28">
+            <Link
+              to="/blog"
+              className="inline-flex items-center gap-2 min-h-11 text-primary-dark font-semibold hover:underline mb-1 text-[0.95rem] md:mb-3 rounded-md focus-visible:outline-none focus-visible:shadow-neo-focus"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Back to Blog
+            </Link>
+            <h1 className="text-2xl leading-tight font-bold text-foreground mb-2 md:mb-4 md:text-4xl md:leading-[1.15] md:tracking-tight md:text-tone-ink [overflow-wrap:anywhere]">
+              {blog.title}
+            </h1>
 
-        {/* Phones: no card around the article, so the text gets the full page width. */}
-        <article className="bg-card p-12 rounded-3xl shadow-neu-xl max-md:rounded-none max-md:bg-transparent max-md:p-0 max-md:shadow-none">
-          <h1 className="text-4xl max-md:text-2xl max-md:leading-tight font-bold text-foreground mb-4 max-md:mb-2">
-            {blog.title}
-          </h1>
-
-          <div className="flex flex-wrap items-center gap-6 max-md:gap-x-5 max-md:gap-y-1 text-sm text-muted-foreground mb-8 max-md:mb-4 border-b border-border pb-6 max-md:pb-3">
-            <div className="flex items-center gap-2">
-              <User className="w-4 h-4" />
-              {blog.author}
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted-foreground max-md:mb-4 max-md:border-b max-md:border-border max-md:pb-3 md:text-base">
+              <div className="flex items-center gap-2">
+                <User className="w-4 h-4" aria-hidden="true" />
+                {blog.author}
+              </div>
+              <div className="flex items-center gap-2">
+                <CalendarDays className="w-4 h-4" aria-hidden="true" />
+                {new Date(blog.createdAt).toLocaleDateString("en-US", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                })}
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <CalendarDays className="w-4 h-4" />
-              {new Date(blog.createdAt).toLocaleDateString("en-US", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })}
-            </div>
-          </div>
+          </header>
 
-          {blog.coverImageUrl && (
-            <img 
-              src={blog.coverImageUrl} 
-              alt={blog.title} 
-              className="w-full rounded-2xl object-cover max-h-[400px] shadow-md mb-8 max-md:mb-4 max-md:rounded-neo-btn"
+          <div className="md:rounded-neo-card md:p-10 md:neo-surface md:max-lg:mt-7 lg:p-12">
+            {blog.coverImageUrl && (
+              <img
+                src={blog.coverImageUrl}
+                alt={blog.title}
+                className="mb-4 max-h-[400px] w-full rounded-neo-btn object-cover max-md:shadow-md md:mb-8"
+              />
+            )}
+
+            <div
+              className="blog-content max-w-[42rem] text-foreground leading-relaxed md:text-[1.0625rem] md:[&>*:first-child]:mt-0 md:[&>*:last-child]:mb-0 max-md:[&_h1]:!text-xl max-md:[&_h2]:!text-lg max-md:[&_h3]:!text-base max-md:[&_li]:!leading-relaxed max-md:[&_p]:!mb-3 max-md:[&_p]:!leading-relaxed"
+              dangerouslySetInnerHTML={{ __html: articleHtml(blog.content) }}
             />
-          )}
-
-          <div
-            className="blog-content max-w-none text-foreground leading-relaxed max-md:[&_h1]:!text-xl max-md:[&_h2]:!text-lg max-md:[&_h3]:!text-base max-md:[&_li]:!leading-relaxed max-md:[&_p]:!mb-3 max-md:[&_p]:!leading-relaxed"
-            dangerouslySetInnerHTML={{ __html: articleHtml(blog.content) }}
-          />
+          </div>
         </article>
-      </motion.div>
-    </main>
+      </div>
+    </ClayMain>
+    <Footer />
     </>
   );
 };

@@ -1225,9 +1225,6 @@ export const AdminDashboard: React.FC = () => {
                         <motion.div
                           key={docItem.id}
                           layout
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: idx * 0.03 }}
                           onClick={() => setSelectedRecord(docItem)}
                           className="group p-5 rounded-2xl bg-secondary/5 border border-border hover:border-primary/30 hover:bg-secondary/10 transition-all cursor-pointer"
                         >

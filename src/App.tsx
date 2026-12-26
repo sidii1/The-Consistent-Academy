@@ -2,46 +2,70 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Suspense, lazy } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { AnimatePresence } from "framer-motion";
 import { HelmetProvider } from "react-helmet-async";
 
 
-import ScrollToTop from "@/components/app/ScrollToTop";
 import RouteTracker from "@/components/app/RouteTracker";
 import WhatsAppButton from "@/components/app/WhatsAppButton";
 import { SmoothScrolling } from "@/components/app/SmoothScrolling";
 
 import Index from "./pages/Index";
-const Courses = lazy(() => import("./pages/Courses"));
-const CourseDetail = lazy(() => import("./pages/CourseDetail"));
-const Careers = lazy(() => import("./pages/Careers"));
-const Contact = lazy(() => import("./pages/Contact"));
-const Tests = lazy(() => import("./pages/Tests"));
-const NotFound = lazy(() => import("./pages/NotFound"));
-const Login = lazy(() => import("./pages/Login"));
-const Blog = lazy(() => import("./pages/Blog"));
-const BlogPost = lazy(() => import("./pages/BlogPost"));
-const AdminBlogs = lazy(() => import("./pages/AdminBlogs"));
-const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 import AdminRoute from "@/components/app/AdminRoute";
-const ClubPage = lazy(() => import("./pages/club/ClubPage"));
-const LeadershipBentoForwardProgram = lazy(() => import("./pages/LeadershipBentoForwardProgram"));
-const Webinars = lazy(() => import("./pages/Webinars"));
-const Game = lazy(() => import("./pages/Game"));
-const PrivacyPolicy = lazy(() => import("./pages/legal/PrivacyPolicy"));
-const Terms = lazy(() => import("./pages/legal/Terms"));
-const RefundPolicy = lazy(() => import("./pages/legal/RefundPolicy"));
-const ShippingPolicy = lazy(() => import("./pages/legal/ShippingPolicy"));
+import { movePage } from "@/lib/pageMove";
+import {
+  AdminBlogs, AdminDashboard, Blog, BlogPost, Careers, ClubPage, Contact, CourseDetail, Courses, Game,
+  LeadershipBentoForwardProgram, Login, NotFound, PrivacyPolicy, RefundPolicy, ShippingPolicy, Terms, Tests,
+  Webinars, preloadPage,
+} from "@/components/app/pages";
 
 const queryClient = new QueryClient();
 
+/** Links fetch their page's code as soon as the pointer reaches them, so the click has nothing to wait for. */
+const preloadOnIntent = (e: PointerEvent) => {
+  const link = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+  if (link && link.origin === window.location.origin) void preloadPage(link.pathname);
+};
+
+/**
+ * Shows the page for the current URL. On a move to another page the old one stays until the new
+ * one's code is here; then they are swapped inside a page move, starting at the top.
+ */
 const AnimatedRoutes = () => {
-  const location = useLocation();
+  const target = useLocation();
+  const [shown, setShown] = useState(target);
+  // Same page, new query or state: nothing to transition.
+  const location = target.pathname === shown.pathname ? target : shown;
+
+  useEffect(() => {
+    window.history.scrollRestoration = "manual"; // every page opens at the top
+    document.addEventListener("pointerover", preloadOnIntent, { passive: true });
+    document.addEventListener("pointerdown", preloadOnIntent, { passive: true });
+    return () => {
+      document.removeEventListener("pointerover", preloadOnIntent);
+      document.removeEventListener("pointerdown", preloadOnIntent);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (target.pathname === shown.pathname) return;
+    let cancelled = false;
+    void preloadPage(target.pathname).then(() => {
+      if (cancelled) return;
+      movePage(shown.pathname, target.pathname, () => {
+        flushSync(() => setShown(target));
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        window.dispatchEvent(new Event("page-swapped"));
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [target, shown]);
 
   return (
-    <AnimatePresence mode="wait">
       <Suspense fallback={<div className="min-h-screen bg-neo-base" aria-busy="true" />}>
       <Routes location={location} key={location.pathname}>
         <Route path="/" element={<Index />} />
@@ -81,7 +105,6 @@ const AnimatedRoutes = () => {
         <Route path="*" element={<NotFound />} />
       </Routes>
       </Suspense>
-    </AnimatePresence>
   );
 };
 
@@ -93,8 +116,6 @@ const App = () => (
         <Sonner position="top-right" />
         <BrowserRouter>
           <SmoothScrolling>
-            {/* 🔥 This fixes the scroll bug */}
-            <ScrollToTop />
             <RouteTracker />
 
             <AnimatedRoutes />

@@ -1,6 +1,4 @@
-import { motion } from "framer-motion";
-import { reveal } from "@/lib/device";
-import { AnimatedHeading, AnimatedText } from "@/components/ui/animated-text";
+import { AnimatedHeading } from "@/components/ui/animated-text";
 import { PersonCard } from "@/components/mobile/PersonCard";
 import { TeamMember, toPerson } from "./TeamMemberCard";
 
@@ -164,7 +162,7 @@ export const eleTeamMembers: TeamMember[] = [
 
 export const ExperientialLearningExperts = () => {
   return (
-    <div id="experts" className="mt-20 relative scroll-mt-24">
+    <div id="experts" className="mt-14 relative scroll-mt-24">
       {/* Background decorative glow */}
       <div className="absolute inset-0 -z-10 overflow-visible pointer-events-none">
         <div className="absolute top-1/2 -left-20 w-72 h-72 bg-accent/10 rounded-full blur-3xl" />
@@ -172,45 +170,32 @@ export const ExperientialLearningExperts = () => {
       </div>
 
       {/* Section Header */}
-      <div className="text-center mb-10">
-        <motion.div
-          {...reveal({
-            initial: { opacity: 0, y: 20 },
-            whileInView: { opacity: 1, y: 0 },
-            viewport: { once: true },
-            transition: { duration: 0.6 },
-          }, "none")}
+      <div className="mb-6">
+        <div
         >
 
-          <AnimatedHeading delay={0.1} className="mb-4">
+          <AnimatedHeading className="mb-2">
             Experiential Learning <span className="text-gradient">Experts</span>
           </AnimatedHeading>
 
-          <AnimatedText
-            className="text-neo-muted text-base max-w-2xl mx-auto leading-relaxed"
-            delay={0.2}
+          <p
+            className="max-w-[80ch] text-neo-muted text-[1.0625rem] leading-relaxed"
           >
             Our dedicated team of facilitators crafting immersive, project-driven learning journeys that transform passive knowledge into real-world fluency and leadership confidence.
-          </AnimatedText>
-        </motion.div>
+          </p>
+        </div>
       </div>
 
-      {/* Every card shows photo, name, focus area and a bio preview; the
+      {/* Every card shows photo, name and focus area; the
           whole card opens the full profile in a dialog (click, Enter or Space). */}
-      <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+      <ul className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-4 lg:gap-5">
         {eleTeamMembers.map((member, index) => (
-          <motion.li
+          <li
             key={member.id}
             className="h-full"
-            {...reveal({
-              initial: { opacity: 0, y: 24 },
-              whileInView: { opacity: 1, y: 0 },
-              viewport: { once: true, margin: "-40px" },
-              transition: { duration: 0.5, delay: (index % 4) * 0.06, ease: [0.25, 0.46, 0.45, 0.94] },
-            })}
           >
-            <PersonCard person={toPerson(member)} layout="tile" presentation="dialog" />
-          </motion.li>
+            <PersonCard person={toPerson(member)} layout="row" presentation="dialog" className="h-full" />
+          </li>
         ))}
       </ul>
     </div>

@@ -398,15 +398,34 @@
   
   /* Text gradients */
   .text-gradient {
-    @apply bg-clip-text text-transparent;
-    background-image: var(--gradient-primary);
+    /* The accent word of a heading: one solid brand violet (the name is historical). */
+    color: hsl(var(--primary));
   }
-  /* Phones: one solid brand violet. At heading sizes this small the gradient only blurs the word. */
-  @media (max-width: 767px) {
-    .text-gradient {
-      background-image: none;
-      color: hsl(var(--primary));
-    }
+
+  /* A word pressed into the clay, filling with ink from the left (src/lib/clayMotion.ts moves
+     --ink from 0% to past 100%, then removes the class). --ink-color overrides the violet. */
+  .ink {
+    --ink: 0%;
+    color: transparent !important; /* the hero wordmark sets its colour inline */
+    background-image: linear-gradient(95deg,
+      var(--ink-color, hsl(var(--primary))) calc(var(--ink) - 10%), #CBD3DF var(--ink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    filter: drop-shadow(1px 1px 0.5px rgba(255,255,255,0.85)) drop-shadow(-1px -1px 0.5px rgb(163 177 198 / 0.7));
+  }
+
+  /* Hero photo edges; --veil runs 1 -> 0 as the picture spreads (spreadPhoto in clayMotion.ts). */
+  .photo-spread-x {
+    --v: calc(var(--veil, 0) * 90%);
+    -webkit-mask-image: linear-gradient(to right, transparent calc(14% + var(--v)), #000 calc(44% + var(--v))), linear-gradient(to bottom, #000 74%, transparent);
+    mask-image: linear-gradient(to right, transparent calc(14% + var(--v)), #000 calc(44% + var(--v))), linear-gradient(to bottom, #000 74%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+  .photo-spread-y {
+    --v: calc(var(--veil, 0) * 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(58% - var(--v)), transparent calc(97% - var(--v)));
+    mask-image: linear-gradient(to bottom, #000 calc(58% - var(--v)), transparent calc(97% - var(--v)));
   }
 
   .text-gradient-soft {
@@ -1360,10 +1379,6 @@
   to   { transform: scale(1);   opacity: 1; }
 }
 
-@keyframes cc-fade-in-up {
-  from { transform: translateY(20px); opacity: 0; }
-  to   { transform: translateY(0);    opacity: 1; }
-}
 
 @keyframes cc-glow-pulse-amber {
   0%, 100% { box-shadow: var(--cc-neu-sm), var(--cc-glow-amber-sm); }
@@ -1380,7 +1395,6 @@
 .cc-animate-pulse-ring    { animation: cc-pulse-ring 2.4s ease-out infinite; }
 .cc-animate-score         { animation: cc-score-count 0.4s ease-out forwards; }
 .cc-animate-node          { animation: cc-node-pop 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards; }
-.cc-animate-fade-up       { animation: cc-fade-in-up 0.6s ease-out forwards; }
 .cc-animate-glow-amber    { animation: cc-glow-pulse-amber 3s ease-in-out infinite; }
 .cc-animate-count         { animation: cc-count-up 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards; }
 
@@ -1461,6 +1475,21 @@
   }
 }
 
+/* Club landing page */
+.cc-journey-grid { display: grid; gap: 1.75rem; }
+@media (min-width: 1024px) {
+  .cc-journey-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 3rem;
+    align-items: start;
+  }
+  .cc-journey-map { position: sticky; top: 1.5rem; }
+}
+@media (min-width: 768px) {
+  .cc-hero { min-height: min(68vh, 36rem) !important; }
+  .cc-auth-section { min-height: 0 !important; }
+}
+
 /* Club landing page on phones: no full-screen hero, tighter sections */
 @media (max-width: 767px) {
   .cc-hero {
@@ -1481,14 +1510,18 @@
     line-height: 1.2;
     text-wrap: balance;
   }
-  .cc-journey-head p { margin-top: 0.375rem !important; }
+  .cc-journey-head p {
+    margin: 0.375rem auto 0 !important;
+    font-size: 0.95rem !important;
+  }
+  .cc-journey-grid { gap: 1.75rem; }
+  .cc-journey-head { text-align: center; }
   .cc-journey-map {
-    margin-bottom: 1rem !important;
     padding: 0.625rem !important;
     border-radius: 20px !important;
   }
   .cc-journey-meeting {
-    margin-bottom: 1.75rem !important;
+    margin-top: 1.75rem !important;
     padding: 1rem !important;
     border-radius: 20px !important;
   }
@@ -1505,6 +1538,7 @@
   .cc-journey-parts > div:last-child { padding-bottom: 0 !important; }
   .cc-journey-parts p { margin-top: 0.125rem !important; }
   .cc-journey-levels-title {
+    text-align: center;
     margin-bottom: 0.75rem !important;
     font-size: 1.2rem !important;
   }
@@ -1524,12 +1558,12 @@
       padding-left: 1rem;
       padding-right: 1rem;
     }
-    /* A container nested inside another (e.g. SectionWrapper > page container)
-       would double the gutter; the outer one already provides it. */
-    .container .container {
-      padding-left: 0;
-      padding-right: 0;
-    }
+  }
+  /* A container nested inside another (e.g. SectionWrapper > page container)
+     would double the gutter; the outer one already provides it. */
+  .container .container {
+    padding-left: 0;
+    padding-right: 0;
   }
 }
 
@@ -1682,7 +1716,71 @@ body[data-intro-playing="true"] [data-intro] {
   visibility: hidden;
 }
 
-/* Phones: names use the site font instead of falling back to a system one. */
-@media (max-width: 767px) {
-  .font-display { font-family: 'Fredoka', sans-serif; }
+/* Cards fly in from beyond the sides of the screen; that must never make the page scroll sideways. */
+html { overflow-x: hidden; }
+
+/* md+: jumps to a section stop below the fixed navbar instead of under it. */
+@media (min-width: 768px) {
+  html { scroll-padding-top: 2.5rem; }
 }
+
+/* ═══════════════════════════════════════════════════════════
+   Page moves (src/lib/pageMove.ts)
+   The new page is uncovered over the old one by a wide, soft edge. The header, its pressed
+   well and the WhatsApp button are separate layers: they stay, and the well slides.
+   ═══════════════════════════════════════════════════════════ */
+
+/* Every page keeps its scrollbar, so the header never jumps sideways between long and short ones. */
+@media (min-width: 768px) {
+  body { min-height: calc(100vh + 1px); }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+::view-transition-new(root) {
+  /* 2.5 screens wide: solid, a half-screen soft edge, empty. Sliding it uncovers the page. */
+  -webkit-mask: linear-gradient(to left, #000 40%, transparent 60%) 0 0 / 250% 100% no-repeat;
+  mask: linear-gradient(to left, #000 40%, transparent 60%) 0 0 / 250% 100% no-repeat;
+  animation: page-from-right 700ms cubic-bezier(0.5, 0, 0.2, 1) both;
+}
+html[data-page-move="prev"]::view-transition-new(root) {
+  -webkit-mask-image: linear-gradient(to right, #000 40%, transparent 60%);
+  mask-image: linear-gradient(to right, #000 40%, transparent 60%);
+  animation-name: page-from-left;
+}
+@keyframes page-from-right {
+  from { -webkit-mask-position: 0% 0; mask-position: 0% 0; }
+  to { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+}
+@keyframes page-from-left {
+  from { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+  to { -webkit-mask-position: 0% 0; mask-position: 0% 0; }
+}
+/* The old header holds until the new page is mostly there, so nothing shows through its text. */
+::view-transition-old(site-header),
+::view-transition-new(site-header) {
+  animation-duration: 260ms;
+  animation-delay: 300ms;
+}
+::view-transition-group(site-header),
+::view-transition-group(nav-well) {
+  animation-duration: 500ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.1, 1);
+}
+/* The clicked item is still hovered. Flatten its raised shape before the header is captured, or
+   the well would slide across it and both would show. */
+html[data-page-move] header nav button {
+  background: transparent !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+::view-transition-old(nav-well) { display: none; }
+::view-transition-new(nav-well) { animation: none; height: 100%; object-fit: fill; }
+@media (max-width: 767px) {
+  ::view-transition-new(root) { animation-duration: 520ms; }
+}
+/* The club has no header and its own full-screen opening. */
+html[data-page-move="club"] :is(nav, a, span) { view-transition-name: none !important; }

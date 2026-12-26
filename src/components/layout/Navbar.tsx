@@ -4,6 +4,8 @@ import { TECH_PARTNER_ID, TechPartnerCredit } from "@/components/home/TechPartne
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { NeumorphicButton } from "@/components/ui/neumorphic-button";
+import { preloadPage } from "@/components/app/pages";
+import { pageMoveDelay } from "@/lib/pageMove";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -76,9 +78,11 @@ export const Navbar = () => {
 
   useEffect(() => {
     setIsMobileMenuOpen(false);
-  }, [location]);
+  }, [location.key]); // the object itself is new on every render of the routes
 
   const handleNavClick = (item: NavItem) => {
+    // Moving to another page: the open phone menu stays until that page takes its place.
+    const leaving = item.path ? item.path !== location.pathname : location.pathname !== "/";
     if (item.path) {
       navigate(item.path);
     } else if (item.sectionId) {
@@ -95,22 +99,22 @@ export const Navbar = () => {
         }
       }
     }
-    setIsMobileMenuOpen(false);
+    if (!leaving) setIsMobileMenuOpen(false);
   };
 
   // Handle scroll to section when navigating from another page
+  const scrollTo: string | undefined = location.state?.scrollTo;
   useEffect(() => {
-    if (location.state?.scrollTo && location.pathname === "/") {
-      const element = document.getElementById(location.state.scrollTo);
-      if (element) {
-        setTimeout(() => {
-          element.scrollIntoView({ behavior: "smooth" });
-        }, 100);
-      }
+    if (scrollTo && location.pathname === "/") {
+      const id = scrollTo;
+      // Look the section up late: a lazy one replaces its placeholder just after the page mounts.
+      setTimeout(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+      }, 100 + pageMoveDelay() * 1000 + 300);
       // Clear the state
       window.history.replaceState({}, document.title);
     }
-  }, [location]);
+  }, [location.key, location.pathname, scrollTo]);
 
   const isActive = (item: NavItem) => {
     if (item.path) {
@@ -124,22 +128,21 @@ export const Navbar = () => {
 
   return (
     <>
-      <motion.header
+      <header
         data-intro="navbar"
         className={cn(
           "fixed top-0 left-0 right-0 z-50 transition-all duration-500 max-md:py-0",
-          isScrolled ? "py-3 max-md:bg-neo-base max-md:shadow-neo-bar" : "py-5"
+          isScrolled ? "py-2.5 max-md:bg-neo-base max-md:shadow-neo-bar" : "py-5"
         )}
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
       >
-        <div className="container mx-auto px-4 pl-[15px] md:pl-[15px] lg:pl-4 lg:max-w-6xl xl:max-w-7xl">
+        <div className="container mx-auto px-4">
           <motion.nav
             className={cn(
               // Phones: one 56px bar, no floating card. The section chips (MobileSectionNav)
               // sit inside this same bar and replace the logo once the page has scrolled.
-              "md:rounded-neo-card md:px-6 md:py-4 max-md:flex max-md:h-14 max-md:items-center max-md:[&>div]:w-full transition-all duration-500",
+              // It is also the layer that stays put on a page move: the bar itself, not the padding
+              // around it, so its text lines up between a scrolled page and a new one.
+              "[view-transition-name:site-header] md:rounded-3xl md:px-5 md:py-2.5 max-md:flex max-md:h-14 max-md:items-center max-md:[&>div]:w-full transition-all duration-500",
               isScrolled
                 ? "md:neo-surface"
                 : "bg-transparent"
@@ -171,15 +174,20 @@ export const Navbar = () => {
                     <motion.button
                       key={item.name}
                       onClick={() => handleNavClick(item)}
+                      onPointerEnter={() => item.path && void preloadPage(item.path)}
                       className={cn(
-                        "px-3 xl:px-4 py-2.5 rounded-neo-btn text-sm font-medium whitespace-nowrap transition-all duration-300 ease-out",
+                        "relative px-3 xl:px-4 py-2.5 rounded-neo-btn text-sm font-medium whitespace-nowrap transition-all duration-300 ease-out",
                         isActive(item)
-                          ? "neo-inset text-primary-dark"
+                          ? "text-primary-dark"
                           : "text-neo-muted hover:text-neo-fg hover:neo-surface-sm active:neo-inset-sm"
                       )}
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
                     >
+                      {/* The pressed well is its own layer, so it can slide to the next item on a page move. */}
+                      {isActive(item) && (
+                        <span aria-hidden="true" className="absolute inset-0 rounded-neo-btn shadow-neo-inset [view-transition-name:nav-well]" />
+                      )}
                       {item.name}
                     </motion.button>
                   );
@@ -219,7 +227,7 @@ export const Navbar = () => {
             </div>
           </motion.nav>
         </div>
-      </motion.header>
+      </header>
 
       {/* Mobile Menu */}
       <AnimatePresence>
@@ -236,22 +244,13 @@ export const Navbar = () => {
               onClick={() => setIsMobileMenuOpen(false)}
             />
             {/* Panel — extruded surface */}
-            <motion.div
+            <div
               id="mobile-menu"
               className="absolute top-24 left-4 right-4 rounded-neo-card neo-surface p-6 max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain max-md:top-16 max-md:p-3 max-md:max-h-[calc(100dvh-5rem)]"
-              initial={{ opacity: 0, y: -20, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -20, scale: 0.95 }}
-              transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
             >
               <div className="flex flex-col gap-2 max-md:grid max-md:grid-cols-2 max-md:gap-1.5">
                 {navLinks.map((item, index) => (
-                  <motion.div
-                    key={item.name}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.05 }}
-                  >
+                  <div key={item.name}>
                     <button
                       onClick={() => handleNavClick(item)}
                       className={cn(
@@ -266,23 +265,20 @@ export const Navbar = () => {
                         <span className="block text-[11px] font-bold tracking-wide text-primary-dark">{item.tooltip}</span>
                       )}
                     </button>
-                  </motion.div>
+                  </div>
                 ))}
-                <motion.div
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: navLinks.length * 0.05 }}
+                <div
                   className="mt-4 max-md:col-span-2 max-md:mt-2"
                 >
                   <NeumorphicButton to="/contact" variant="primary" className="w-full">
                     Enroll Now
                   </NeumorphicButton>
-                </motion.div>
+                </div>
                 <div className="mt-4 max-md:col-span-2 max-md:mt-2">
                   <TechPartnerCredit onSelect={() => handleNavClick({ name: "Tech partner", sectionId: TECH_PARTNER_ID })} />
                 </div>
               </div>
-            </motion.div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -1,7 +1,6 @@
-import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { ReactNode } from "react";
-import { reveal } from "@/lib/device";
+import { useFlitIn } from "@/lib/clayMotion";
 
 interface SectionWrapperProps {
   children: ReactNode;
@@ -23,28 +22,20 @@ export const SectionWrapper = ({
     purple: "bg-section-purple rounded-[3rem] p-8 md:p-12 mx-4 md:mx-8 max-sm:mx-0 max-sm:px-4 max-sm:rounded-[2rem]",
   };
 
+  const ref = useFlitIn<HTMLElement>();
   return (
-    <motion.section
+    <section
+      ref={ref}
       id={id}
       className={cn(
         "py-9 md:py-14 relative overflow-visible",
         variants[variant],
         className
       )}
-      {...reveal(
-        {
-          initial: { opacity: 0, y: 20 },
-          whileInView: { opacity: 1, y: 0 },
-          viewport: { once: true, margin: "-100px" },
-          transition: { duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] },
-        },
-        // Children already animate themselves; skip the extra wrapper fade on mobile.
-        "none",
-      )}
     >
       <div className={cn("container mx-auto px-4 max-sm:px-5", variant !== "default" && "max-sm:px-0")}>
         {children}
       </div>
-    </motion.section>
+    </section>
   );
 };

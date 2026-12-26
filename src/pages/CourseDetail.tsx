@@ -1,3 +1,4 @@
+import { ClayMain } from "@/components/ui/clay-main";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Info, Users } from "lucide-react";
@@ -16,8 +17,39 @@ import { DetailSection } from "@/components/courses/detail/DetailSection";
 import { courses, kidsCourses } from "@/data/courses";
 import { courseFaqs } from "@/data/faqs";
 import { courseEntries, courseJsonLd } from "@/seo/site";
+import { cn } from "@/lib/utils";
 import { formatINR } from "@/shared/pricing";
 import NotFound from "./NotFound";
+
+/** md+ split used by the hero and the overview, so the photo and the facts card share one column. */
+const SPLIT = "md:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_20.75rem]";
+
+const FACT = /(₹[\d,]+)|(\d{1,2}:\d{2}\s*–\s*\d{1,2}:\d{2}\s*[ap]m|\d+\s*hours?)/i;
+
+/** One "Good to know" line: only its fee or its time is coloured, everything else stays neutral. */
+const HighlightItem = ({ text }: { text: string }) => {
+  const m = FACT.exec(text);
+  const isPrice = !!m?.[1];
+  return (
+    <li className="flex items-start gap-2 leading-snug">
+      <span
+        aria-hidden="true"
+        className={cn("mt-[0.4rem] h-1.5 w-1.5 shrink-0 rounded-full", !m ? "bg-tone-learn" : isPrice ? "bg-tone-price" : "bg-tone-when")}
+      />
+      <span>
+        {m ? (
+          <>
+            {text.slice(0, m.index)}
+            <span className={cn("font-semibold", isPrice ? "text-tone-price" : "text-tone-when")}>{m[0]}</span>
+            {text.slice(m.index + m[0].length)}
+          </>
+        ) : (
+          text
+        )}
+      </span>
+    </li>
+  );
+};
 
 /** One page per course so each can rank and be linked to on its own. */
 const CourseDetail = () => {
@@ -80,6 +112,10 @@ const CourseDetail = () => {
     duration: entry.duration,
     audience: audienceText,
   });
+  const hasFacts = !!audienceText || !!pro?.highlights?.length;
+  // md+: a long "good to know" list gets its own full-width row instead of towering over the overview.
+  const wideFacts = (pro?.highlights?.length ?? 0) > 4;
+  const factsBeside = hasFacts && !wideFacts;
   const price = formatINR(entry.price);
   const enroll = () => setPayOpen(true);
 
@@ -94,30 +130,26 @@ const CourseDetail = () => {
       />
       <Navbar />
       <MobileSectionNav sections={sections} />
-      <main>
+      <ClayMain>
         {/* TOP SPACING: the gap between the fixed navbar and the course title is this pt-… (phones / md+). */}
-        <section id="overview" className="pt-16 md:pt-28 pb-2 max-md:pb-0 scroll-mt-28">
+        <section id="overview" className="pt-16 md:pt-24 pb-2 max-md:pb-0 scroll-mt-28">
           <div className="container mx-auto px-4 max-md:px-5">
-            <div className="relative mx-auto max-w-5xl">
-              {/* BACK BUTTON POSITION: from 1340px wide it sits in the empty left margin
-                  (xl-ish: min-[1340px]:right-full = just left of the content column, mr-6 = gap to it,
-                  sticky top-28 = how far below the navbar it stays while scrolling).
-                  Narrower screens: inline above the title. */}
-              <div className="mb-1 max-md:mb-0 min-[1340px]:absolute min-[1340px]:inset-y-0 min-[1340px]:right-full min-[1340px]:mr-6 min-[1340px]:mb-0">
+            <div>
+              <div className="mb-1 max-md:mb-0">
                 <Link
                   to="/courses"
-                  className="-ml-3 inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-neo-btn px-3 text-base max-md:text-[0.95rem] font-semibold text-neo-accent-deep hover:underline active:shadow-neo-inset-sm focus-visible:outline-none focus-visible:shadow-neo-focus min-[1340px]:sticky min-[1340px]:top-28 min-[1340px]:ml-0"
+                  className="-ml-3 inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-neo-btn px-3 text-base max-md:text-[0.95rem] font-semibold text-neo-accent-deep hover:underline active:shadow-neo-inset-sm focus-visible:outline-none focus-visible:shadow-neo-focus"
                 >
                   <ArrowLeft size={18} aria-hidden="true" /> All courses
                 </Link>
               </div>
 
-              <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18.5rem] lg:gap-10">
+              <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_19.5rem] xl:gap-10">
                 <div className="min-w-0">
-                  {/* Hero: text beside the photo on tablets; on lg+ the photo and CTA move to the side card. */}
-                  <div className="md:grid md:grid-cols-5 md:gap-8 md:items-center lg:block">
-                    <div className="md:col-span-3">
-                      <h1 className="text-[1.625rem] md:text-4xl font-bold text-neo-fg leading-tight">{entry.title}</h1>
+                  {/* md+: title, tagline and facts beside the photo. From lg the enrol button moves to the side card. */}
+                  <div className={cn("md:grid md:items-center md:gap-8", SPLIT)}>
+                    <div>
+                      <h1 className="text-[1.625rem] md:text-[2rem] xl:text-[2.5rem] font-bold text-tone-ink leading-tight md:leading-[1.1] md:tracking-tight md:text-balance">{entry.title}</h1>
                       {entry.subtitle && <p className="text-lg max-md:text-base text-primary-dark mt-2 max-md:mt-1 leading-snug">{entry.subtitle}</p>}
                       <p className="text-neo-muted mt-3 leading-relaxed max-md:mt-2 max-md:text-[0.95rem] max-md:leading-normal">{entry.description}</p>
                       <div className="mt-4 max-md:mt-3">
@@ -132,55 +164,60 @@ const CourseDetail = () => {
                         </Link>
                       </div>
                     </div>
-                    <div className="mt-5 md:mt-0 md:col-span-2 lg:hidden">
-                      {/* No frame and no crop: the photo keeps its own aspect ratio. */}
+                    <div className="mt-5 md:mt-0 md:neo-frame md:neo-surface md:[--frame-pad:8px] md:[--frame-r:24px]">
+                      {/* Phones: uncropped. md+: 3:2, at most 332px wide, so even the smallest course photo (500px) stays sharp. */}
                       <img
                         src={entry.image}
                         alt={entry.title}
-                        className="mx-auto block h-auto w-auto max-w-full max-h-56 md:max-h-[22rem] rounded-neo-inner max-md:rounded-neo-btn"
+                        className="mx-auto block h-auto w-auto max-w-full max-h-56 md:max-h-none md:w-full md:aspect-[3/2] md:object-cover max-md:rounded-neo-btn"
                         decoding="async"
                       />
                     </div>
                   </div>
 
-                  {(overview || pro?.promise) && (
-                    <DetailSection title="About this course">
-                      {overview && <p className="text-neo-fg/85 leading-relaxed max-md:text-[0.95rem] max-md:leading-normal">{overview}</p>}
-                      {pro?.promise && (
-                        <blockquote className="mt-4 border-l-4 border-neo-accent pl-4 text-neo-fg italic leading-relaxed max-md:mt-3 max-md:border-l-[3px] max-md:pl-3 max-md:text-[0.95rem] max-md:leading-normal">
-                          {pro.promise}
-                        </blockquote>
-                      )}
-                    </DetailSection>
-                  )}
+                  {/* md+: "who it's for" and "good to know" sit beside the overview, on the photo's column. */}
+                  <div className={cn("md:mt-10 md:gap-8", factsBeside && "md:grid md:items-start", factsBeside && SPLIT)}>
+                    {(overview || pro?.promise) && (
+                      <DetailSection title="About this course" className="md:mt-0">
+                        {overview && <p className="max-w-[42rem] text-neo-fg/85 leading-relaxed max-md:text-[0.95rem] max-md:leading-normal">{overview}</p>}
+                        {pro?.promise && (
+                          <blockquote className="mt-4 border-l-4 border-neo-accent pl-4 text-neo-fg leading-relaxed md:border-l-0 md:pl-0 md:font-semibold md:text-tone-ink max-md:italic max-md:mt-3 max-md:border-l-[3px] max-md:pl-3 max-md:text-[0.95rem] max-md:leading-normal">
+                            {pro.promise}
+                          </blockquote>
+                        )}
+                      </DetailSection>
+                    )}
 
-                  {(audienceText || (pro?.highlights && pro.highlights.length > 0)) && (
-                    <div className="mt-6 grid gap-4 md:grid-cols-2 max-md:mt-5 max-md:gap-0 max-md:divide-y max-md:divide-neo-fg/10 max-md:rounded-3xl max-md:neo-surface max-md:px-4">
-                      {audienceText && (
-                        <div className="rounded-neo-btn p-5 md:neo-surface-sm max-md:rounded-none max-md:px-0 max-md:py-3.5">
-                          <h2 className="flex items-center gap-2 text-lg max-md:text-base font-bold text-neo-fg">
-                            <Users size={18} className="text-neo-accent max-md:hidden" aria-hidden="true" /> Who it&apos;s for
-                          </h2>
-                          <p className="mt-2 text-sm text-neo-muted leading-relaxed max-md:mt-1 max-md:leading-normal">{audienceText}</p>
-                        </div>
-                      )}
-                      {pro?.highlights && pro.highlights.length > 0 && (
-                        <div className="rounded-neo-btn p-5 md:neo-surface-sm max-md:rounded-none max-md:px-0 max-md:py-3.5">
-                          <h2 className="flex items-center gap-2 text-lg max-md:text-base font-bold text-neo-fg">
-                            <Info size={18} className="text-neo-accent max-md:hidden" aria-hidden="true" /> Good to know
-                          </h2>
-                          <ul className="mt-2 space-y-1.5 text-sm text-neo-muted max-md:mt-1.5 max-md:space-y-1">
-                            {pro.highlights.map((h) => (
-                              <li key={h} className="flex items-start gap-2 leading-snug">
-                                <span aria-hidden="true" className="mt-[0.4rem] h-1.5 w-1.5 shrink-0 rounded-full bg-neo-accent-soft" />
-                                <span>{h}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                    </div>
-                  )}
+                    {hasFacts && (
+                      <div
+                        className={cn(
+                          "grid max-md:mt-5 divide-y divide-neo-fg/10 rounded-3xl neo-surface px-4 md:rounded-xl md:px-5",
+                          wideFacts && "md:mt-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:divide-x md:divide-y-0 md:px-0 md:[&>div]:px-6",
+                        )}
+                      >
+                        {audienceText && (
+                          <div className="py-3.5 md:py-4">
+                            <h2 className="flex items-center gap-2 text-base md:text-lg font-bold text-tone-who">
+                              <Users size={18} aria-hidden="true" /> Who it&apos;s for
+                            </h2>
+                            <p className="mt-2 text-sm text-neo-muted leading-relaxed max-md:mt-1 max-md:leading-normal">{audienceText}</p>
+                          </div>
+                        )}
+                        {pro?.highlights && pro.highlights.length > 0 && (
+                          <div className="py-3.5 md:py-4">
+                            <h2 className="flex items-center gap-2 text-base md:text-lg font-bold text-tone-ink">
+                              <Info size={18} className="text-neo-accent" aria-hidden="true" /> Good to know
+                            </h2>
+                            <ul className={cn("mt-1.5 md:mt-2 grid gap-1 md:gap-1.5 text-sm text-neo-muted", wideFacts && "md:grid-cols-2 md:gap-x-6")}>
+                              {pro.highlights.map((h) => (
+                                <HighlightItem key={h} text={h} />
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
 
                   {hasLearn && (
                     <DetailSection id="learn" title="What you'll learn">
@@ -189,7 +226,12 @@ const CourseDetail = () => {
                   )}
 
                   {pro && hasModules && (
-                    <DetailSection id="modules" title="Course modules" intro={`${pro.modules} modules · ${pro.hours}`}>
+                    <DetailSection id="modules" title="Course modules" intro={
+                        <>
+                          <span className="font-medium text-tone-learn">{pro.modules} modules</span> ·{" "}
+                          <span className="font-medium text-tone-when">{pro.hours}</span>
+                        </>
+                      }>
                       <CourseModules modules={pro.moduleDetails} />
                     </DetailSection>
                   )}
@@ -198,8 +240,6 @@ const CourseDetail = () => {
                 <aside className="hidden lg:block" aria-label="Enrol">
                   <div className="sticky top-28">
                     <CourseSummaryCard
-                      title={entry.title}
-                      image={entry.image}
                       price={price}
                       duration={entry.duration}
                       modules={pro?.modules}
@@ -216,15 +256,15 @@ const CourseDetail = () => {
         <div id="faq" className="scroll-mt-12 md:scroll-mt-28">
           <FAQ items={faqs} className="pt-7 md:pt-12" />
         </div>
-      </main>
+      </ClayMain>
       <Footer />
 
       {showStickyCta && (
         <div className="md:hidden fixed inset-x-0 bottom-0 z-30 neo-surface rounded-t-3xl px-5 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-lg font-bold text-neo-fg leading-tight">{price}</p>
-              <p className="text-sm text-neo-muted truncate">{entry.duration}</p>
+              <p className="text-lg font-bold text-tone-price leading-tight">{price}</p>
+              <p className="text-sm font-medium text-tone-when truncate">{entry.duration}</p>
             </div>
             <NeumorphicButton className="rounded-neo-btn min-h-12 shrink-0 px-6" onClick={enroll}>
               Enroll Now <ArrowRight size={18} aria-hidden="true" />

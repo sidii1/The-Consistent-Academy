@@ -25,7 +25,12 @@ export const SmoothScrolling = ({ children }: { children: React.ReactNode }) => 
 
     requestAnimationFrame(raf);
 
+    // A new page starts at the top, even if the last one was still gliding.
+    const toTop = () => lenis.scrollTo(0, { immediate: true, force: true });
+    window.addEventListener("page-swapped", toTop);
+
     return () => {
+      window.removeEventListener("page-swapped", toTop);
       lenis.destroy();
     };
   }, []);

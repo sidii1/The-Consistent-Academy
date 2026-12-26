@@ -1,19 +1,17 @@
+import { FlitGroup } from "@/components/ui/flit-group";
+import { AnimatedHeading } from "@/components/ui/animated-text";
+import { ClayMain } from "@/components/ui/clay-main";
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import {
-  User,
-  CalendarDays,
+  ArrowRight,
   PenSquare,
   LogIn,
   LogOut,
   Shield,
   X,
   Search,
-  Clock,
   ImagePlus,
   Loader2,
-  AlertTriangle,
-  BookOpen,
 } from "lucide-react";
 import RichTextEditor from "@/components/ui/rich-text-editor";
 import imageCompression from "browser-image-compression";
@@ -32,8 +30,7 @@ import {
   type DocumentData,
 } from "firebase/firestore";
 import { db, auth } from "@/lib/firebase";
-import { uploadToCloudinary } from "@/lib/utils";
-import { reveal } from "@/lib/device";
+import { cn, uploadToCloudinary } from "@/lib/utils";
 import { useNavigate, Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Navbar } from "@/components/layout/Navbar";
@@ -80,7 +77,7 @@ const fieldClass =
   "w-full px-5 py-3 rounded-neo-btn bg-neo-base neo-inset text-neo-fg placeholder:text-neo-placeholder outline-none transition-shadow focus-visible:shadow-neo-focus";
 
 /** Phones: the header actions share one row instead of stacking. */
-const ACTION_PHONE = "max-md:flex-1 max-md:px-3 max-sm:px-3 max-md:text-[0.95rem] max-md:whitespace-nowrap";
+const ACTION_PHONE = "md:px-6 max-md:flex-1 max-md:px-3 max-sm:px-3 max-md:text-[0.95rem] max-md:whitespace-nowrap";
 
 const Blog: React.FC = () => {
   const [user, setUser] = useState<FirebaseUser | null>(null);
@@ -322,6 +319,21 @@ const Blog: React.FC = () => {
     }
   };
 
+  const hasPosts = !isLoading && !isError && blogs.length > 0;
+  const searchField = (className: string) => (
+    <div className={cn("relative", className)}>
+      <Search className="absolute left-5 max-md:left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-neo-muted pointer-events-none" aria-hidden="true" />
+      <input
+        type="search"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        placeholder="Search blogs by title, author or topic"
+        aria-label="Search blogs"
+        className={`${fieldClass} rounded-full max-md:py-2.5 max-md:pl-10 max-md:pr-3 max-md:placeholder:text-sm md:h-11 md:pl-12 md:pr-4 md:text-[0.9375rem]`}
+      />
+    </div>
+  );
+
   return (
     <>
       <SEO
@@ -329,26 +341,24 @@ const Blog: React.FC = () => {
       />
       <Navbar />
       <div className="min-h-screen bg-neo-base overflow-x-hidden">
-        <main className="pt-28 pb-16 px-6 max-md:px-5 max-md:pt-[4.5rem] max-md:pb-9">
-          <div className="max-w-6xl mx-auto">
+        <ClayMain className="pt-28 pb-16 px-4 max-md:px-5 max-md:pt-[4.5rem] max-md:pb-9">
+          <div className="max-w-[78rem] mx-auto">
+            <div className="md:mb-8 md:flex md:flex-wrap md:items-end md:justify-between md:gap-x-8 md:gap-y-5">
             {/* Header */}
-            <motion.header
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
-              className="text-center mb-10 max-md:mb-4 max-md:text-left"
+            <header
+              className="max-md:mb-4"
             >
-              <p className="text-primary-dark text-sm uppercase tracking-widest font-semibold mb-3 max-md:hidden">Community</p>
-              <h1 className="text-[1.625rem] max-md:leading-tight md:text-5xl lg:text-6xl font-bold tracking-tight text-neo-fg mb-4 max-md:mb-1.5">
-                Community <span className="text-primary-dark">Blogs</span>
-              </h1>
-              <p className="text-neo-muted max-w-xl mx-auto max-md:text-[0.95rem] max-md:leading-normal">
-                Share insights, stories and learning experiences<span className="max-md:hidden"> ✨</span>
+              <AnimatedHeading as="h1" className="mb-1.5 text-neo-fg">
+                Community <span className="text-gradient">Blogs</span>
+              </AnimatedHeading>
+              <p className="text-neo-muted md:text-lg max-md:text-[0.95rem] max-md:leading-normal">
+                Share insights, stories and learning experiences
               </p>
-            </motion.header>
+            </header>
 
             {/* Actions */}
-            <div className="flex flex-wrap items-center justify-center gap-4 mb-10 max-md:mb-4 max-md:gap-3">
+            <div className="flex flex-wrap items-center gap-4 max-md:mb-4 max-md:justify-center max-md:gap-3">
+              {hasPosts && searchField("max-md:hidden w-[22rem]")}
               <NeumorphicButton variant="primary" onClick={openForm} className={ACTION_PHONE}>
                 <PenSquare className="w-5 h-5 max-md:hidden" />
                 Write a Blog
@@ -359,7 +369,7 @@ const Blog: React.FC = () => {
                   {isAdmin && (
                     <Link
                       to="/admin/blogs"
-                      className="inline-flex items-center justify-center gap-2.5 h-11 px-9 max-md:flex-1 max-md:px-3 max-md:text-[0.95rem] max-md:whitespace-nowrap rounded-neo-btn neo-surface font-semibold text-neo-accent-deep transition-[box-shadow,transform] duration-200 hover:shadow-neo-lifted hover:-translate-y-0.5 active:neo-inset focus-visible:outline-none focus-visible:shadow-neo-focus"
+                      className="inline-flex items-center justify-center gap-2.5 h-11 px-6 max-md:flex-1 max-md:px-3 max-md:text-[0.95rem] max-md:whitespace-nowrap rounded-neo-btn neo-surface font-semibold text-neo-accent-deep transition-[box-shadow,transform] duration-200 hover:shadow-neo-lifted hover:-translate-y-0.5 active:neo-inset focus-visible:outline-none focus-visible:shadow-neo-focus"
                     >
                       <Shield className="w-5 h-5 max-md:hidden" />
                       Admin Dashboard
@@ -377,22 +387,20 @@ const Blog: React.FC = () => {
                 </NeumorphicButton>
               )}
             </div>
+            </div>
 
             {/* Submission form */}
-            <AnimatePresence>
+            
               {showForm && (
-                <motion.form
+                <form
                   ref={formRef}
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
                   onSubmit={handleSubmit}
                   noValidate
                   aria-label="Submit your blog"
-                  className="max-w-3xl mx-auto neo-surface rounded-neo-card p-8 mb-12 space-y-6 scroll-mt-28 max-md:rounded-3xl max-md:p-4 max-md:mb-6 max-md:space-y-4 max-md:scroll-mt-16"
+                  className="max-w-[52rem] neo-surface rounded-neo-card p-8 mb-10 space-y-6 scroll-mt-28 max-md:rounded-3xl max-md:p-4 max-md:mb-6 max-md:space-y-4 max-md:scroll-mt-16"
                 >
                   <div>
-                    <h2 className="text-2xl max-md:text-lg font-bold text-neo-fg">Submit Your Blog</h2>
+                    <h2 className="text-2xl max-md:text-lg font-bold text-tone-ink">Submit Your Blog</h2>
                     <p className="text-sm text-neo-muted mt-1">
                       Your post is reviewed by our team before it goes live.
                     </p>
@@ -500,39 +508,24 @@ const Blog: React.FC = () => {
                       Cancel
                     </NeumorphicButton>
                   </div>
-                </motion.form>
+                </form>
               )}
-            </AnimatePresence>
+            
 
-            {/* Search */}
-            {!isLoading && !isError && blogs.length > 0 && (
-              <div className="max-w-xl mx-auto mb-10 max-md:mb-4">
-                <div className="relative">
-                  <Search className="absolute left-5 max-md:left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-neo-muted pointer-events-none" aria-hidden="true" />
-                  <input
-                    type="search"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search blogs by title, author or topic"
-                    aria-label="Search blogs"
-                    className={`${fieldClass} pl-12 rounded-full max-md:py-2.5 max-md:pl-10 max-md:pr-3 max-md:placeholder:text-sm`}
-                  />
-                </div>
-                {search.trim() && (
-                  <p className="text-xs text-neo-muted text-center mt-3 max-md:mt-2 max-md:text-[0.8125rem]" aria-live="polite">
-                    {filteredBlogs.length} {filteredBlogs.length === 1 ? "result" : "results"} for “{search.trim()}”
-                    {hasNextPage && " in the posts loaded so far"}
-                  </p>
-                )}
-              </div>
+            {/* Search (desktop has it in the header row) */}
+            {hasPosts && searchField("mb-4 md:hidden")}
+            {hasPosts && search.trim() && (
+              <p className="text-neo-muted max-md:-mt-2 max-md:mb-4 max-md:text-center max-md:text-[0.8125rem] md:mb-4" aria-live="polite">
+                {filteredBlogs.length} {filteredBlogs.length === 1 ? "result" : "results"} for “{search.trim()}”
+                {hasNextPage && " in the posts loaded so far"}
+              </p>
             )}
 
             {/* Grid / states */}
             {isLoading ? (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-md:gap-0 max-md:rounded-3xl max-md:neo-surface max-md:divide-y max-md:divide-neo-fg/10 max-md:px-4" aria-busy="true" aria-label="Loading blogs">
+              <div data-flit="still" className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-md:gap-0 max-md:rounded-3xl max-md:neo-surface max-md:divide-y max-md:divide-neo-fg/10 max-md:px-4" aria-busy="true" aria-label="Loading blogs">
                 {[0, 1, 2].map((i) => (
-                  <div key={i} className="md:neo-surface rounded-neo-card p-6 space-y-4 motion-safe:animate-pulse max-md:rounded-none max-md:px-0 max-md:py-4 max-md:space-y-3">
-                    <div className="neo-inset rounded-neo-inner aspect-video max-md:hidden" />
+                  <div key={i} className="md:neo-surface rounded-xl p-6 space-y-4 md:first:lg:col-span-2 motion-safe:animate-pulse max-md:rounded-none max-md:px-0 max-md:py-4 max-md:space-y-3">
                     <div className="neo-inset-sm rounded-full h-5 w-4/5" />
                     <div className="neo-inset-sm rounded-full h-3 w-2/5" />
                     <div className="neo-inset-sm rounded-full h-3 w-full" />
@@ -541,10 +534,7 @@ const Blog: React.FC = () => {
                 ))}
               </div>
             ) : isError ? (
-              <div className="max-w-md mx-auto neo-surface rounded-neo-card p-8 text-center max-md:rounded-3xl max-md:p-5">
-                <div className="w-14 h-14 mx-auto mb-4 rounded-full neo-inset flex items-center justify-center max-md:hidden">
-                  <AlertTriangle className="w-6 h-6 text-neo-accent-mid" />
-                </div>
+              <div className="neo-surface rounded-xl p-7 max-md:rounded-3xl max-md:p-5 max-md:text-center">
                 <h2 className="text-lg font-bold text-neo-fg mb-1">We couldn't load the blogs</h2>
                 <p className="text-sm text-neo-muted mb-5">Check your connection and try again.</p>
                 <NeumorphicButton variant="secondary" size="sm" onClick={() => refetch()}>
@@ -552,79 +542,85 @@ const Blog: React.FC = () => {
                 </NeumorphicButton>
               </div>
             ) : blogs.length === 0 ? (
-              <div className="max-w-md mx-auto neo-surface rounded-neo-card p-8 text-center max-md:rounded-3xl max-md:p-5">
-                <div className="w-14 h-14 mx-auto mb-4 rounded-full neo-inset flex items-center justify-center max-md:hidden">
-                  <BookOpen className="w-6 h-6 text-neo-accent-mid" />
-                </div>
+              <div className="neo-surface rounded-xl p-7 max-md:rounded-3xl max-md:p-5 max-md:text-center">
                 <h2 className="text-lg font-bold text-neo-fg mb-1">No approved blogs yet</h2>
                 <p className="text-sm text-neo-muted">Be the first to share your story!</p>
               </div>
             ) : filteredBlogs.length === 0 ? (
-              <div className="max-w-md mx-auto neo-inset rounded-neo-card p-8 text-center max-md:rounded-3xl max-md:p-5">
+              <div className="neo-inset rounded-xl p-7 max-md:rounded-3xl max-md:p-5 max-md:text-center">
                 <p className="text-neo-fg font-semibold mb-1">No matches</p>
                 <p className="text-sm text-neo-muted">Try a different keyword{hasNextPage ? " or load more posts." : "."}</p>
               </div>
             ) : (
-              <div className="space-y-10 max-md:space-y-4">
-                {/* Phones: one card of divided rows (title, one meta line, two lines of text); the whole row is the link. */}
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-md:gap-0 max-md:rounded-3xl max-md:neo-surface max-md:divide-y max-md:divide-neo-fg/10 max-md:px-4">
-                  {filteredBlogs.map((blog, index) => (
-                    <motion.article
+              <div className="space-y-8 max-md:space-y-4">
+                {/* The whole post is the link. Phones: one card of divided rows. Desktop: the newest post is twice as wide. */}
+                <FlitGroup className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-md:gap-0 max-md:rounded-3xl max-md:neo-surface max-md:divide-y max-md:divide-neo-fg/10 max-md:px-4">
+                  {filteredBlogs.map((blog, index) => {
+                    const featured = index === 0 && !search.trim();
+                    return (
+                    <article
                       key={blog.id}
-                      {...reveal({
-                        initial: { opacity: 0, y: 20 },
-                        whileInView: { opacity: 1, y: 0 },
-                        viewport: { once: true, amount: 0.1 },
-                        transition: { delay: (index % 3) * 0.08, duration: 0.5 },
-                      })}
-                      // Shadow only: framer leaves an inline transform after the reveal, so a CSS hover translate never applied.
-                      className="group rounded-neo-card p-6 flex flex-col transition-shadow duration-200 md:neo-surface md:hover:shadow-neo-lifted max-md:relative max-md:flow-root max-md:rounded-none max-md:px-0 max-md:py-3.5"
+                      className={cn(
+                        "group relative transition-shadow duration-200 max-md:flow-root max-md:py-3.5",
+                        "md:flex md:flex-col md:rounded-xl md:p-6 md:neo-surface md:hover:shadow-neo-lifted",
+                        featured && "md:col-span-2 lg:p-8",
+                        featured && blog.coverImageUrl && "md:grid md:grid-cols-2 md:gap-x-8 md:content-center",
+                      )}
                     >
                       {blog.coverImageUrl && (
-                        <div className="neo-frame neo-frame-md [--frame-pad:6px] neo-inset mb-5 max-md:float-right max-md:mb-1 max-md:ml-3 max-md:w-[4.75rem] max-md:shadow-none max-md:[--frame-pad:0px]">
+                        <div className={cn(
+                          "neo-frame neo-frame-md neo-inset max-md:float-right max-md:mb-1 max-md:ml-3 max-md:w-[4.75rem] max-md:shadow-none max-md:[--frame-pad:0px] md:[--frame-pad:0px]",
+                          featured ? "md:row-span-4" : "md:mb-4",
+                        )}>
                           <img
                             src={blog.coverImageUrl}
                             alt=""
                             loading="lazy"
-                            className="w-full aspect-video object-cover max-md:aspect-square"
+                            className={cn("w-full object-cover max-md:aspect-square", featured ? "md:h-full md:max-h-[18rem]" : "md:aspect-video")}
                           />
                         </div>
                       )}
 
-                      <h3 className="text-xl font-bold text-neo-fg mb-3 line-clamp-2 max-md:mb-1 max-md:text-[1.0625rem] max-md:font-semibold max-md:leading-snug">
+                      <h3 className={cn(
+                        "text-tone-ink max-md:mb-1 max-md:line-clamp-2 max-md:text-[1.0625rem] max-md:font-semibold max-md:leading-snug md:font-bold",
+                        featured ? "md:text-[1.75rem] md:leading-tight" : "md:text-xl md:leading-snug",
+                      )}>
                         <Link
                           to={`/blog/${blog.id}`}
-                          className="focus-visible:outline-none focus-visible:shadow-neo-focus rounded-md max-md:after:absolute max-md:after:inset-0 max-md:after:content-['']"
+                          className="rounded-md after:absolute after:inset-0 after:content-[''] group-hover:text-primary-dark focus-visible:outline-none focus-visible:shadow-neo-focus md:after:rounded-xl md:focus-visible:shadow-none md:focus-visible:after:shadow-neo-focus"
                         >
                           {blog.title}
                         </Link>
                       </h3>
 
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-neo-muted mb-4 max-md:mb-1.5 max-md:gap-x-1.5 max-md:gap-y-0 max-md:text-[0.8125rem]">
-                        <span className="inline-flex items-center gap-1.5 md:px-3 md:py-1.5 rounded-full md:neo-inset-sm max-md:[&>svg]:hidden">
-                          <User className="w-3.5 h-3.5" /> {blog.author}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 md:px-3 md:py-1.5 rounded-full md:neo-inset-sm max-md:[&>svg]:hidden max-md:before:content-['·']">
-                          <CalendarDays className="w-3.5 h-3.5" />
+                      <p className="flex flex-wrap items-center gap-x-1.5 text-[0.8125rem] leading-4 text-neo-muted max-md:mb-1.5 md:mt-2 md:text-[0.9375rem] md:leading-snug">
+                        <span>{blog.author}</span>
+                        <span className="before:mr-1.5 before:content-['·']">
                           {new Date(blog.createdAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}
                         </span>
-                        <span className="inline-flex items-center gap-1.5 md:px-3 md:py-1.5 rounded-full md:neo-inset-sm max-md:[&>svg]:hidden max-md:before:content-['·']">
-                          <Clock className="w-3.5 h-3.5" /> {readMinutes(blog.content)} min<span className="md:hidden -ml-0.5">read</span>
+                        <span className="font-medium text-tone-when before:mr-1.5 before:text-neo-muted before:content-['·']">
+                          {readMinutes(blog.content)} min read
                         </span>
-                      </div>
+                      </p>
 
-                      <p className="text-neo-muted line-clamp-4 mb-5 max-md:mb-0 max-md:line-clamp-2 max-md:text-sm max-md:leading-normal">{/* Rebuilt from the content (not the stored excerpt) so posts saved before the block-spacing fix read correctly. */}
-                        {htmlToText(blog.content) || blog.excerpt}</p>
+                      <p className={cn(
+                        "text-neo-muted max-md:line-clamp-2 max-md:text-sm max-md:leading-normal md:mt-3 md:leading-relaxed",
+                        featured ? "max-w-[44rem] md:line-clamp-4 md:text-[1.0625rem]" : "md:line-clamp-3",
+                      )}>
+                        {/* Rebuilt from the content (not the stored excerpt) so posts saved before the block-spacing fix read correctly. */}
+                        {htmlToText(blog.content) || blog.excerpt}
+                      </p>
 
-                      <Link
-                        to={`/blog/${blog.id}`}
-                        className="max-md:hidden mt-auto min-h-11 inline-flex items-center gap-1 font-semibold text-neo-accent-deep transition-transform group-hover:translate-x-0.5 hover:underline focus-visible:outline-none focus-visible:shadow-neo-focus rounded-md w-fit"
-                      >
-                        Read More →
-                      </Link>
-                    </motion.article>
-                  ))}
-                </div>
+                      {featured && (
+                        <p aria-hidden="true" className="mt-auto flex items-center gap-1.5 pt-5 font-semibold text-primary-dark max-md:hidden">
+                          Read more
+                          <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transform-none" />
+                        </p>
+                      )}
+                    </article>
+                    );
+                  })}
+                </FlitGroup>
 
                 {hasNextPage && (
                   <div className="flex justify-center">
@@ -642,7 +638,7 @@ const Blog: React.FC = () => {
               </div>
             )}
           </div>
-        </main>
+        </ClayMain>
       </div>
       <Footer />
     </>

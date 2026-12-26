@@ -56,7 +56,18 @@ const KIDS: FinderCourse[] = kidsCourses.map((k) => ({
   outlineLabel: "What you'll learn",
 }));
 
-const metaOf = (c: FinderCourse) => [c.duration, c.modules ? `${c.modules} modules` : undefined].filter(Boolean).join(" · ");
+/** "20 Hours · 4 modules", each fact in its own text role. */
+const CourseMeta = ({ course: { duration, modules } }: { course: FinderCourse }) => (
+  <>
+    <span className="font-medium text-tone-when">{duration}</span>
+    {modules ? (
+      <>
+        {" · "}
+        <span className="font-medium text-tone-learn">{modules} modules</span>
+      </>
+    ) : null}
+  </>
+);
 
 interface CourseFinderProps {
   audience: CourseAudience;
@@ -82,7 +93,6 @@ export const CourseFinder = ({ audience, className }: CourseFinderProps) => {
     <div className={className}>
       <ul className="space-y-2.5" aria-label={audience === "kids" ? "Kids courses" : "Professional courses"}>
         {results.map((c) => {
-          const meta = metaOf(c);
           return (
             <li key={c.slug}>
               <BottomSheet
@@ -108,11 +118,11 @@ export const CourseFinder = ({ audience, className }: CourseFinderProps) => {
                       />
                     )}
                     <span className="min-w-0 flex-1">
-                      <span className="block text-base font-semibold leading-snug text-neo-fg">{c.title}</span>
+                      <span className="block text-base font-semibold leading-snug text-tone-ink">{c.title}</span>
                       <span className="mt-1 flex flex-wrap gap-x-2 text-sm text-neo-muted">
-                        {meta && <span>{meta}</span>}
+                        <span><CourseMeta course={c} /></span>
                         {c.price !== undefined && (
-                          <span className="font-semibold text-neo-accent-deep">{formatINR(c.price)}</span>
+                          <span className="font-semibold text-tone-price">{formatINR(c.price)}</span>
                         )}
                       </span>
                     </span>
@@ -120,7 +130,7 @@ export const CourseFinder = ({ audience, className }: CourseFinderProps) => {
                   </button>
                 }
                 title={c.title}
-                subtitle={meta || undefined}
+                subtitle={<CourseMeta course={c} />}
                 footer={
                   <>
                     {c.productId && (
@@ -147,7 +157,7 @@ export const CourseFinder = ({ audience, className }: CourseFinderProps) => {
                 <p className="leading-relaxed text-neo-fg">{c.description}</p>
                 {c.outline.length > 0 && (
                   <>
-                    <h3 className="mt-5 mb-2 text-sm font-semibold text-neo-fg">{c.outlineLabel}</h3>
+                    <h3 className="mt-5 mb-2 text-sm font-semibold text-tone-ink">{c.outlineLabel}</h3>
                     <ol className="space-y-2">
                       {c.outline.map((m) => (
                         <li
@@ -155,7 +165,7 @@ export const CourseFinder = ({ audience, className }: CourseFinderProps) => {
                           className="flex items-baseline justify-between gap-3 rounded-neo-inner neo-inset-sm px-3 py-2 text-sm"
                         >
                           <span className="text-neo-fg">{m.title}</span>
-                          {m.detail && <span className="shrink-0 text-xs text-neo-muted">{m.detail}</span>}
+                          {m.detail && <span className="shrink-0 text-xs font-medium text-tone-when">{m.detail}</span>}
                         </li>
                       ))}
                     </ol>

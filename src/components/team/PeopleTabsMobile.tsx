@@ -57,7 +57,7 @@ export const PeopleTabsMobile = () => {
   return (
     <div id="visionaries" className="mt-9 relative scroll-mt-16">
       <div className="mb-4">
-        <AnimatedHeading delay={0.1} className="mb-1">
+        <AnimatedHeading className="mb-1">
           Board of <span className="text-gradient">Visionaries</span>
         </AnimatedHeading>
         <p className="text-neo-muted text-[0.95rem] leading-normal">

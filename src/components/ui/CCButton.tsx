@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { createPortal } from 'react-dom'; 
 import { useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
+import { preloadPage } from '@/components/app/pages';
 
 const CCButton = () => {
   const navigate = useNavigate();
@@ -51,6 +52,7 @@ const CCButton = () => {
             role="button" 
             ref={buttonRef} 
             onClick={handleClick}
+            onPointerEnter={() => void preloadPage("/club")}
           >
             <div className="liquid-bg" />
             <span className="text">

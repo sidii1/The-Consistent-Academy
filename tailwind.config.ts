@@ -9,16 +9,17 @@ export default {
       center: true,
       padding: "2rem",
       screens: {
-        "2xl": "1400px",
+        // Same width as the navbar pill, so the menu, hero and every section share one left edge.
+        "2xl": "1280px",
       },
     },
     extend: {
       // ─────────────────────────────────────────────────────
-      // TYPOGRAPHY — Plus Jakarta Sans (display) + DM Sans (body)
+      // TYPOGRAPHY — the site font is Fredoka (set on body in index.css)
       // ─────────────────────────────────────────────────────
       fontFamily: {
         sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
-        display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        display: ['Fredoka', 'system-ui', 'sans-serif'],
       },
 
       // ─────────────────────────────────────────────────────
@@ -88,6 +89,17 @@ export default {
           success:       '#38B2AC', // teal — success indicators (icons, dots)
           'success-deep':'#1D6B66', // teal for small success text — 5:1 on the clay ground
           placeholder:   '#A0AEC0', // input placeholder only (not body text)
+        },
+
+        // ── Text roles: one colour = one kind of information, on every page ──
+        // All pass AA (4.5:1) as small text on the clay ground and the lavender sections.
+        // Never the only cue: pair with an icon, a label or weight.
+        tone: {
+          ink:   '#2A2559', // titles of rows, cards and sections
+          when:  '#0B6A68', // teal: time, dates, duration, place, mode
+          price: '#8F4306', // amber: money and discounts
+          who:   '#A31852', // rose: people, classes, audience, capacity
+          learn: '#1C57A5', // blue: skills, outcomes, certificates, what is included
         },
       },
 
@@ -178,36 +190,10 @@ export default {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
-        // existing site animations
-        "fade-in": {
-          "0%":   { opacity: "0", transform: "translateY(20px)" },
-          "100%": { opacity: "1", transform: "translateY(0)" },
-        },
-        "fade-in-up": {
-          "0%":   { opacity: "0", transform: "translateY(40px)" },
-          "100%": { opacity: "1", transform: "translateY(0)" },
-        },
-        "scale-in": {
-          "0%":   { opacity: "0", transform: "scale(0.95)" },
-          "100%": { opacity: "1", transform: "scale(1)" },
-        },
-        "slide-in-right": {
-          "0%":   { opacity: "0", transform: "translateX(50px)" },
-          "100%": { opacity: "1", transform: "translateX(0)" },
-        },
-        "slide-in-left": {
-          "0%":   { opacity: "0", transform: "translateX(-50px)" },
-          "100%": { opacity: "1", transform: "translateX(0)" },
-        },
         // Neumorphic ambient float
         "neo-float": {
           "0%, 100%": { transform: "translateY(0px)" },
           "50%":      { transform: "translateY(-12px)" },
-        },
-        // Framer-Motion-compatible stagger reveal (CSS fallback)
-        "neo-reveal": {
-          "0%":   { opacity: "0", transform: "translateY(20px)" },
-          "100%": { opacity: "1", transform: "translateY(0)" },
         },
         "ambient-drift": {
           "0%, 100%": { backgroundPosition: "0% 50%" },
@@ -217,13 +203,7 @@ export default {
       animation: {
         "accordion-down":  "accordion-down 0.2s ease-out",
         "accordion-up":    "accordion-up 0.2s ease-out",
-        "fade-in":         "fade-in 0.6s ease-out forwards",
-        "fade-in-up":      "fade-in-up 0.8s ease-out forwards",
-        "scale-in":        "scale-in 0.5s ease-out forwards",
-        "slide-in-right":  "slide-in-right 0.6s ease-out forwards",
-        "slide-in-left":   "slide-in-left 0.6s ease-out forwards",
         "neo-float":       "neo-float 3s ease-in-out infinite",
-        "neo-reveal":      "neo-reveal 0.8s ease-out forwards",
         "ambient-drift":   "ambient-drift 15s ease infinite",
       },
 

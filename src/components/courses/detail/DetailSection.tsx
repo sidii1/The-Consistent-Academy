@@ -12,8 +12,8 @@ interface DetailSectionProps {
 
 /** One titled block of the course page. Spacing between blocks lives here. */
 export const DetailSection = ({ id, title, intro, className, children }: DetailSectionProps) => (
-  <section id={id} aria-labelledby={id ? `${id}-title` : undefined} className={cn("mt-7 md:mt-10 scroll-mt-16 md:scroll-mt-28", className)}>
-    <h2 id={id ? `${id}-title` : undefined} className="text-xl md:text-2xl font-bold text-neo-fg">
+  <section id={id} aria-labelledby={id ? `${id}-title` : undefined} className={cn("mt-7 md:mt-12 scroll-mt-16 md:scroll-mt-28", className)}>
+    <h2 id={id ? `${id}-title` : undefined} className="text-xl md:text-[1.75rem] md:leading-tight font-bold text-tone-ink">
       {title}
     </h2>
     {intro && <p className="mt-1 text-neo-muted max-md:mt-0 max-md:text-sm">{intro}</p>}

@@ -1,3 +1,4 @@
+import { ClayMain } from "@/components/ui/clay-main";
 import React, { useState } from "react";
 import {
   signInWithEmailAndPassword,
@@ -90,7 +91,7 @@ const Login: React.FC = () => {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-neo-base overflow-x-hidden flex items-center justify-center px-4 pt-28 pb-16 max-md:pb-24">
+      <ClayMain className="min-h-screen bg-neo-base overflow-x-hidden flex items-center justify-center px-4 pt-28 pb-16 max-md:pb-24">
         <AuthCard
           isRegistering={isRegistering}
           values={values}
@@ -99,7 +100,7 @@ const Login: React.FC = () => {
           onSwitchMode={switchMode}
           isLoading={isLoading}
         />
-      </main>
+      </ClayMain>
     </>
   );
 };

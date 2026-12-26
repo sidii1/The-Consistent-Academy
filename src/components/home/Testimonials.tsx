@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Quote, Star, ChevronLeft, ChevronRight } from "lucide-react";
-import { AnimatedEyebrow, AnimatedHeading } from "@/components/ui/animated-text";
+import { AnimatedHeading } from "@/components/ui/animated-text";
 import { NeumorphicCard } from "@/components/ui/neumorphic-card";
 import { NeumorphicButton } from "@/components/ui/neumorphic-button";
 import { SectionWrapper } from "@/components/ui/section-wrapper";
@@ -81,6 +81,8 @@ const testimonials = [
 ];
 
 
+const PER_PAGE = 3;
+
 const Testimonials = () => {
   const [current, setCurrent] = useState(0);
   // Auto-advance pauses while the pointer is over the slider or focus is inside it,
@@ -106,6 +108,12 @@ const Testimonials = () => {
     setCurrent((prev) => (prev - 1 + testimonials.length) % testimonials.length);
   };
 
+  /* md+: three at a time. The last page starts early so it is never half empty. */
+  const [page, setPage] = useState(0);
+  const pages = Math.ceil(testimonials.length / PER_PAGE);
+  const turnPage = (step: number) => setPage((p) => (p + step + pages) % pages);
+  const first = Math.min(page * PER_PAGE, testimonials.length - PER_PAGE);
+
   /* ---------------- JSX ---------------- */
 
   return (
@@ -116,16 +124,44 @@ const Testimonials = () => {
         <div className="container mx-auto">
 
           {/* HEADER */}
-          <div className="text-center mb-16 max-md:mb-4 max-md:text-left">
-            <AnimatedEyebrow className="max-md:hidden">Testimonials</AnimatedEyebrow>
+          <div className="mb-6 flex items-end justify-between max-md:mb-4">
             <AnimatedHeading>
               Stories of <span className="text-gradient">Success</span>
             </AnimatedHeading>
+            {/* md+: three stories per page */}
+            <div className="flex items-center gap-3 max-md:hidden">
+              <NeumorphicButton variant="secondary" className="!px-4" onClick={() => turnPage(-1)} aria-label="Previous stories">
+                <ChevronLeft aria-hidden="true" />
+              </NeumorphicButton>
+              <p className="min-w-14 text-center text-sm font-semibold tabular-nums text-neo-muted" aria-live="polite">
+                {page + 1} / {pages}
+              </p>
+              <NeumorphicButton variant="secondary" className="!px-4" onClick={() => turnPage(1)} aria-label="Next stories">
+                <ChevronRight aria-hidden="true" />
+              </NeumorphicButton>
+            </div>
           </div>
 
-          {/* SLIDER */}
+          <ul className="grid grid-cols-3 gap-5 max-md:hidden">
+            {testimonials.slice(first, first + PER_PAGE).map((t) => (
+              <li key={t.name} className="flex flex-col rounded-xl p-6 neo-surface">
+                <span className="flex gap-0.5" role="img" aria-label={`${t.rating} out of 5 stars`}>
+                  {Array.from({ length: t.rating }).map((_, i) => (
+                    <Star key={i} size={16} className="fill-yellow-500 text-yellow-500" />
+                  ))}
+                </span>
+                <blockquote className="mb-5 mt-3 text-[1.0625rem] leading-relaxed text-neo-fg">"{t.text}"</blockquote>
+                <p className="mt-auto font-bold text-tone-ink">{t.name}</p>
+                <p className="text-sm text-neo-muted">
+                  {t.role}, <span className="font-medium text-tone-learn">{t.course}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
+
+          {/* Phones: one at a time */}
           <div
-            className="max-w-4xl mx-auto"
+            className="md:hidden"
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
             onFocus={() => setFocusWithin(true)}
@@ -180,7 +216,7 @@ const Testimonials = () => {
                     ))}
                   </div>
 
-                  <p className="font-semibold text-lg max-md:mt-auto max-md:flex max-md:items-center max-md:justify-between max-md:text-base">
+                  <p className="font-semibold text-lg max-md:text-tone-ink max-md:mt-auto max-md:flex max-md:items-center max-md:justify-between max-md:text-base">
                     {testimonials[current].name}
                     <span className="md:hidden flex gap-0.5" role="img" aria-label={`${testimonials[current].rating} out of 5 stars`}>
                       {Array.from({ length: testimonials[current].rating }).map((_, i) => (
@@ -190,7 +226,7 @@ const Testimonials = () => {
                   </p>
                   <p className="text-sm text-muted-foreground">
                     {testimonials[current].role}
-                    <span className="md:hidden">, {testimonials[current].course}</span>
+                    <span className="md:hidden">, <span className="font-medium text-tone-learn">{testimonials[current].course}</span></span>
                   </p>
                   <p className="text-sm text-primary max-md:hidden">{testimonials[current].course}</p>
                 </motion.div>

@@ -26,7 +26,7 @@ export const ProfileAbout = ({ about = [], facts = [], interests = [], className
       <ul className="space-y-1.5 rounded-neo-btn neo-inset-sm px-4 py-3 text-sm font-medium leading-snug text-neo-fg">
         {facts.map((f) => (
           <li key={f} className="flex gap-2.5">
-            <span aria-hidden="true" className="mt-[0.45em] h-1.5 w-1.5 shrink-0 rounded-full bg-neo-accent" />
+            <span aria-hidden="true" className="mt-[0.45em] h-1.5 w-1.5 shrink-0 rounded-full bg-tone-learn" />
             {f}
           </li>
         ))}
@@ -35,7 +35,7 @@ export const ProfileAbout = ({ about = [], facts = [], interests = [], className
     {interests.length > 0 && (
       <ul aria-label="Interests" className="flex flex-wrap gap-1.5">
         {interests.map((i) => (
-          <li key={i} className="rounded-full bg-primary/10 px-2.5 py-1 text-[0.8125rem] font-medium leading-none text-primary-dark">
+          <li key={i} className="rounded-full neo-inset-sm px-3 py-1.5 text-[0.8125rem] font-medium leading-none text-tone-learn">
             {i}
           </li>
         ))}
@@ -43,7 +43,7 @@ export const ProfileAbout = ({ about = [], facts = [], interests = [], className
     )}
     {about.map((s) => (
       <section key={s.title}>
-        <h4 className="text-sm font-bold text-primary-dark">{s.title}</h4>
+        <h4 className="text-sm font-bold text-tone-ink">{s.title}</h4>
         <p className="mt-0.5 max-w-prose text-[0.95rem] leading-relaxed text-neo-fg/90">{s.text}</p>
       </section>
     ))}

@@ -21,7 +21,7 @@ const WhatsAppButton = () => {
       rel="noopener noreferrer"
       aria-label="Chat with The Consistent Academy on WhatsApp"
       onClick={() => trackEvent("click_whatsapp", { location: "floating_button" })}
-      className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] md:right-auto md:left-5 md:bottom-5 z-40 flex h-12 w-12 md:h-14 md:w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-transform duration-200 hover:scale-105 [body[data-sticky-cta=true]_&]:max-md:-translate-y-[4.5rem] [body[data-menu-open=true]_&]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]"
+      className="[view-transition-name:whatsapp] fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] md:right-5 md:bottom-5 min-[1400px]:right-auto min-[1400px]:left-5 z-40 flex h-12 w-12 md:h-14 md:w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-transform duration-200 hover:scale-105 [body[data-sticky-cta=true]_&]:max-md:-translate-y-[4.5rem] [body[data-menu-open=true]_&]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]"
     >
       <MessageCircle className="h-6 w-6 md:h-7 md:w-7" aria-hidden="true" />
     </a>

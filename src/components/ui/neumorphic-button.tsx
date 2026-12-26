@@ -80,10 +80,9 @@ export const NeumorphicButton = ({
     primary: cn(
       glossy,
       "bg-[#42106F]",
-      "shadow-[inset_0_0.3rem_0.9rem_rgba(224,190,255,0.4),inset_0_-0.1rem_0.3rem_rgba(20,5,35,0.8),inset_0_-0.4rem_0.9rem_rgba(190,130,255,0.5),0_3rem_3rem_rgba(80,20,140,0.35),0_1rem_1rem_-0.6rem_rgba(20,5,40,0.85)]",
-      "hover:shadow-[inset_0_0.3rem_0.5rem_rgba(255,255,255,0.5),inset_0_-0.1rem_0.3rem_rgba(20,5,35,0.8),inset_0_-0.4rem_0.9rem_rgba(196,145,255,0.7),0_3rem_3rem_rgba(120,30,190,0.35),0_1rem_1rem_-0.6rem_rgba(20,5,40,0.85),0_0_32px_rgba(168,85,247,0.28)]",
-      // Phones: the 96px-deep glow ran past the section and was cut off by the next one's
-      // background; this one stays within ~22px of the button.
+      "shadow-[inset_0_0.3rem_0.9rem_rgba(224,190,255,0.4),inset_0_-0.1rem_0.3rem_rgba(20,5,35,0.8),inset_0_-0.4rem_0.9rem_rgba(190,130,255,0.5),0_0.6rem_1.25rem_-0.2rem_rgba(80,20,140,0.45)]",
+      "hover:shadow-[inset_0_0.3rem_0.5rem_rgba(255,255,255,0.5),inset_0_-0.1rem_0.3rem_rgba(20,5,35,0.8),inset_0_-0.4rem_0.9rem_rgba(196,145,255,0.7),0_0.8rem_1.6rem_-0.2rem_rgba(110,30,180,0.5)]",
+      // The glow stays within ~25px of the button, so the next section never cuts it off.
       "max-md:shadow-[inset_0_0.3rem_0.9rem_rgba(224,190,255,0.4),inset_0_-0.1rem_0.3rem_rgba(20,5,35,0.8),inset_0_-0.4rem_0.9rem_rgba(190,130,255,0.5),0_0.4rem_0.9rem_-0.15rem_rgba(80,20,140,0.4)]",
       "before:bg-[rgba(192,132,252,0.22)]",
       "after:bg-[linear-gradient(180deg,rgba(255,255,255,0.38)_0%,rgba(168,85,247,0)_50%)]",
@@ -138,6 +137,7 @@ export const NeumorphicButton = ({
   if (to) {
     return (
       <MotionLink
+        data-flit="still"
         to={to}
         aria-label={ariaLabel}
         className={cn(base, "inline-flex items-center justify-center", variants[variant], sizes[size], className)}
@@ -154,6 +154,7 @@ export const NeumorphicButton = ({
   if (href) {
     return (
       <motion.a
+        data-flit="still"
         href={href}
         target="_blank"
         rel="noopener"
@@ -171,6 +172,7 @@ export const NeumorphicButton = ({
 
   return (
     <motion.button
+        data-flit="still"
       type={type}
       disabled={disabled}
       aria-label={ariaLabel}

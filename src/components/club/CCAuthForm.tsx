@@ -7,7 +7,6 @@ import { auth } from "@/lib/firebase";
 import { createCCUser, getCCUser, APPROVAL_REQUIRED_ROLES, type CCRole } from "@/lib/ccClub";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
-import { reveal } from "@/lib/device";
 import { Mail, Lock, User, Building2, Shield, Eye, EyeOff, Mic2 } from "lucide-react";
 
 const ROLES: CCRole[] = [
@@ -160,13 +159,7 @@ const CCAuthForm: React.FC<CCAuthFormProps> = ({ onSignedUp }) => {
         background: "var(--cc-bg)",
       }}
     >
-      <motion.div
-        {...reveal({
-          initial: { opacity: 0, y: 30 },
-          whileInView: { opacity: 1, y: 0 },
-          viewport: { once: true },
-          transition: { duration: 0.6 },
-        })}
+      <div
         style={{ width: "100%", maxWidth: "460px" }}
       >
         {/* Card — neumorphic extruded surface */}
@@ -423,7 +416,7 @@ const CCAuthForm: React.FC<CCAuthFormProps> = ({ onSignedUp }) => {
             </button>
           </p>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 };

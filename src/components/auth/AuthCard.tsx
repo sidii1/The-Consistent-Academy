@@ -83,10 +83,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
       aria-busy={isLoading || undefined}
       className={cn("w-full max-w-md mx-auto neo-surface rounded-neo-card p-8 space-y-5 max-md:space-y-3.5 max-md:rounded-3xl max-md:p-5", className)}
     >
-      <div className="text-center max-md:text-left">
-        <div className="w-16 h-16 mx-auto mb-4 rounded-full neo-inset flex max-md:hidden items-center justify-center text-primary-dark">
-          {isRegistering ? <UserPlus className="w-7 h-7" aria-hidden="true" /> : <LogIn className="w-7 h-7" aria-hidden="true" />}
-        </div>
+      <div>
         <h1 className="text-3xl font-bold tracking-tight text-neo-fg max-md:text-2xl max-md:leading-tight">
           {isRegistering ? "Create Account" : "Welcome Back"}
         </h1>

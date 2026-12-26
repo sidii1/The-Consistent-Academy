@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import type { Question, TestData } from "@/lib/tests/testData";
 import { answerExplanation, optionText, overallFeedback, sectionAdvice, sectionPriority } from "./testFeedback";
 
-interface PhoneTestResultsProps {
+export interface TestResultsViewProps {
   testData: TestData;
   userAnswers: { [questionId: number]: string };
   allQuestions: Question[];
@@ -23,7 +23,7 @@ interface PhoneTestResultsProps {
 const PREVIEW = 5;
 
 const focusRing = "focus-visible:outline-none focus-visible:shadow-neo-focus";
-const heading = "text-lg font-semibold leading-snug text-neo-fg";
+const heading = "text-lg font-semibold leading-snug text-tone-ink";
 const card = "rounded-3xl px-4 neo-surface";
 
 const BackLink = ({ children, onClick }: { children: string; onClick: () => void }) => (
@@ -59,7 +59,7 @@ export const PhoneTestResults = ({
   showReview,
   onShowReview,
   onBackToSelection,
-}: PhoneTestResultsProps) => {
+}: TestResultsViewProps) => {
   const items = allQuestions.map((question, i) => {
     const answer = userAnswers[question.id];
     return { question, number: i + 1, answer, isCorrect: answer === question.correctAnswer };

@@ -41,22 +41,15 @@ Also declared in `tailwind.config.ts` (available via utility class, not active o
 
 > **Live reality**: The active body font is **Fredoka**. `Plus Jakarta Sans` and `DM Sans` exist in Tailwind config but the body `font-family: 'Fredoka'` in `src/index.css` overrides `font-sans`. **Erica One** is the exclusive typeface for the hero headline — it is never used anywhere else in the codebase. These are the three fonts that define the visual identity.
 
-**Hero Heading Typography** (Erica One, `src/pages/Index.tsx` lines 128–184):
-- `"The"` — `text-4xl sm:text-5xl md:text-6xl lg:text-7xl`, color `text-neo-fg`, word-split GSAP animation
-- `"Consistent"` — `text-[4rem] sm:text-[5.5rem] md:text-[7.5rem] lg:text-[10rem]`, color `#9738F9` (brand violet), char-split GSAP animation, `leading-none py-2`
-- `"Academy"` — `text-5xl sm:text-6xl md:text-7xl lg:text-8xl`, color `text-neo-fg`, char-split GSAP animation
-- All three stacked in a flex column with `leading-[1.0] tracking-tight`
+**Hero Heading Typography** (Erica One, `src/components/home/Wordmark.tsx`): three stacked lines, `"The"` and `"Academy"` in `#3D4852`, `"Consistent"` in `#9738F9`. `HeroPhone` and `HeroDesktop` pass the sizes. The letters start pressed into the clay and fill with colour line by line.
 
-**Section Label Pattern** (eyebrow): use `<AnimatedEyebrow>` or `EYEBROW_CLASS` from `src/components/ui/animated-text.tsx`:
+**Section Label Pattern** (eyebrow): use `<Eyebrow>` or `EYEBROW_CLASS` from `src/components/ui/animated-text.tsx`:
 ```
 text-primary-dark text-sm font-semibold uppercase tracking-widest mb-3
 ```
 `text-neo-accent` (#9C37FC) is only ~3.8:1 on the clay ground, so it is for icons, focus rings, CTA fills and large display text (24px+, or 18.5px+ bold). Small accent-coloured text uses `text-primary-dark` (#5914D2, ~6.8:1).
 
-**Section Heading Pattern** (AnimatedHeading):
-```
-text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight
-```
+**Section Heading Pattern**: use `<AnimatedHeading>` (`as="h1"` for a page title), 26px on phones and 36-44px on desktop.
 
 ---
 
@@ -103,9 +96,6 @@ Used directly in neumorphic classes — not CSS vars.
 | Where | Color | Value |
 |---|---|---|
 | `"Consistent"` word | Brand Violet | `#9738F9` |
-| FlowingMenu background | Porcelain | `#E0E5EC` |
-| FlowingMenu marquee bg | Deep Purple | `#5c25b3` |
-| FlowingMenu text | Obsidian Purple | `#250060e7` |
 
 ---
 
@@ -189,7 +179,7 @@ shadow-neo-focus:      0 0 0 2px #E0E5EC, 0 0 0 4px #9570C6
 
 Body background: `linear-gradient(180deg, hsl(250 30% 96%), hsl(260 25% 97%))`
 
-**Text gradient utility**: `.text-gradient` clips `--gradient-primary` as background (solid `--primary` below `md`).
+**Accent word utility**: `.text-gradient` is solid `--primary` (the name is historical; there is no gradient text).
 
 ---
 
@@ -245,21 +235,16 @@ The circular portal button — bottom-right of hero. Navigates to `/club` with a
 - Resting: `neo-surface rounded-neo-card p-8`
 - Hover (when `hover=true`): `shadow-neo-lifted -translate-y-0.5`
 - Pressed (when `pressed=true`): `neo-inset bg-neo-base`
-- Entrance: `opacity:0 y:30` → `opacity:1 y:0`, `0.6s, ease [0.25,0.46,0.45,0.94]`
 
 #### SectionWrapper (`src/components/ui/section-wrapper.tsx`)
 
-- All sections: `py-16 md:py-14`, entrance `opacity:0 y:20` → `opacity:1 y:0`, `0.8s ease [0.25,0.46,0.45,0.94]`
+- All sections: `py-9 md:py-14`. The cards inside flit in as they scroll into view (see Motion).
 - `raised` variant: `rounded-[3rem] shadow-neu-lg bg-gradient-to-br from-card to-secondary/10 p-8 md:p-12 mx-4 md:mx-8`
 - `purple` variant: `bg-section-purple rounded-[3rem] p-8 md:p-12 mx-4 md:mx-8`
 
 #### AnimatedHeading
 
-`text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight`, entrance `opacity:0 y:40` → `opacity:1 y:0`, `0.8s`
-
-#### AnimatedText
-
-Custom element tag (default `p`), entrance `opacity:0 y:30` → `opacity:1 y:0`, `0.6s`
+The heading size above. Its `.text-gradient` word fills with ink as it scrolls in (see Motion).
 
 #### Social Icon Wells (src/pages/Index.tsx hero)
 
@@ -289,23 +274,40 @@ Tooltip: neo-surface-sm rounded-full
 
 ### Navigation (Navbar)
 
-- Entry animation: Framer Motion `y: -100` → `y: 0`, `duration: 0.6, ease [0.25,0.46,0.45,0.94]`
+- No entrance of its own; on the first visit the home page brings it in after the intro.
 - Scrolled (>20px): `neo-surface rounded-neo-card` — neumorphic extruded pill
 - Not scrolled: transparent, no shadow
 - Active nav item: `neo-inset text-primary-dark`
 - Inactive nav: `text-neo-muted hover:text-neo-fg hover:neo-surface-sm active:neo-inset-sm`
-- Mobile menu: `bg-neo-base/80 backdrop-blur-md`, panel `neo-surface rounded-neo-card`, staggered item entry `delay: index * 0.05`
+- Mobile menu: `bg-neo-base/80 backdrop-blur-md`, panel `neo-surface rounded-neo-card`
+
+### Text roles (`tone-*`)
+
+One colour means one kind of information, on every page: `tone-ink` titles, `tone-when` (teal) time, dates, place and mode, `tone-price` (amber) money and discounts, `tone-who` (rose) people, classes and audience, `tone-learn` (blue) skills, outcomes and what is included. Violet stays for the brand and anything tappable.
+
+- Colour the fact (a price, a duration), not the sentence. Most text stays neutral.
+- Never colour alone: pair it with an icon, a label or weight.
+- All pass 4.5:1 as text on clay and the lavender sections. Do not put `tone-when` text on a teal tint (about 4.4:1).
+
+### Desktop (`md` and up, designed at 1440)
+
+- **One grid:** `container mx-auto px-4` is 1248px wide inside, the same edges as the navbar pill. No narrow island in the middle of a wide page: use two or three columns, sticky side columns and side-by-side comparison.
+- **Left-aligned:** page and section headings 36-44px (`AnimatedHeading`), card titles 17-20px, body 16px, prose lines under about 70 characters.
+- **Dense, not stretched:** `md:py-14` sections, cards `rounded-xl` with 20-24px padding. Show what phones hide behind a tap. No eyebrows, "Section 01" labels or a card per single fact.
+- **Hover is a bonus:** never the only way to see a price, link or description.
+- **Sharp photos:** draw an image no wider than its file width divided by 1.5. Originals are in `assets-src/`; cut a new size from there and never enlarge. Large photos get `srcSet`, `sizes`, `width` and `height` (see `HeroDesktop`).
 
 ### Phones (below `md`)
 
 Phones get their own, denser layout; do not just stack the desktop one.
 
 - **One bar:** the navbar is a flat 56px bar. `MobileSectionNav` links take the logo's place inside it after scrolling (`body[data-section-nav]`). Never add a second fixed bar at the top. Page top padding is about 72px, `scroll-mt` about 64px.
-- **Type:** headings 26px (`AnimatedHeading`), card titles 16-17px, body 15px, meta 13px, inputs 16px. `.text-gradient` is solid violet.
+- **Type:** headings 26px (`AnimatedHeading`), card titles 16-17px, body 15px, meta 13px, inputs 16px.
 - **Spacing:** sections `py-9`, cards 16px padding and 24px radius (`rounded-xl`; `rounded-3xl` is 36px here), 10-12px between cards. Left-align headings and any text over two lines.
 - **Repetition:** use rows with `divide-y` in one card, not a card per item. Put secondary detail behind a disclosure, `BottomSheet` or `SnapRail`. No eyebrows, "Section 01" labels or an icon in a circle on every row.
 - **Depth:** `.neo-surface` and the primary button glow are shallower, so shadows stay inside their section and are not cut off.
-- **Reveals** start 400px before an element enters (`reveal()` in `src/lib/device.ts`), so fast scrolling never shows blank space.
+- **Home hero:** `HeroPhone` fills the first screen minus 72px, so the next heading peeks in. A full-height hero hides that there is more below.
+- **Motion** is the same as on desktop.
 
 ---
 
@@ -320,19 +322,30 @@ GSAP timeline-driven entrance — 4 phases:
 
 ---
 
+### Motion (whole site)
+
+`src/lib/clayMotion.ts` holds the only entrances.
+
+| Entrance | What moves | Where it comes from |
+|---|---|---|
+| Flit | A card or panel glides in from beyond the nearer side of the screen and settles, level and without a bounce (1.25-1.5s). Five paths take turns (swoop down, flutter, climb, dip, long glide); small round pieces roll like coins; big panels tilt less. The one going furthest leaves first, 100ms apart. Until it starts, a piece is transparent but still there for screen readers and the keyboard. `data-flit` adds any element, `="nested"` gives a piece inside another its own flight (the founder's rings), `="still"` keeps one out. | `useFlitIn()`, already in `SectionWrapper`, `ClayMain`, `CCHero`, `CCJourney`; `FlitGroup` for lists that load later |
+| Ink | A word starts as a mark pressed into the clay and fills with its colour from the left (0.8s). | `AnimatedHeading` (its `.text-gradient` word), `Wordmark` |
+| Photo spread | The soft edge of the hero photo travels until the picture shows (1.5s). | `spreadPhoto()` |
+
+- A new page gets it by using `ClayMain` for its `<main>` and `AnimatedHeading` for titles.
+- Buttons, inputs and tabs stay put, unless they are the size of a card.
+- Content that appears later (a tab, a new question) simply appears.
+- With reduced motion, none of this runs.
+
+**Between pages** (`src/lib/pageMove.ts`, "Page moves" in `src/index.css`): the old page stays until the next one's code is loaded, then the new one sweeps over it with a wide soft edge, from the side you move to in the navbar. The header stays and the pressed well slides to the new item. Pages are listed in `src/components/app/pages.ts`, which fetches them when the pointer reaches a link; a new page goes there as well as in `App.tsx`.
+
 ### Animations (Main Site)
 
 #### Tailwind keyframes (in `tailwind.config.ts`)
 
 | Class | Duration | Behavior |
 |---|---|---|
-| `animate-fade-in` | 0.6s | `opacity 0→1, translateY(20px→0)` |
-| `animate-fade-in-up` | 0.8s | `opacity 0→1, translateY(40px→0)` |
-| `animate-scale-in` | 0.5s | `opacity 0→1, scale(0.95→1)` |
-| `animate-slide-in-right` | 0.6s | `translateX(50px→0)` |
-| `animate-slide-in-left` | 0.6s | `translateX(-50px→0)` |
 | `animate-neo-float` | 3s ∞ | `translateY(0→-12px→0)` |
-| `animate-neo-reveal` | 0.8s | `translateY(20px→0)` |
 | `animate-ambient-drift` | 15s ∞ | background-position drift |
 
 #### CSS-only keyframes (in `src/index.css`)
@@ -347,17 +360,14 @@ blob         -> 10s ∞ — border-radius morph between two organic shapes
 #### GSAP usage
 
 - `PageLoader` — full timeline with `back.inOut`, `power2.out`, `power3.inOut`, `power4.inOut`
-- `SplitText` — character/word/line text reveal with `power3.out`, triggered by IntersectionObserver + ScrollTrigger
+- `clayMotion.ts` — the entrances above
+- `FlowingMenu` — the course menu's violet band and marquee
 - `EnrollNowButton` — CSS keyframe `charAppear`/`charDisappear` per character stagger
 
 #### Framer Motion usage
 
-- All page-level section entrances
-- Navbar entry, mobile menu panel, nav item stagger
-- Social icons spring scale
+- Mobile menu, modals, inline panels opening and closing
 - NeumorphicButton spring hover/tap
-- NeumorphicCard entrance
-- Footer items
 
 **Standard FM easing**: `[0.25, 0.46, 0.45, 0.94]` (custom ease-out)
 **Standard transition timing**: `400ms cubic-bezier(0.4, 0, 0.2, 1)` for CSS transitions
@@ -383,7 +393,7 @@ The reference implementation of a **content page** in the light system. Everythi
 | Element | Recipe |
 |---|---|
 | Page root | `min-h-screen bg-neo-base overflow-x-hidden`; `<main className="pt-28 pb-16 px-4 sm:px-6">` |
-| Header | Section label (`AnimatedEyebrow`) + `text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-neo-fg`, key word in `.text-gradient` |
+| Header | `AnimatedHeading` (26px phones, 36-44px desktop), key word in `.text-gradient` |
 | Actions | `NeumorphicButton` — `primary` for the main CTA ("Write a Blog"), `secondary` for Login, `ghost` for Logout. Link-styled actions use `rounded-neo-btn neo-surface … hover:shadow-neo-lifted active:neo-inset focus-visible:shadow-neo-focus` |
 | Form shell | `neo-surface rounded-neo-card p-8 max-sm:p-5 space-y-6` |
 | Text fields | `rounded-neo-btn bg-neo-base neo-inset text-neo-fg placeholder:text-neo-placeholder outline-none focus-visible:shadow-neo-focus` (carved in; focus = accent ring, **never** a border) |
@@ -396,7 +406,7 @@ The reference implementation of a **content page** in the light system. Everythi
 | Empty / error | `neo-surface` (or `neo-inset` for "no matches") card with a `neo-inset` round icon well and a `NeumorphicButton` retry |
 | Character / progress feedback | `text-xs text-neo-muted`, turns `text-neo-success` (teal) when a minimum is met |
 
-Entrance motion goes through `reveal()` from `src/lib/device.ts` (scroll-reveal, auto-simplified on touch / reduced-motion).
+Use `ClayMain` for the page so its cards flit in (see Motion).
 
 ---
 
@@ -675,16 +685,13 @@ cc-shimmer-amber    10s ∞   orb: scale + opacity breathe (amber)
 cc-pulse-ring       2.4s ∞  scale(0.92→1.08), opacity(0.6→0) — live/active badge pulsing
 cc-score-count      0.4s    translateY(6px→0) — score pop-in
 cc-node-pop         0.5s    scale(0.5→1) spring(0.34,1.56,0.64,1) — timeline nodes
-cc-fade-in-up       0.6s    translateY(20px→0) + opacity(0→1)
 cc-glow-pulse-amber 3s ∞    box-shadow between --cc-neu-sm+amber-sm and --cc-neu-md+amber
 cc-count-up         0.5s    spring(0.34,1.56,0.64,1) — stat number reveal
 ```
 
-CSS animation utility classes: `.cc-animate-shimmer .cc-animate-shimmer-amber .cc-animate-pulse-ring .cc-animate-score .cc-animate-node .cc-animate-fade-up .cc-animate-glow-amber .cc-animate-count`
+CSS animation utility classes: `.cc-animate-shimmer .cc-animate-shimmer-amber .cc-animate-pulse-ring .cc-animate-score .cc-animate-node .cc-animate-glow-amber .cc-animate-count`
 
-**Framer Motion** (within CC Club components):
-- Default entrance: `initial: { opacity: 0, y: 16 }`, `animate: { opacity: 1, y: 0 }`, `duration: 0.6, delay: n * 0.08`
-- Stat pills: `{ opacity: 0, y: 16 }` stagger per pill
+Entrances: `useFlitIn()`, as on the main site.
 
 ---
 
@@ -797,12 +804,14 @@ These are print-context styles only — never used in the UI.
 | `index.html` | Loads Erica One + Fredoka from Google Fonts |
 | `src/index.css` | All CSS vars, shadow tokens, .cc-club-scope, animations, utility classes |
 | `tailwind.config.ts` | Shadow, color, radius, keyframe, timing tokens |
-| `src/pages/Index.tsx` | Erica One hero heading + GSAP SplitText animations |
+| `src/pages/Index.tsx` | Landing page |
 | `src/components/ui/EnrollNowButton.tsx` | Styled-components CTA button — purple neumorphic with GSAP char animation |
 | `src/components/ui/CCButton.tsx` | Circular portal button — iris transition to CC Club |
 | `src/components/ui/neumorphic-button.tsx` | Main site NeumorphicButton (Framer Motion) |
-| `src/components/ui/neumorphic-card.tsx` | Main site NeumorphicCard (Framer Motion) |
-| `src/components/ui/SplitText.tsx` | GSAP SplitText wrapper for hero text animation |
+| `src/components/ui/neumorphic-card.tsx` | Main site NeumorphicCard |
+| `src/components/home/HeroDesktop.tsx`, `HeroPhone.tsx` | First screen of the landing page from 640px up, and below it |
+| `src/components/home/CourseExplorer.tsx` | Landing-page course list with price and length, plus a photo preview of the active row (lg+) |
+| `src/lib/clayMotion.ts` | The entrance motion (flit, ink, photo spread) |
 | `src/components/home/PageLoader.tsx` | GSAP 4-phase iris page loader |
 | `src/components/home/TechPartner.tsx` | SneakyPandas credit: left-edge tab (desktop), mobile-menu row, landing-page card. Their vermilion/ink/cream stay inside the crest, the panda and the website button (`NeumorphicButton variant="vermilion"`); everything around them is standard clay |
 | `src/components/layout/Navbar.tsx` | Scroll-aware neumorphic navbar |

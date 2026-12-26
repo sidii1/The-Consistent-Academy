@@ -1,13 +1,7 @@
 /**
- * Device / motion capability helpers.
- *
- * Evaluated once at module load (this is a client-only SPA), so they are
- * cheap to read inside render. Desktop (fine pointer + hover, ≥768px) always
- * gets `LITE_MOTION === false`, which means every helper below returns the
- * original props untouched — the desktop experience is unchanged.
+ * Device / motion capability helpers, evaluated once at module load (this is a client-only SPA),
+ * so they are cheap to read inside render. The entrance motion itself is in clayMotion.ts.
  */
-import type { MotionProps } from "framer-motion";
-
 const matches = (query: string): boolean =>
   typeof window !== "undefined" &&
   typeof window.matchMedia === "function" &&
@@ -27,29 +21,3 @@ export const PREFERS_REDUCED_MOTION = matches("(prefers-reduced-motion: reduce)"
  * opacity fade (or skipped entirely) to keep mobile scrolling smooth.
  */
 export const LITE_MOTION = IS_TOUCH || IS_SMALL_SCREEN || PREFERS_REDUCED_MOTION;
-
-type RevealProps = Pick<MotionProps, "initial" | "whileInView" | "viewport" | "transition">;
-
-/**
- * Wraps the scroll-reveal props of a motion element.
- *
- * - Desktop: returns `props` exactly as given.
- * - Lite motion, mode "fade" (default): a quick 0.3s opacity fade with no
- *   translate/scale and no stagger delay, triggered just before it enters.
- * - Lite motion, mode "none": renders immediately in its final state. Use for
- *   large wrappers whose children already animate, to avoid nested fades.
- */
-export function reveal<T extends RevealProps>(props: T, mode: "fade" | "none" = "fade"): T {
-  if (!LITE_MOTION) return props;
-  if (mode === "none") {
-    return { ...props, initial: false, whileInView: undefined, viewport: undefined, transition: undefined };
-  }
-  return {
-    ...props,
-    initial: { opacity: 0 },
-    whileInView: { opacity: 1 },
-    // Starts 400px early, so a fast flick never scrolls into blank space.
-    viewport: { once: true, margin: "0px 0px 400px 0px" },
-    transition: { duration: 0.3, ease: "easeOut" },
-  };
-}

@@ -258,18 +258,19 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
       <DialogContent className="max-w-2xl max-h-[94vh] overflow-y-auto overscroll-contain p-0 gap-0 !shadow-[0_24px_60px_rgba(26,31,46,0.45)] [&>button]:!shadow-[0_2px_8px_rgba(26,31,46,0.3)] [&>button:hover]:!shadow-[0_3px_10px_rgba(26,31,46,0.4)] [&>button:active]:!shadow-[0_1px_4px_rgba(26,31,46,0.3)]">
         {/* ───────────── HERO ───────────── */}
         {/* Image recessed into the clay surface, title on the surface below (same pattern as the course details modal). */}
-        <div className="shrink-0 px-4 pt-4 sm:px-5 sm:pt-5">
+        {/* md+: a small photo beside the title. As a full-width banner most course photos were too small to stay sharp. */}
+        <div className="shrink-0 px-4 pt-4 sm:px-5 sm:pt-5 md:flex md:items-center md:gap-4 md:px-6 md:pt-6">
           {heroImage && (
-            <div className="neo-inset neo-frame neo-frame-md [--frame-pad:6px]">
+            <div className="neo-inset neo-frame neo-frame-md [--frame-pad:6px] md:w-52 md:shrink-0">
               <img
                 src={heroImage}
                 alt=""
-                className="block w-full h-20 sm:h-36 object-cover"
+                className="block w-full h-20 sm:h-36 md:h-32 object-cover"
                 onError={(e) => (e.currentTarget.parentElement!.style.display = "none")}
               />
             </div>
           )}
-          <div className="px-1 pt-3 sm:px-2 sm:pt-5">
+          <div className="px-1 pt-3 sm:px-2 sm:pt-5 md:min-w-0 md:flex-1 md:pt-0 md:pr-10">
             <div className="flex flex-wrap gap-2 mb-2.5">
               <span className="neo-inset-sm inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-neo-accent-deep">
                 <Sparkles size={12} className="text-neo-accent" /> {KIND_LABEL[product.kind]}
@@ -280,12 +281,12 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
                 </span>
               )}
             </div>
-            <DialogTitle className={cn("text-neo-fg font-bold text-lg sm:text-2xl leading-tight", !heroImage && "pr-12")}>{product.name}</DialogTitle>
+            <DialogTitle className={cn("text-neo-fg font-bold text-lg sm:text-2xl leading-tight", !heroImage && "pr-12 md:pr-0")}>{product.name}</DialogTitle>
             <DialogDescription className="text-neo-muted text-sm mt-1">{product.tagline}</DialogDescription>
           </div>
         </div>
 
-        <div className="p-4 sm:p-7">
+        <div className="p-4 sm:p-7 md:pt-6">
         {/* ───────────── STEPPER ───────────── */}
         {step !== "failed" && (
           <ol className="flex items-center gap-2 mb-5 max-md:mb-4">

@@ -4,6 +4,7 @@ import { ArrowUpRight, Globe, Mail } from "lucide-react";
 import { NeumorphicButton } from "@/components/ui/neumorphic-button";
 import { SectionWrapper } from "@/components/ui/section-wrapper";
 import { IS_TOUCH, PREFERS_REDUCED_MOTION } from "@/lib/device";
+import { cn } from "@/lib/utils";
 
 /** Section id of the landing-page card; the tab and the mobile-menu credit both lead to it. */
 export const TECH_PARTNER_ID = "tech-partner";
@@ -11,10 +12,13 @@ export const TECH_PARTNER_ID = "tech-partner";
 /** Everything the credits say about the agency. When it moves to its own domain, change `url`. */
 const PARTNER = {
   name: "SneakyPandas",
-  crest: "/sneakypandas-crest.svg",
+  crest: "/sneakypandas-crest.svg?v=2", // cached for 30 days (vercel.json): bump v when the file changes
   url: "https://sneakypandas.vercel.app/",
   email: `mailto:nakulccs@gmail.com,sidii0080@gmail.com?subject=${encodeURIComponent("Website enquiry")}`,
 };
+
+/** The crest is two pandas head to tail: half a turn on hover swaps them. */
+const SPIN = "transition-transform duration-500 ease-[cubic-bezier(0.45,0,0.15,1)] motion-reduce:transition-none";
 
 const scrollToPartner = (e: MouseEvent) => {
   const card = document.getElementById(TECH_PARTNER_ID);
@@ -37,10 +41,10 @@ export const TechPartnerTab = () => (
       border border-l-0 border-primary/15 bg-neo-base shadow-neo-flat-sm
       transition-[width,box-shadow] duration-500 ease-out motion-reduce:transition-none
       hover:w-[252px] hover:shadow-neo-flat focus-visible:w-[252px] focus-visible:shadow-neo-focus focus-visible:outline-none
-      md:flex"
+      min-[1400px]:flex"
   >
     <span className="flex w-[78px] flex-shrink-0 flex-col items-center gap-1.5">
-      <img src={PARTNER.crest} alt="" width={48} height={48} className="h-12 w-12" />
+      <img src={PARTNER.crest} alt="" width={48} height={48} className={cn("h-12 w-12 group-hover:rotate-180 group-focus-visible:rotate-180", SPIN)} />
       <span className="whitespace-nowrap text-[11px] font-semibold leading-none text-neo-fg">Tech partner</span>
     </span>
     <span
@@ -165,14 +169,14 @@ const PeekingPanda = () => {
 /** Landing page: the partner card between the testimonials and the footer. */
 export const TechPartnerSection = () => (
   <SectionWrapper id={TECH_PARTNER_ID} className="max-md:scroll-mt-14 max-md:pt-2">
-    <div className="relative mx-auto max-w-5xl pt-[84px] max-md:pt-14">
+    <div className="relative mx-auto pt-[84px] max-md:pt-14">
       <div className="grid items-center gap-6 rounded-neo-card neo-surface p-8 max-md:grid-cols-[auto_1fr] max-md:gap-x-4 max-md:gap-y-3 max-md:rounded-xl max-md:p-4 md:grid-cols-[auto_1fr] md:gap-x-8 lg:grid-cols-[auto_1fr_auto]">
-        <div className="flex h-28 w-28 items-center justify-center rounded-full neo-inset max-md:h-14 max-md:w-14 max-md:shadow-neo-inset-sm">
-          <img src={PARTNER.crest} alt="SneakyPandas logo" width={88} height={88} className="h-[78%] w-[78%]" />
+        <div className="group flex h-28 w-28 items-center justify-center rounded-full neo-inset max-md:h-14 max-md:w-14 max-md:shadow-neo-inset-sm">
+          <img src={PARTNER.crest} alt="SneakyPandas logo" width={88} height={88} className={cn("h-[78%] w-[78%] group-hover:rotate-180", SPIN)} />
         </div>
         <div>
           <h2 className="text-balance text-lg leading-tight font-bold tracking-tight text-neo-fg md:text-3xl md:leading-[1.2]">
-            Our tech partner is{" "}
+            {" "}
             <a
               href={PARTNER.url}
               target="_blank"
@@ -181,7 +185,7 @@ export const TechPartnerSection = () => (
             >
               {PARTNER.name}
               <span className="sr-only"> (opens in a new tab)</span>
-            </a>
+            </a> - our tech partner
           </h2>
           <p className="mt-2 max-w-[44ch] text-pretty text-neo-muted max-md:mt-1 max-md:text-sm max-md:leading-snug">
             The web development agency that designed and built this website, from the first page to the last.

@@ -1,5 +1,5 @@
+import { useFlitIn } from "@/lib/clayMotion";
 import React, { useEffect, useRef } from "react";
-import { motion } from "framer-motion";
 import { Mic2, Award, Users, TrendingUp, ArrowLeft, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { IS_TOUCH } from "@/lib/device";
@@ -14,12 +14,8 @@ const StatPill: React.FC<{
   value: string;
   label: string;
   color: string;
-  delay: number;
-}> = ({ icon, value, label, color, delay }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 16 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.6, delay }}
+ }> = ({ icon, value, label, color }) => (
+  <div
     style={{
       display: "flex",
       alignItems: "center",
@@ -44,11 +40,12 @@ const StatPill: React.FC<{
         {label}
       </div>
     </div>
-  </motion.div>
+  </div>
 );
 
 
 const CCHero: React.FC<CCHeroProps> = ({ onScrollToAuth }) => {
+  const flitRef = useFlitIn<HTMLElement>();
   const orb1Ref = useRef<HTMLDivElement>(null);
   const orb2Ref = useRef<HTMLDivElement>(null);
   const orb3Ref = useRef<HTMLDivElement>(null);
@@ -75,7 +72,7 @@ const CCHero: React.FC<CCHeroProps> = ({ onScrollToAuth }) => {
   }, []);
 
   return (
-    <section id="cc-hero" className="cc-hero"
+    <section ref={flitRef} id="cc-hero" className="cc-hero"
       style={{
         minHeight: "100vh",
         display: "flex",
@@ -198,10 +195,7 @@ const CCHero: React.FC<CCHeroProps> = ({ onScrollToAuth }) => {
         }}
       >
         {/* Badge label */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.85 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5, delay: 0.05 }}
+        <div
           className="cc-hero-badge"
           style={{
             display: "inline-flex",
@@ -221,15 +215,12 @@ const CCHero: React.FC<CCHeroProps> = ({ onScrollToAuth }) => {
         >
           <Sparkles size={12} />
           College Public Speaking Club
-        </motion.div>
+        </div>
 
         {/* Main title */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.1 }}
+        <div
         >
-          <div
+          <h1
             style={{
               fontSize: "clamp(2.2rem, 5.5vw, 3.8rem)",
               fontWeight: 800,
@@ -242,14 +233,11 @@ const CCHero: React.FC<CCHeroProps> = ({ onScrollToAuth }) => {
             <br />
             <span style={{ color: "var(--cc-text)" }}>Communicators </span>
             <span style={{ color: "var(--cc-text)" }}>Club</span>
-          </div>
-        </motion.div>
+          </h1>
+        </div>
 
         {/* Shimmer underline accent */}
-        <motion.div
-          initial={{ scaleX: 0, opacity: 0 }}
-          animate={{ scaleX: 1, opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+        <div
           className="cc-hero-rule"
           style={{
             height: "2px",
@@ -262,10 +250,7 @@ const CCHero: React.FC<CCHeroProps> = ({ onScrollToAuth }) => {
         />
 
         {/* Tagline */}
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.2 }}
+        <p
           className="cc-hero-tagline"
           style={{
             fontSize: "clamp(0.95rem, 2vw, 1.15rem)",
@@ -280,15 +265,12 @@ const CCHero: React.FC<CCHeroProps> = ({ onScrollToAuth }) => {
             lifelong communication skills
           </span>{" "}
           — from foundational fluency to placement-ready mastery.
-        </motion.p>
+        </p>
 
 
 
         {/* CTAs */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.4 }}
+        <div
           className="cc-hero-cta"
           style={{ display: "flex", justifyContent: "center", gap: "16px", flexWrap: "wrap" }}
         >
@@ -315,7 +297,7 @@ const CCHero: React.FC<CCHeroProps> = ({ onScrollToAuth }) => {
           >
             Sign In
           </button>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

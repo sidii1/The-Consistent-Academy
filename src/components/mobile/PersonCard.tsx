@@ -136,7 +136,7 @@ export const PersonCard = ({ person, layout = "row", presentation = "sheet", cla
         className={cn(
           // Concentric with the card: 32px radius - 12px padding (phones: 24px - 10px).
           "block shrink-0 neo-frame [--frame-r:20px] max-md:[--frame-r:14px] max-md:[--frame-pad:3px] [--frame-pad:4px] neo-inset-sm",
-          layout === "row" ? "h-16 w-16" : isDialog ? "aspect-[5/4] w-full" : "aspect-square w-full",
+          layout === "row" ? (isDialog ? "h-24 w-24" : "h-16 w-16") : isDialog ? "aspect-[5/4] w-full" : "aspect-square w-full",
         )}
       >
         <img
@@ -148,8 +148,8 @@ export const PersonCard = ({ person, layout = "row", presentation = "sheet", cla
         />
       </span>
       <span className={cn("min-w-0 flex-1", layout === "tile" && "mt-3 flex flex-col px-1")}>
-        <span className="block font-display text-base font-bold leading-snug text-neo-fg">{person.name}</span>
-        <span className="mt-0.5 text-xs font-medium leading-snug text-neo-muted line-clamp-2">
+        <span className="block font-display text-base font-bold leading-snug text-tone-ink">{person.name}</span>
+        <span className="mt-0.5 text-xs md:text-sm font-medium leading-snug text-neo-muted line-clamp-2 md:line-clamp-3">
           {isDialog && person.expertise ? person.expertise : person.role}
         </span>
         {preview && layout === "tile" && (

@@ -1,8 +1,6 @@
 import { KeyboardEvent, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { reveal } from "@/lib/device";
 import { cn } from "@/lib/utils";
-import { AnimatedHeading, AnimatedText } from "@/components/ui/animated-text";
+import { AnimatedHeading } from "@/components/ui/animated-text";
 import { ProfileAbout } from "./ProfileAbout";
 import { TeamMember } from "./TeamMemberCard";
 
@@ -163,7 +161,7 @@ export const AdvisoryBoard = () => {
   };
 
   return (
-    <div id="visionaries" className="mt-20 relative scroll-mt-24">
+    <div id="visionaries" className="mt-14 relative scroll-mt-24">
       {/* Background decorative glow */}
       <div className="absolute inset-0 -z-10 overflow-visible pointer-events-none">
         <div className="absolute top-1/3 -left-32 w-80 h-80 bg-primary/5 rounded-full blur-3xl" />
@@ -171,37 +169,24 @@ export const AdvisoryBoard = () => {
       </div>
 
       {/* Section Header */}
-      <div className="text-center mb-10">
-        <motion.div
-          {...reveal({
-            initial: { opacity: 0, y: 20 },
-            whileInView: { opacity: 1, y: 0 },
-            viewport: { once: true },
-            transition: { duration: 0.6 },
-          }, "none")}
+      <div className="mb-6">
+        <div
         >
 
-          <AnimatedHeading delay={0.1} className="mb-4">
+          <AnimatedHeading className="mb-2">
             Board of <span className="text-gradient">Visionaries</span>
           </AnimatedHeading>
 
-          <AnimatedText
-            className="text-neo-muted text-base max-w-2xl mx-auto leading-relaxed"
-            delay={0.2}
+          <p
+            className="text-neo-muted text-[1.0625rem] leading-relaxed"
           >
             A distinguished group of leaders, experts and mentors shaping the future of young achievers.
-          </AnimatedText>
-        </motion.div>
+          </p>
+        </div>
       </div>
 
-      <motion.div
-        className="grid gap-8 md:grid-cols-[16rem_1fr] lg:grid-cols-[19rem_1fr] max-w-6xl mx-auto items-start"
-        {...reveal({
-          initial: { opacity: 0, y: 24 },
-          whileInView: { opacity: 1, y: 0 },
-          viewport: { once: true, margin: "-60px" },
-          transition: { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] },
-        })}
+      <div
+        className="grid gap-6 md:grid-cols-[16rem_1fr] lg:grid-cols-[21rem_1fr] items-start"
       >
         {/* Master: member list. Raised = available, pressed in = selected. */}
         <ul className="flex flex-col gap-3" aria-label="Board members">
@@ -260,7 +245,7 @@ export const AdvisoryBoard = () => {
         </ul>
 
         {/* Detail: every profile sits in the same grid cell; only the selected one is visible. */}
-        <div className="grid rounded-neo-card bg-neo-base shadow-neo-flat" aria-live="polite">
+        <div className="grid rounded-xl bg-neo-base shadow-neo-flat" aria-live="polite">
           {advisoryBoardMembers.map((member, index) => {
             const selected = index === active;
             return (
@@ -271,7 +256,7 @@ export const AdvisoryBoard = () => {
                 aria-hidden={!selected}
                 className={cn(
                   "[grid-area:1/1] grid grid-cols-[7.5rem_1fr] content-start gap-x-6 gap-y-5 p-7",
-                  "xl:grid-cols-[13rem_1fr] xl:gap-x-8 xl:p-9",
+                  "xl:grid-cols-[11.25rem_1fr] xl:gap-x-9 xl:p-8",
                   "transition-opacity duration-200 motion-reduce:transition-none",
                   selected ? "visible opacity-100" : "invisible opacity-0",
                 )}
@@ -292,14 +277,13 @@ export const AdvisoryBoard = () => {
                 <header className="min-w-0 self-center xl:self-start">
                   <h3
                     id={`visionary-name-${member.id}`}
-                    className="font-display text-2xl lg:text-[1.7rem] font-bold leading-tight text-neo-fg"
+                    className="font-display text-2xl lg:text-[1.7rem] font-bold leading-tight text-tone-ink"
                   >
                     {member.name}
                   </h3>
                   <p className="mt-1.5 text-sm lg:text-base font-medium text-neo-accent-deep">
                     {member.designation}
                   </p>
-                  <div className="mt-4 h-px w-12 bg-neo-accent/40" aria-hidden="true" />
                 </header>
                 <div className="col-span-2 space-y-4 xl:col-span-1 xl:col-start-2">
                   <ProfileAbout className="xl:hidden" facts={member.facts} interests={member.interests} />
@@ -309,7 +293,7 @@ export const AdvisoryBoard = () => {
             );
           })}
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 };

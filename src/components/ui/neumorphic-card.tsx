@@ -1,7 +1,5 @@
-import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { ReactNode } from "react";
-import { reveal } from "@/lib/device";
 
 /**
  * NeumorphicCard — Custom animated card primitive (Phase 2)
@@ -35,7 +33,7 @@ export const NeumorphicCard = ({
   onClick,
 }: NeumorphicCardProps) => {
   return (
-    <motion.div
+    <div
       className={cn(
         // Shape (slimmer padding on phones; ≥640px unchanged)
         "rounded-neo-card p-8 max-sm:rounded-xl max-sm:p-4",
@@ -50,19 +48,8 @@ export const NeumorphicCard = ({
         className,
       )}
       onClick={onClick}
-      // Entrance animation
-      {...reveal({
-        initial: { opacity: 0, y: 30 },
-        whileInView: { opacity: 1, y: 0 },
-        viewport: { once: true, margin: "-50px" },
-        transition: {
-          duration: 0.6,
-          delay,
-          ease: [0.25, 0.46, 0.45, 0.94],
-        },
-      })}
     >
       {children}
-    </motion.div>
+    </div>
   );
 };

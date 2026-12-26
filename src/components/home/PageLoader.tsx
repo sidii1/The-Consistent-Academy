@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { LITE_MOTION } from "@/lib/device";
 
@@ -14,7 +14,8 @@ export const PageLoader = ({ onComplete }: PageLoaderProps) => {
   const layer4Ref = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLImageElement>(null);
 
-  useEffect(() => {
+  // Before the first paint: the landing page must never show ahead of the intro.
+  useLayoutEffect(() => {
     const tl = gsap.timeline({
       onComplete: () => {
         onComplete();
@@ -24,7 +25,7 @@ export const PageLoader = ({ onComplete }: PageLoaderProps) => {
     // ---------------------------------------------------------
     // SETUP: Establish the full-screen rectangular state
     // ---------------------------------------------------------
-    tl.set(
+    gsap.set(
       [
         layer1Ref.current,
         layer2Ref.current,
@@ -43,7 +44,7 @@ export const PageLoader = ({ onComplete }: PageLoaderProps) => {
     if (LITE_MOTION) tl.timeScale(1.6);
 
     // Ensure the logo remains hidden during the initial geometric phases
-    tl.set(logoRef.current, { opacity: 0, scale: 1 });
+    gsap.set(logoRef.current, { opacity: 0, scale: 1 });
 
     // ---------------------------------------------------------
     // PHASE 1: Staggered Morph & Contraction (00:00 - 01:85)
@@ -119,7 +120,7 @@ export const PageLoader = ({ onComplete }: PageLoaderProps) => {
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden bg-transparent select-none pointer-events-auto"
+      className="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden bg-neo-base select-none pointer-events-auto"
     >
       {/* Layer Hierarchy: 
         Rendered bottom-to-top to ensure proper z-indexing without arbitrary CSS numbers.

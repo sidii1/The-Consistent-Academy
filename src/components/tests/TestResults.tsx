@@ -1,31 +1,8 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { NeumorphicCard } from "@/components/ui/neumorphic-card";
-import { NeumorphicButton } from "@/components/ui/neumorphic-button";
-import { 
-  CheckCircle2, 
-  XCircle, 
-  Trophy, 
-  Sparkles, 
-  Brain, 
-  TrendingUp, 
-  AlertCircle, 
-  Award,
-  ArrowLeft 
-} from "lucide-react";
-import { cn } from "@/lib/utils";
 import type { TestData, Question } from "@/lib/tests/testData";
 import { Navbar } from "@/components/layout/Navbar";
-import { PREFERS_REDUCED_MOTION } from "@/lib/device";
+import { DesktopTestResults } from "./DesktopTestResults";
 import { PhoneTestResults } from "./PhoneTestResults";
-import { answerExplanation, overallFeedback, sectionAdvice, sectionPriority } from "./testFeedback";
-
-/** Badge pop-in; skipped entirely under reduced motion. */
-const popIn = {
-  initial: PREFERS_REDUCED_MOTION ? false : { scale: 0.9, opacity: 0 },
-  animate: { scale: 1, opacity: 1 },
-  transition: { delay: 0.2, type: "spring", stiffness: 200 },
-} as const;
 
 interface TestResultsProps {
   testData: TestData;
@@ -68,411 +45,38 @@ const TestResults = ({
     return { label: "Basic" };
   };
 
-  const generateAIReview = () => {
-    const score = calculateScore();
-    const incorrectQuestions = allQuestions.filter(
-      (q) => userAnswers[q.id] && userAnswers[q.id] !== q.correctAnswer
-    );
-
+  /** Answered but wrong, grouped by section. */
+  const getErrorsBySection = () => {
     const errorsBySection: { [key: string]: Question[] } = {};
-    incorrectQuestions.forEach((q) => {
-      const section = q.section || "General";
-      if (!errorsBySection[section]) errorsBySection[section] = [];
-      errorsBySection[section].push(q);
-    });
-
-    return { score, incorrectQuestions, errorsBySection };
+    allQuestions
+      .filter((q) => userAnswers[q.id] && userAnswers[q.id] !== q.correctAnswer)
+      .forEach((q) => {
+        const section = q.section || "General";
+        if (!errorsBySection[section]) errorsBySection[section] = [];
+        errorsBySection[section].push(q);
+      });
+    return errorsBySection;
   };
 
   const score = calculateScore();
-  const answeredQuestions = Object.keys(userAnswers).length;
-  const totalQuestions = allQuestions.length;
 
-  // ── AI Review Screen ──
-  if (showAIReview) {
-    const { errorsBySection, incorrectQuestions } = generateAIReview();
+  const view = {
+    testData,
+    userAnswers,
+    allQuestions,
+    score,
+    level: getLevel(score.percentage).label,
+    errorsBySection: getErrorsBySection(),
+    showReview: showAIReview,
+    onShowReview: setShowAIReview,
+    onBackToSelection,
+  };
 
-    return (
-      <>
-        <Navbar />
-        <PhoneTestResults
-          testData={testData}
-          userAnswers={userAnswers}
-          allQuestions={allQuestions}
-          score={score}
-          level={getLevel(score.percentage).label}
-          errorsBySection={errorsBySection}
-          showReview={showAIReview}
-          onShowReview={setShowAIReview}
-          onBackToSelection={onBackToSelection}
-        />
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5 }}
-          className="max-w-4xl mx-auto px-4 max-md:hidden"
-        >
-          <NeumorphicCard>
-            <div className="p-6 md:p-8">
-              {/* Header */}
-              <div className="text-center mb-6">
-                <motion.div
-                  {...popIn}
-                  className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-neu-lg"
-                >
-                  <Brain className="w-8 h-8 text-white" />
-                </motion.div>
-                <h2 className="text-3xl font-bold mb-2 text-gradient">
-                  AI Performance Analysis
-                </h2>
-                <p className="text-sm text-muted-foreground">
-                  Powered by intelligent analysis • Personalized insights for {testData.title}
-                </p>
-              </div>
-
-              {/* Overall Assessment */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-                className="mb-6 p-4 neo-inset rounded-neo-card"
-              >
-                <div className="flex items-start gap-3">
-                  <Award className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
-                  <div className="flex-1">
-                    <h3 className="font-bold text-lg text-foreground mb-2">Overall Performance</h3>
-                    <p className="text-sm text-muted-foreground leading-relaxed">
-                      {overallFeedback(score.percentage, Object.keys(errorsBySection).length, incorrectQuestions.length)}
-                    </p>
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* Section-by-Section Analysis */}
-              {Object.keys(errorsBySection).length > 0 && (
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.4 }}
-                  className="mb-6"
-                >
-                  <h3 className="text-xl font-bold mb-4 text-foreground flex items-center gap-2">
-                    <TrendingUp className="w-5 h-5 text-primary" />
-                    Area-Specific Insights
-                  </h3>
-                  <div className="space-y-3">
-                    {Object.entries(errorsBySection).map(([section, questions], idx) => (
-                      <motion.div
-                        key={section}
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.4 + idx * 0.1 }}
-                        className="p-4 rounded-xl shadow-neu bg-gradient-to-br from-card to-secondary/20"
-                      >
-                        <div className="flex items-start gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center flex-shrink-0">
-                            <span className="text-white text-sm font-bold">{questions.length}</span>
-                          </div>
-                          <div className="flex-1">
-                            <h4 className="font-semibold text-foreground mb-1">{section}</h4>
-                            <p className="text-sm text-muted-foreground mb-2">
-                              {sectionAdvice(section, questions.length)}
-                            </p>
-                            <div className="flex items-center gap-2 text-xs text-neo-accent-deep">
-                              <Sparkles className="w-3 h-3" />
-                              <span>Priority: {sectionPriority(questions.length)}</span>
-                            </div>
-                          </div>
-                        </div>
-                      </motion.div>
-                    ))}
-                  </div>
-                </motion.div>
-              )}
-
-              {/* Detailed Question Analysis */}
-              {incorrectQuestions.length > 0 && (
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.5 }}
-                  className="mb-6"
-                >
-                  <h3 className="text-xl font-bold mb-4 text-foreground flex items-center gap-2">
-                    <AlertCircle className="w-5 h-5 text-primary" />
-                    Detailed Mistake Analysis
-                  </h3>
-                  <div className="space-y-3 max-h-96 overflow-y-auto">
-                    {incorrectQuestions.map((question, idx) => {
-                      const userAnswer = userAnswers[question.id];
-                      const questionIndex = allQuestions.findIndex(q => q.id === question.id);
-                      return (
-                        <motion.div
-                          key={question.id}
-                          initial={{ opacity: 0, x: -20 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: 0.5 + idx * 0.05 }}
-                          className="p-4 neo-inset-sm rounded-neo-btn"
-                        >
-                          <div className="flex items-start gap-3">
-                            <XCircle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" aria-hidden="true" />
-                            <div className="flex-1">
-                              <p className="font-medium text-foreground text-sm mb-2">
-                                Q{questionIndex + 1}: {question.question}
-                              </p>
-                              <div className="space-y-2 text-xs">
-                                <div className="flex items-start gap-2">
-                                  <span className="text-neo-fg font-semibold min-w-[90px]">Your answer:</span>
-                                  <span className="text-neo-fg">{question.options[userAnswer.charCodeAt(0) - 97]}</span>
-                                </div>
-                                <div className="flex items-start gap-2">
-                                  <span className="text-neo-fg font-semibold min-w-[90px]">Correct answer:</span>
-                                  <span className="text-neo-fg">{question.options[question.correctAnswer.charCodeAt(0) - 97]}</span>
-                                </div>
-                                <div className="mt-3 p-3 neo-surface-sm rounded-neo-inner">
-                                  <div className="flex items-start gap-2">
-                                    <Brain className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
-                                    <div>
-                                      <p className="text-neo-fg font-medium mb-1">AI Explanation:</p>
-                                      <p className="text-neo-muted leading-relaxed">
-                                        {answerExplanation(question)}
-                                      </p>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </motion.div>
-                      );
-                    })}
-                  </div>
-                </motion.div>
-              )}
-
-              {/* Personalized Recommendations */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.6 }}
-                className="mb-6 p-4 neo-inset rounded-neo-card"
-              >
-                <div className="flex items-start gap-3">
-                  <TrendingUp className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
-                  <div className="flex-1">
-                    <h3 className="font-bold text-lg text-foreground mb-2">Personalized Action Plan</h3>
-                    <ul className="space-y-2 text-sm text-muted-foreground">
-                      {score.percentage < 60 && (
-                        <li className="flex items-start gap-2">
-                          <span className="text-primary mt-1" aria-hidden="true">•</span>
-                          <span><strong>Daily Practice:</strong> Dedicate 15-20 minutes daily to grammar exercises focusing on your weak areas</span>
-                        </li>
-                      )}
-                      <li className="flex items-start gap-2">
-                        <span className="text-primary mt-1" aria-hidden="true">•</span>
-                        <span><strong>Review Mistakes:</strong> Revisit each incorrect answer and understand the underlying rule or concept</span>
-                      </li>
-                      {Object.keys(errorsBySection).length > 0 && (
-                        <li className="flex items-start gap-2">
-                          <span className="text-primary mt-1" aria-hidden="true">•</span>
-                          <span><strong>Targeted Study:</strong> Focus on {Object.keys(errorsBySection)[0]} as your primary improvement area</span>
-                        </li>
-                      )}
-                      <li className="flex items-start gap-2">
-                        <span className="text-primary mt-1" aria-hidden="true">•</span>
-                        <span><strong>Read Actively:</strong> Read diverse content and note grammar patterns, new vocabulary, and sentence structures</span>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* Action Button */}
-              <div className="flex justify-center">
-                <NeumorphicButton
-                  variant="secondary"
-                  onClick={() => setShowAIReview(false)}
-                >
-                  ← Back to Results
-                </NeumorphicButton>
-              </div>
-            </div>
-          </NeumorphicCard>
-        </motion.div>
-      </>
-    );
-  }
-
-  // ── Regular Results Screen ──
   return (
     <>
       <Navbar />
-      <PhoneTestResults
-        testData={testData}
-        userAnswers={userAnswers}
-        allQuestions={allQuestions}
-        score={score}
-        level={getLevel(score.percentage).label}
-        errorsBySection={generateAIReview().errorsBySection}
-        showReview={showAIReview}
-        onShowReview={setShowAIReview}
-        onBackToSelection={onBackToSelection}
-      />
-      <div className="relative px-4 max-md:hidden">
-        {onBackToSelection && (
-          <motion.button
-            onClick={onBackToSelection}
-            className="absolute left-4 top-0 flex items-center gap-2 px-6 py-3 rounded-xl shadow-neu hover:shadow-neu-lg transition-shadow text-muted-foreground hover:text-foreground"
-            whileTap={{ scale: 0.98 }}
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-          >
-            <ArrowLeft size={20} />
-            <span className="text-sm">Back to Test Selection</span>
-          </motion.button>
-        )}
-
-        <div className="max-w-5xl mx-auto">
-          <NeumorphicCard className="w-full">
-            <div className="p-6 md:p-4 text-center">
-              <motion.div
-                {...popIn}
-                className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-neu-lg"
-              >
-                <Trophy className="w-10 h-10 text-white" />
-              </motion.div>
-
-              <h2 className="text-3xl md:text-4xl font-bold mb-3 text-gradient">
-                Test Completed!
-              </h2>
-
-              <p className="text-lg text-muted-foreground mb-6">{testData.title}</p>
-
-              {/* AI Review Button */}
-              <motion.button
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.3 }}
-                onClick={() => setShowAIReview(true)}
-                className="mb-6 min-h-11 px-6 py-3 rounded-neo-btn font-medium text-white bg-gradient-to-r from-primary to-accent shadow-neu-lg hover:shadow-neu-xl focus-visible:outline-none focus-visible:shadow-neo-focus transition-shadow duration-200 flex items-center gap-2 mx-auto"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <Sparkles className="w-5 h-5 motion-safe:animate-pulse" aria-hidden="true" />
-                <span>Get AI Review & Insights</span>
-                <Brain className="w-5 h-5" />
-              </motion.button>
-
-              {/* Score Cards */}
-              <div className="grid md:grid-cols-3 gap-4 mb-6">
-                <div className="p-4 rounded-xl shadow-neu-inset bg-gradient-to-br from-card to-secondary/20">
-                  <div className="text-2xl font-bold text-primary mb-1">{score.percentage}%</div>
-                  <div className="text-xs text-muted-foreground">Score</div>
-                </div>
-                <div className="p-4 rounded-xl shadow-neu-inset bg-gradient-to-br from-card to-secondary/20">
-                  <div className="text-2xl font-bold text-foreground mb-1">{score.correct}/{score.total}</div>
-                  <div className="text-xs text-muted-foreground">Correct Answers</div>
-                </div>
-                <div className="p-4 rounded-xl shadow-neu-inset bg-gradient-to-br from-card to-secondary/20">
-                  <div className="text-2xl font-bold text-foreground mb-1">{answeredQuestions}/{totalQuestions}</div>
-                  <div className="text-xs text-muted-foreground">Attempted</div>
-                </div>
-              </div>
-
-              {/* Level Badge */}
-              {(() => {
-                const level = getLevel(score.percentage);
-                return (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.4 }}
-                    className="mb-6"
-                  >
-                    <span className="inline-block px-6 py-2 rounded-full text-white font-bold text-lg bg-gradient-to-r from-primary to-accent shadow-neu-lg">
-                      {level.label} Level
-                    </span>
-                  </motion.div>
-                );
-              })()}
-
-              {/* Performance Message */}
-              <div className="mb-6">
-                {score.percentage >= 80 && (
-                  <p className="text-base text-primary font-medium">🎉 Excellent work! You have a strong grasp of grammar!</p>
-                )}
-                {score.percentage >= 60 && score.percentage < 80 && (
-                  <p className="text-base text-accent font-medium">👍 Good job! Keep practicing to improve further!</p>
-                )}
-                {score.percentage < 60 && (
-                  <p className="text-base text-muted-foreground font-medium">💪 Keep learning! Practice makes perfect!</p>
-                )}
-              </div>
-
-              {/* Answer Review */}
-              <div className="mb-6">
-                <h3 className="text-xl font-bold mb-4 text-foreground">Answer Review</h3>
-                <div className="space-y-3 max-h-96 overflow-y-auto">
-                  {allQuestions.map((question, index) => {
-                    const userAnswer = userAnswers[question.id];
-                    const isCorrect = userAnswer === question.correctAnswer;
-                    const wasAnswered = userAnswer !== undefined;
-
-                    return (
-                      <motion.div
-                        key={question.id}
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: index * 0.05 }}
-                        className={cn(
-                          "p-3 rounded-neo-inner text-left neo-inset-sm"
-                        )}
-                      >
-                        <div className="flex items-start gap-2">
-                          <div className="flex-shrink-0 mt-0.5">
-                            {isCorrect ? (
-                              <CheckCircle2 className="w-4 h-4 text-neo-success" aria-label="Correct" />
-                            ) : wasAnswered ? (
-                              <XCircle className="w-4 h-4 text-destructive" aria-label="Incorrect" />
-                            ) : (
-                              <div className="w-4 h-4 rounded-full border-2 border-neo-muted" aria-label="Not answered" role="img" />
-                            )}
-                          </div>
-                          <div className="flex-1">
-                            <p className="font-medium text-foreground text-sm mb-1">
-                              Q{index + 1}: {question.question}
-                            </p>
-                            <div className="text-xs space-y-0.5">
-                              {wasAnswered && (
-                                <p className="text-neo-fg">
-                                  Your answer: {question.options[userAnswer.charCodeAt(0) - 97]}
-                                </p>
-                              )}
-                              {!isCorrect && (
-                                <p className="text-neo-fg font-semibold">
-                                  Correct answer: {question.options[question.correctAnswer.charCodeAt(0) - 97]}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </motion.div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Only back to selection — no retry */}
-              {onBackToSelection && (
-                <NeumorphicButton variant="primary" onClick={onBackToSelection}>
-                  <ArrowLeft className="w-4 h-4 mr-2" />
-                  Back to Test Selection
-                </NeumorphicButton>
-              )}
-            </div>
-          </NeumorphicCard>
-        </div>
-      </div>
+      <PhoneTestResults {...view} />
+      <DesktopTestResults {...view} />
     </>
   );
 };

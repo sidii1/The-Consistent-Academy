@@ -40,7 +40,7 @@ export const BottomSheet = ({ trigger, title, media, subtitle, children, footer,
         <div className={cn("flex justify-between gap-3 px-5 pt-3", media ? "items-center" : "items-start")}>
           {media}
           <div className="min-w-0 flex-1">
-            <Dialog.Title className="font-display text-lg font-bold leading-tight text-neo-fg">{title}</Dialog.Title>
+            <Dialog.Title className="font-display text-lg font-bold leading-tight text-tone-ink">{title}</Dialog.Title>
             {subtitle ? (
               <Dialog.Description className="mt-0.5 text-sm leading-snug text-neo-muted">{subtitle}</Dialog.Description>
             ) : (

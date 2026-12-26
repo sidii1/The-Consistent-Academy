@@ -5,7 +5,7 @@ import { NeumorphicButton } from "@/components/ui/neumorphic-button";
 import { cn } from "@/lib/utils";
 import { leadershipStyleDescriptions, type LeadershipStyle, type LeadershipTestData } from "@/lib/tests/leadershipTestData";
 
-interface PhoneLeadershipResultsProps {
+export interface LeadershipResultsViewProps {
   testData: LeadershipTestData;
   scores: Record<LeadershipStyle, number>;
   /** Highest score first. */
@@ -29,7 +29,7 @@ const Bullets = ({ items }: { items: string[] }) => (
 
 const Row = ({ value, title, children }: { value: string; title: string; children: ReactNode }) => (
   <AccordionItem value={value} className="border-0">
-    <AccordionTrigger className="min-h-[3.25rem] gap-3 rounded-neo-inner py-2.5 text-left text-base font-semibold hover:no-underline focus-visible:shadow-neo-focus focus-visible:outline-none">
+    <AccordionTrigger className="min-h-[3.25rem] gap-3 rounded-neo-inner py-2.5 text-left text-base font-semibold text-tone-ink hover:no-underline focus-visible:shadow-neo-focus focus-visible:outline-none">
       {title}
     </AccordionTrigger>
     <AccordionContent className="pb-4 text-[0.9375rem] leading-normal text-neo-muted">{children}</AccordionContent>
@@ -48,7 +48,7 @@ export const PhoneLeadershipResults = ({
   imageFor,
   onRetry,
   onBackToSelection,
-}: PhoneLeadershipResultsProps) => {
+}: LeadershipResultsViewProps) => {
   const dominant = leadershipStyleDescriptions[dominantStyle];
   const secondary = leadershipStyleDescriptions[secondaryStyle];
   const maxScore = scores[sortedStyles[0]];
@@ -102,9 +102,9 @@ export const PhoneLeadershipResults = ({
         </Row>
         <Row value="secondary" title={`Secondary style: ${secondary.name}`}>
           <p>{secondary.description}</p>
-          <h3 className="mb-1.5 mt-3 font-semibold text-neo-fg">Key strengths</h3>
+          <h3 className="mb-1.5 mt-3 font-semibold text-tone-ink">Key strengths</h3>
           <Bullets items={secondary.strengths.slice(0, 3)} />
-          <h3 className="mb-1.5 mt-3 font-semibold text-neo-fg">Development tips</h3>
+          <h3 className="mb-1.5 mt-3 font-semibold text-tone-ink">Development tips</h3>
           <Bullets items={secondary.growthSuggestions.slice(0, 2)} />
         </Row>
         <Row value="scores" title={`All ${sortedStyles.length} scores`}>

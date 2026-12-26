@@ -1,7 +1,6 @@
-import { motion } from "framer-motion";
-import { reveal } from "@/lib/device";
 import { Link, useNavigate } from "react-router-dom";
-import { Mail, Phone, MapPin, Instagram, MessageCircle, Linkedin } from "lucide-react";
+import { Mail, Phone, MapPin } from "lucide-react";
+import { SocialLinks } from "@/components/layout/SocialLinks";
 
 export const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -42,18 +41,11 @@ export const Footer = () => {
       <div className="absolute bottom-0 left-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl" />
       <div className="absolute bottom-0 right-0 w-48 h-48 bg-accent/10 rounded-full blur-3xl" />
       
-      <div className="container mx-auto px-4 max-sm:px-5 py-16 max-md:pt-8 max-md:pb-20 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-12 max-md:gap-5">
+      <div className="container mx-auto px-4 max-sm:px-5 py-10 max-md:pt-8 max-md:pb-20 relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-[1.1fr_1.5fr_1fr] gap-10 max-md:gap-5">
           {/* Brand */}
-          <motion.div
-            {...reveal({
-              initial: { opacity: 0, y: 20 },
-              whileInView: { opacity: 1, y: 0 },
-              viewport: { once: true },
-              transition: { duration: 0.6 },
-            })}
-          >
-            <div className="flex items-center gap-3 mb-6 max-md:mb-2">
+          <div>
+            <div className="flex items-center gap-3 mb-3 max-md:mb-2">
               <div className="w-11 h-11 max-md:h-9 max-md:w-9 rounded-xl bg-gradient-to-br from-primary to-accent shadow-neu flex items-center justify-center overflow-hidden">
                 <img src="/logo.png" alt="The Consistent Academy" className="w-full h-full object-cover" />
               </div>
@@ -61,42 +53,16 @@ export const Footer = () => {
                 The Consistent Academy
               </span>
             </div>
-            <p className="text-muted-foreground text-sm leading-relaxed mb-6 max-md:mb-3 max-md:leading-normal">
+            <p className="text-muted-foreground text-sm leading-relaxed mb-4 max-md:mb-3 max-md:leading-normal">
               Building confident communicators and leaders through IELTS preparation, business communication, public speaking and consistent expert guidance.
             </p>
-            <div className="flex gap-3">
-              {[
-                { Icon: Instagram, href: "https://www.instagram.com/the_consistent_academy/", label: "Instagram" },
-                { Icon: MessageCircle, href: "https://chat.whatsapp.com/Kw2YbntkWMqG66MVI9xSJq?mode=ac_t", label: "WhatsApp" },
-                { Icon: Linkedin, href: "https://www.linkedin.com/company/the-consistent-academy/", label: "LinkedIn" }
-              ].map(({ Icon, href, label }, index) => (
-                <motion.a
-                  key={index}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="w-11 h-11 rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 shadow-neu-sm flex items-center justify-center text-primary hover:text-accent transition-colors"
-                  whileHover={{ y: -2, scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  <Icon size={18} />
-                </motion.a>
-              ))}
-            </div>
-          </motion.div>
+            <SocialLinks />
+          </div>
 
           {/* Pages */}
-          <motion.div
-            {...reveal({
-              initial: { opacity: 0, y: 20 },
-              whileInView: { opacity: 1, y: 0 },
-              viewport: { once: true },
-              transition: { duration: 0.6, delay: 0.1 },
-            })}
-          >
-            <h4 className="font-semibold text-foreground mb-6 max-md:mb-1">Quick Links</h4>
-            <ul className="grid grid-cols-2 max-md:grid-cols-3 gap-x-6 max-md:gap-x-3 sm:w-fit sm:gap-x-12">
+          <div>
+            <h4 className="font-semibold text-foreground mb-2 max-md:mb-1">Quick Links</h4>
+            <ul className="grid grid-cols-3 gap-x-3 md:gap-x-6 md:[&_a]:min-h-9 md:[&_button]:min-h-9">
               {footerLinks.pages.map((link, index) => (
                 <li key={index}>
                   {link.path ? (
@@ -117,19 +83,12 @@ export const Footer = () => {
                 </li>
               ))}
             </ul>
-          </motion.div>
+          </div>
 
          
           {/* Contact */}
-          <motion.div
-            {...reveal({
-              initial: { opacity: 0, y: 20 },
-              whileInView: { opacity: 1, y: 0 },
-              viewport: { once: true },
-              transition: { duration: 0.6, delay: 0.3 },
-            })}
-          >
-            <h4 className="font-semibold text-foreground mb-6 max-md:mb-3">Contact Us</h4>
+          <div>
+            <h4 className="font-semibold text-foreground mb-4 max-md:mb-3">Contact Us</h4>
             <ul className="space-y-4">
               <li className="flex items-start gap-3 text-sm text-muted-foreground">
                 <MapPin size={18} className="text-primary mt-0.5 flex-shrink-0" />
@@ -144,18 +103,12 @@ export const Footer = () => {
                 <a href="mailto:theconsistentacademy@gmail.com" className="inline-flex items-center min-h-11 -my-3 hover:text-primary transition-colors [overflow-wrap:anywhere]">theconsistentacademy@gmail.com</a>
               </li>
             </ul>
-          </motion.div>
+          </div>
         </div>
 
         {/* Bottom */}
-        <motion.div
-          className="mt-16 max-md:mt-5 pt-8 max-md:pt-4 border-t border-primary/20 flex flex-col max-md:flex-col-reverse md:flex-row justify-between items-center gap-6 max-md:gap-1"
-          {...reveal({
-            initial: { opacity: 0 },
-            whileInView: { opacity: 1 },
-            viewport: { once: true },
-            transition: { duration: 0.6, delay: 0.4 },
-          })}
+        <div
+          className="mt-6 max-md:mt-5 pt-3 max-md:pt-4 border-t border-primary/20 flex flex-col max-md:flex-col-reverse md:flex-row justify-between items-center gap-6 max-md:gap-1"
         >
           <div className="flex flex-col items-center md:items-start gap-3">
             <p className="text-sm text-muted-foreground max-md:text-xs max-md:text-center">
@@ -180,7 +133,7 @@ export const Footer = () => {
               Service Delivery
             </Link>
           </div>
-        </motion.div>
+        </div>
       </div>
     </footer>
   );

@@ -27,14 +27,28 @@
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="/logo2.png" />
 
+    <!-- Erica One (SIL OFL), cut down to the letters of the hero wordmark "The Consistent Academy".
+         Self-hosted and preloaded so the name never waits for the Google Fonts request. -->
+    <link rel="preload" href="/fonts/erica-one-wordmark.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      @font-face {
+        font-family: "Erica One";
+        font-style: normal;
+        font-weight: 400;
+        font-display: block;
+        src: url("/fonts/erica-one-wordmark.woff2") format("woff2");
+      }
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Erica+One&family=Fredoka:wght@300;400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <!-- Build-time SEO content (see scripts/postbuild-seo.mjs) is hidden visually; React replaces it on mount. -->
     <style>
+      /* The clay colour from the very first frame, before any other CSS arrives. */
+      html { background: #E0E5EC; }
       .seo-fallback { position: absolute; left: -9999px; top: 0; width: 1px; height: 1px; overflow: hidden; }
     </style>
   </head>

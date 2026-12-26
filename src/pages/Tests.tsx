@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   doc,
   setDoc,
@@ -22,7 +21,6 @@ import TestInterface from "@/components/tests/TestInterface";
 import LeadershipTestInterface from "@/components/tests/LeadershipTestInterface";
 import { SEO } from "@/components/SEO";
 import { routeSeo } from "@/seo/routes";
-import { PREFERS_REDUCED_MOTION } from "@/lib/device";
 
 const Tests = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -91,7 +89,7 @@ const Tests = () => {
   if (selectedTest && user) {
     if (selectedTest === "leadership") {
       return (
-        <div className="min-h-screen pt-24 px-4 max-md:min-h-0 max-md:p-0">
+        <div className="min-h-screen bg-neo-base px-4 pt-[6.5rem] max-md:min-h-0 max-md:p-0">
           <LeadershipTestInterface
             testData={leadershipTestData}
             onBackToSelection={() => setSelectedTest(null)}
@@ -117,7 +115,7 @@ const Tests = () => {
 
     const testData = selectedTest === "kids" ? kidsTestData : adultsTestData;
     return (
-      <div className="min-h-screen pt-24 px-4 max-md:min-h-0 max-md:p-0">
+      <div className="min-h-screen bg-neo-base px-4 pt-[6.5rem] max-md:min-h-0 max-md:p-0">
         <TestInterface
           testData={testData}
           onBackToSelection={() => setSelectedTest(null)}
@@ -156,49 +154,30 @@ const Tests = () => {
       <main
         className={
           user
-            ? "min-h-screen pt-24 px-4 max-md:bg-neo-base max-md:px-5 max-md:pb-6 max-md:pt-[4.5rem]"
-            : "min-h-screen bg-neo-base overflow-x-hidden flex items-center justify-center px-4 pt-28 pb-16 max-md:min-h-[100dvh] max-md:pb-6 max-md:pt-[4.5rem]"
+            ? "min-h-screen bg-neo-base px-4 pb-8 pt-[6.5rem] max-md:px-5 max-md:pb-6 max-md:pt-[4.5rem]"
+            : "min-h-screen bg-neo-base overflow-x-hidden flex items-center justify-center px-4 pt-[6.5rem] pb-4 max-md:min-h-[100dvh] max-md:pb-6 max-md:pt-[4.5rem]"
         }
       >
-        <div className="max-w-6xl mx-auto w-full">
-          <AnimatePresence mode="wait">
-            {!user ? (
-              /* ── Auth Screen ── */
-              <motion.div
-                key="auth"
-                initial={PREFERS_REDUCED_MOTION ? false : { opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={PREFERS_REDUCED_MOTION ? { opacity: 0 } : { opacity: 0, y: -20 }}
-                transition={{ duration: PREFERS_REDUCED_MOTION ? 0.15 : 0.4 }}
-                className="max-w-md mx-auto"
-              >
-                <AuthCard
-                  isRegistering={isRegister}
-                  values={{ name, company, email, password }}
-                  onFieldChange={(f, v) => authSetters[f](v)}
-                  onSubmit={handleAuth}
-                  onSwitchMode={switchMode}
-                  isLoading={isLoading}
-                  error={authError}
-                />
-              </motion.div>
-            ) : (
-              /* ── Test Selection Screen ── */
-              <motion.div
-                key="test-selection"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.5 }}
-                className="max-w-6xl mx-auto"
-              >
-                <TestSelection
-                  onSelect={setSelectedTest}
-                  onSignOut={() => { signOut(auth); setUser(null); }}
-                />
-              </motion.div>
-            )}
-          </AnimatePresence>
+        <div className="mx-auto w-full max-w-[78rem]">
+          {!user ? (
+            /* ── Auth Screen ── */
+            <AuthCard
+              isRegistering={isRegister}
+              values={{ name, company, email, password }}
+              onFieldChange={(f, v) => authSetters[f](v)}
+              onSubmit={handleAuth}
+              onSwitchMode={switchMode}
+              isLoading={isLoading}
+              error={authError}
+              className="md:space-y-4 md:p-6 md:pb-3 md:[&_input]:min-h-11 md:[&_input]:py-2"
+            />
+          ) : (
+            /* ── Test Selection Screen ── */
+            <TestSelection
+              onSelect={setSelectedTest}
+              onSignOut={() => { signOut(auth); setUser(null); }}
+            />
+          )}
         </div>
       </main>
     </>

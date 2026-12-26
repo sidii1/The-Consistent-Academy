@@ -12,7 +12,7 @@ import {
   startAfter,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Shield, Check, X, CalendarDays, User, FileText, Pencil, Save } from "lucide-react";
 import { toast } from "sonner";
 import { Navbar } from "@/components/layout/Navbar";
@@ -213,9 +213,7 @@ const AdminBlogs: React.FC = () => {
       <div className="min-h-screen pt-24 px-6 max-sm:px-4 bg-gradient-to-br from-background to-secondary/30">
         <div className="max-w-6xl mx-auto">
           {/* HEADER */}
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
+          <div
             className="text-center mb-12"
           >
             <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-neu-lg">
@@ -229,7 +227,7 @@ const AdminBlogs: React.FC = () => {
             <p className="text-muted-foreground mt-2">
               Moderate blog submissions
             </p>
-          </motion.div>
+          </div>
 
           {/* Content */}
           {isLoading ? (
@@ -249,14 +247,10 @@ const AdminBlogs: React.FC = () => {
             </motion.div>
           ) : (
             <div className="space-y-6">
-              <AnimatePresence>
+              
                 {blogs.map((blog, index) => (
-                  <motion.div
+                  <div
                     key={blog.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, x: -100 }}
-                    transition={{ delay: index * 0.05 }}
                     className="bg-card p-6 md:p-8 rounded-3xl shadow-neu-lg"
                   >
                     <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
@@ -370,9 +364,9 @@ const AdminBlogs: React.FC = () => {
                         )}
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
                 ))}
-              </AnimatePresence>
+              
               
               {hasNextPage && (
                 <div className="flex justify-center mt-8 pb-8">
