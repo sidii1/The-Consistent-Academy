@@ -5,6 +5,7 @@ import type { User } from "firebase/auth";
 import { db } from "@/lib/firebase";
 import type { Question } from "@/lib/tests/testData";
 import type { LeadershipStyle } from "@/lib/tests/leadershipTestData";
+import { SCORING_VERSION, type LeadershipScores } from "@/lib/tests/leadershipScoring";
 
 /**
  * Account data of the /tests section: the profile in `users/{uid}` and the attempts in `testResults`.
@@ -19,7 +20,6 @@ export interface TestProfile {
 
 /** Values of `testType` in `testResults`; the admin dashboard and its reports read them too. */
 export type GrammarTestType = "Kids Grammar" | "Adults Grammar";
-export type Confidence = "low" | "medium" | "high";
 
 interface AttemptBase {
   id: string;
@@ -40,9 +40,9 @@ export interface LeadershipAttempt extends AttemptBase {
   testType: "Leadership";
   dominantStyle: LeadershipStyle;
   secondaryStyle: LeadershipStyle;
-  scores: Record<LeadershipStyle, number>;
-  /** Absent on results saved before Dec 2026. */
-  confidence?: Confidence;
+  scores: LeadershipScores;
+  /** Scored the way the test is scored now. Older results use another scale and keep their stored styles. */
+  current: boolean;
 }
 
 export type TestAttempt = GrammarAttempt | LeadershipAttempt;
@@ -93,7 +93,8 @@ function toAttempt(id: string, d: DocumentData): TestAttempt | null {
     if (!d.scores || !d.dominantStyle || !d.secondaryStyle) return null;
     return {
       id, date, testType: "Leadership",
-      dominantStyle: d.dominantStyle, secondaryStyle: d.secondaryStyle, scores: d.scores, confidence: d.confidence,
+      dominantStyle: d.dominantStyle, secondaryStyle: d.secondaryStyle, scores: d.scores,
+      current: d.scoringVersion === SCORING_VERSION,
     };
   }
 

@@ -25,8 +25,6 @@ interface DesktopQuestionScreenProps {
   onJump: (index: number) => void;
   /** Finish was pressed; the parent either opens the confirmation or shows a warning. */
   onFinish: () => void;
-  /** The test can be submitted with questions left blank. */
-  allowBlank?: boolean;
   warning?: string;
   onDismissWarning?: () => void;
   onExit?: () => void;
@@ -61,7 +59,6 @@ export const DesktopQuestionScreen = ({
   onNext,
   onJump,
   onFinish,
-  allowBlank = false,
   warning,
   onDismissWarning,
   onExit,
@@ -81,7 +78,7 @@ export const DesktopQuestionScreen = ({
   const firstBlank = answered.indexOf(false);
   const isLast = index === total - 1;
   const manyQuestions = total > 40;
-  const canFinish = allowBlank || left === 0;
+  const canFinish = left === 0;
   // Answers of up to about two lines sit two by two; anything longer gets the full width.
   const twoAcross = options.every((option) => option.label.length <= 64);
 
@@ -285,7 +282,7 @@ export const DesktopQuestionScreen = ({
             <div className={cn("mt-auto flex flex-wrap items-center gap-x-4 pt-3.5 lg:flex-col lg:flex-nowrap lg:items-start", canFinish ? "lg:min-h-[5.625rem]" : "lg:min-h-[4.125rem]")}>
               {canFinish ? (
                 <NeumorphicButton variant="secondary" className="px-6 text-[0.9375rem] lg:w-full lg:px-4" onClick={onFinish}>
-                  {left === 0 ? submitLabel : "Finish and submit"}
+                  {submitLabel}
                 </NeumorphicButton>
               ) : (
                 <p className="text-sm text-neo-muted">Answer {left} more to submit.</p>

@@ -32,6 +32,11 @@ export interface LeadershipTestData {
   testType: "leadership";
 }
 
+/**
+ * Every style has exactly six statements, so each can reach the same score; keep it that way when
+ * editing. A statement should describe a choice typical of one style, not something any good leader
+ * would agree with. After a change to the wording or the mapping, raise SCORING_VERSION in leadershipScoring.ts.
+ */
 export const leadershipTestData: LeadershipTestData = {
   title: "Leadership Style Assessment",
   description: "Comprehensive Leadership Style Diagnostic",
@@ -45,25 +50,25 @@ export const leadershipTestData: LeadershipTestData = {
         { id: 2, question: "I consult my team before finalizing important decisions.", section: "Decision-Making Style", leadershipStyle: "democratic" },
         { id: 3, question: "I adjust my decision-making style based on the competence of my team.", section: "Decision-Making Style", leadershipStyle: "situational" },
         { id: 4, question: "I follow established rules and procedures while making decisions.", section: "Decision-Making Style", leadershipStyle: "bureaucratic" },
-        { id: 5, question: "I make quick decisions even with limited information.", section: "Decision-Making Style", leadershipStyle: "autocratic" },
+        { id: 5, question: "I make quick decisions on my own, even with limited information.", section: "Decision-Making Style", leadershipStyle: "autocratic" },
         { id: 6, question: "I encourage team members to challenge my decisions.", section: "Decision-Making Style", leadershipStyle: "democratic" },
         { id: 7, question: "I reward or penalize team members based on results achieved.", section: "Decision-Making Style", leadershipStyle: "transactional" },
-        { id: 8, question: "I focus on long-term impact rather than short-term outcomes.", section: "Decision-Making Style", leadershipStyle: "transformational" },
-        { id: 9, question: "I delegate decision-making authority freely.", section: "Decision-Making Style", leadershipStyle: "laissezFaire" },
-        { id: 10, question: "I believe leaders must sometimes take unpopular decisions.", section: "Decision-Making Style", leadershipStyle: "autocratic" }
+        { id: 8, question: "I delegate decision-making authority freely.", section: "Decision-Making Style", leadershipStyle: "laissezFaire" },
+        { id: 9, question: "I focus on long-term impact rather than short-term outcomes.", section: "Decision-Making Style", leadershipStyle: "visionary" },
+        { id: 10, question: "I let the team settle its own issues and step in only when asked.", section: "Decision-Making Style", leadershipStyle: "laissezFaire" }
       ]
     },
     {
       title: "Communication & Influence",
       questions: [
-        { id: 11, question: "I clearly communicate expectations and performance standards.", section: "Communication & Influence", leadershipStyle: "transactional" },
-        { id: 12, question: "I actively listen to my team members' ideas and concerns.", section: "Communication & Influence", leadershipStyle: "democratic" },
+        { id: 11, question: "I tell people exactly what they will get for meeting a target.", section: "Communication & Influence", leadershipStyle: "transactional" },
+        { id: 12, question: "I ask for everyone's ideas before I share my own.", section: "Communication & Influence", leadershipStyle: "democratic" },
         { id: 13, question: "I inspire people through vision and purpose.", section: "Communication & Influence", leadershipStyle: "visionary" },
         { id: 14, question: "I believe communication should follow formal channels.", section: "Communication & Influence", leadershipStyle: "bureaucratic" },
-        { id: 15, question: "I regularly give constructive feedback.", section: "Communication & Influence", leadershipStyle: "coaching" },
+        { id: 15, question: "I regularly give feedback that helps people build their skills.", section: "Communication & Influence", leadershipStyle: "coaching" },
         { id: 16, question: "I motivate people through rewards and recognition.", section: "Communication & Influence", leadershipStyle: "transactional" },
         { id: 17, question: "I adapt my communication style to different individuals.", section: "Communication & Influence", leadershipStyle: "situational" },
-        { id: 18, question: "I encourage open and transparent communication.", section: "Communication & Influence", leadershipStyle: "democratic" },
+        { id: 18, question: "I give people the information they need, then leave them to get on with it.", section: "Communication & Influence", leadershipStyle: "laissezFaire" },
         { id: 19, question: "I focus more on instructions than discussions.", section: "Communication & Influence", leadershipStyle: "autocratic" },
         { id: 20, question: "I mentor team members for their long-term growth.", section: "Communication & Influence", leadershipStyle: "coaching" }
       ]
@@ -72,60 +77,60 @@ export const leadershipTestData: LeadershipTestData = {
       title: "People & Team Management",
       questions: [
         { id: 21, question: "I trust my team to work independently without close supervision.", section: "People & Team Management", leadershipStyle: "laissezFaire" },
-        { id: 22, question: "I closely monitor team performance.", section: "People & Team Management", leadershipStyle: "autocratic" },
-        { id: 23, question: "I focus on developing people, not just achieving targets.", section: "People & Team Management", leadershipStyle: "coaching" },
-        { id: 24, question: "I intervene immediately when performance drops.", section: "People & Team Management", leadershipStyle: "transactional" },
+        { id: 22, question: "I closely supervise how my team does its work.", section: "People & Team Management", leadershipStyle: "autocratic" },
+        { id: 23, question: "I focus on developing people, even if targets take longer to reach.", section: "People & Team Management", leadershipStyle: "coaching" },
+        { id: 24, question: "I step in as soon as results drop below the agreed standard.", section: "People & Team Management", leadershipStyle: "transactional" },
         { id: 25, question: "I put my team's needs before my own.", section: "People & Team Management", leadershipStyle: "servant" },
-        { id: 26, question: "I believe discipline is essential for team success.", section: "People & Team Management", leadershipStyle: "bureaucratic" },
-        { id: 27, question: "I encourage collaboration and teamwork.", section: "People & Team Management", leadershipStyle: "democratic" },
+        { id: 26, question: "I believe a team works best when everyone follows the same set procedures.", section: "People & Team Management", leadershipStyle: "bureaucratic" },
+        { id: 27, question: "When opinions differ, I look for a decision the whole team can agree on.", section: "People & Team Management", leadershipStyle: "democratic" },
         { id: 28, question: "I coach team members instead of directing them.", section: "People & Team Management", leadershipStyle: "coaching" },
-        { id: 29, question: "I treat mistakes as learning opportunities.", section: "People & Team Management", leadershipStyle: "coaching" },
-        { id: 30, question: "I believe authority is necessary to manage people effectively.", section: "People & Team Management", leadershipStyle: "autocratic" }
+        { id: 29, question: "I believe authority is necessary to manage people effectively.", section: "People & Team Management", leadershipStyle: "autocratic" },
+        { id: 30, question: "I treat mistakes as learning opportunities.", section: "People & Team Management", leadershipStyle: "coaching" }
       ]
     },
     {
       title: "Change, Vision & Innovation",
       questions: [
         { id: 31, question: "I enjoy leading change initiatives.", section: "Change, Vision & Innovation", leadershipStyle: "transformational" },
-        { id: 32, question: "I am comfortable experimenting with new ideas.", section: "Change, Vision & Innovation", leadershipStyle: "visionary" },
+        { id: 32, question: "I often think about where my team could be in five years.", section: "Change, Vision & Innovation", leadershipStyle: "visionary" },
         { id: 33, question: "I prefer stability over frequent change.", section: "Change, Vision & Innovation", leadershipStyle: "bureaucratic" },
         { id: 34, question: "I help people see the bigger picture.", section: "Change, Vision & Innovation", leadershipStyle: "visionary" },
         { id: 35, question: "I encourage innovation even if it involves risk.", section: "Change, Vision & Innovation", leadershipStyle: "transformational" },
         { id: 36, question: "I strictly adhere to organizational policies.", section: "Change, Vision & Innovation", leadershipStyle: "bureaucratic" },
-        { id: 37, question: "I inspire people to exceed expectations.", section: "Change, Vision & Innovation", leadershipStyle: "visionary" },
+        { id: 37, question: "I inspire people to exceed expectations.", section: "Change, Vision & Innovation", leadershipStyle: "transformational" },
         { id: 38, question: "I prefer proven methods over creative approaches.", section: "Change, Vision & Innovation", leadershipStyle: "bureaucratic" },
-        { id: 39, question: "I help individuals adapt during change.", section: "Change, Vision & Innovation", leadershipStyle: "situational" },
-        { id: 40, question: "I challenge the status quo.", section: "Change, Vision & Innovation", leadershipStyle: "visionary" }
+        { id: 39, question: "During change, I give some people close direction and others more freedom.", section: "Change, Vision & Innovation", leadershipStyle: "situational" },
+        { id: 40, question: "I challenge the status quo.", section: "Change, Vision & Innovation", leadershipStyle: "transformational" }
       ]
     },
     {
       title: "Ethics, Values & Responsibility",
       questions: [
-        { id: 41, question: "I lead by example.", section: "Ethics, Values & Responsibility", leadershipStyle: "transformational" },
-        { id: 42, question: "I believe leadership is about serving others.", section: "Ethics, Values & Responsibility", leadershipStyle: "servant" },
-        { id: 43, question: "I hold people accountable for their actions.", section: "Ethics, Values & Responsibility", leadershipStyle: "transactional" },
-        { id: 44, question: "I take responsibility for team failures.", section: "Ethics, Values & Responsibility", leadershipStyle: "servant" },
-        { id: 45, question: "I ensure fairness and transparency.", section: "Ethics, Values & Responsibility", leadershipStyle: "democratic" },
-        { id: 46, question: "I prioritize organizational goals over individual needs.", section: "Ethics, Values & Responsibility", leadershipStyle: "bureaucratic" },
-        { id: 47, question: "I empower others to grow into leaders.", section: "Ethics, Values & Responsibility", leadershipStyle: "servant" },
-        { id: 48, question: "I believe authority comes from position.", section: "Ethics, Values & Responsibility", leadershipStyle: "autocratic" },
-        { id: 49, question: "I encourage ethical decision-making.", section: "Ethics, Values & Responsibility", leadershipStyle: "servant" },
-        { id: 50, question: "I focus on building trust.", section: "Ethics, Values & Responsibility", leadershipStyle: "servant" }
+        { id: 41, question: "I believe leadership is about serving others.", section: "Ethics, Values & Responsibility", leadershipStyle: "servant" },
+        { id: 42, question: "I set a personal example that raises the whole team's standards.", section: "Ethics, Values & Responsibility", leadershipStyle: "transformational" },
+        { id: 43, question: "I hold people to the exact targets they agreed to.", section: "Ethics, Values & Responsibility", leadershipStyle: "transactional" },
+        { id: 44, question: "I take the blame for team failures, even when the mistake was not mine.", section: "Ethics, Values & Responsibility", leadershipStyle: "servant" },
+        { id: 45, question: "I believe fairness means rewarding people according to their results.", section: "Ethics, Values & Responsibility", leadershipStyle: "transactional" },
+        { id: 46, question: "I measure my success by how well the people I lead are doing.", section: "Ethics, Values & Responsibility", leadershipStyle: "servant" },
+        { id: 47, question: "I judge today's decisions by whether they move us toward our vision.", section: "Ethics, Values & Responsibility", leadershipStyle: "visionary" },
+        { id: 48, question: "I see removing obstacles for my team as my main job.", section: "Ethics, Values & Responsibility", leadershipStyle: "servant" },
+        { id: 49, question: "I believe authority comes from position.", section: "Ethics, Values & Responsibility", leadershipStyle: "autocratic" },
+        { id: 50, question: "I protect my team's well-being, even when it slows down results.", section: "Ethics, Values & Responsibility", leadershipStyle: "servant" }
       ]
     },
     {
       title: "Self-Awareness & Adaptability",
       questions: [
-        { id: 51, question: "I reflect on my leadership behavior regularly.", section: "Self-Awareness & Adaptability", leadershipStyle: "transformational" },
+        { id: 51, question: "I believe a capable team works best when its leader stays out of the way.", section: "Self-Awareness & Adaptability", leadershipStyle: "laissezFaire" },
         { id: 52, question: "I seek feedback from my team.", section: "Self-Awareness & Adaptability", leadershipStyle: "democratic" },
         { id: 53, question: "I change my leadership approach based on situations.", section: "Self-Awareness & Adaptability", leadershipStyle: "situational" },
-        { id: 54, question: "I remain calm under pressure.", section: "Self-Awareness & Adaptability", leadershipStyle: "situational" },
-        { id: 55, question: "I am open to learning new leadership skills.", section: "Self-Awareness & Adaptability", leadershipStyle: "coaching" },
-        { id: 56, question: "I believe one leadership style does not fit all.", section: "Self-Awareness & Adaptability", leadershipStyle: "situational" },
-        { id: 57, question: "I handle conflicts constructively.", section: "Self-Awareness & Adaptability", leadershipStyle: "democratic" },
-        { id: 58, question: "I am confident in my leadership ability.", section: "Self-Awareness & Adaptability", leadershipStyle: "transformational" },
-        { id: 59, question: "I encourage autonomy.", section: "Self-Awareness & Adaptability", leadershipStyle: "laissezFaire" },
-        { id: 60, question: "I focus on continuous improvement.", section: "Self-Awareness & Adaptability", leadershipStyle: "transformational" }
+        { id: 54, question: "I ask questions that help people find their own answers.", section: "Self-Awareness & Adaptability", leadershipStyle: "coaching" },
+        { id: 55, question: "Before I decide how to lead someone, I look at their skill and confidence.", section: "Self-Awareness & Adaptability", leadershipStyle: "situational" },
+        { id: 56, question: "I change my plans when most of the team disagrees with them.", section: "Self-Awareness & Adaptability", leadershipStyle: "democratic" },
+        { id: 57, question: "I believe one leadership style does not fit all.", section: "Self-Awareness & Adaptability", leadershipStyle: "situational" },
+        { id: 58, question: "I am confident I can win people over to a change they first resisted.", section: "Self-Awareness & Adaptability", leadershipStyle: "transformational" },
+        { id: 59, question: "I let people decide how to do their own work.", section: "Self-Awareness & Adaptability", leadershipStyle: "laissezFaire" },
+        { id: 60, question: "I regularly look ahead to trends that could change our direction.", section: "Self-Awareness & Adaptability", leadershipStyle: "visionary" }
       ]
     }
   ]

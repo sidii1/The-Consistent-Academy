@@ -29,8 +29,6 @@ interface PhoneQuestionScreenProps {
   onJump: (index: number) => void;
   /** Finish was pressed; the parent either opens the confirmation or shows a warning. */
   onFinish: () => void;
-  /** The test can be submitted with questions left blank. */
-  allowBlank?: boolean;
   warning?: string;
   onDismissWarning?: () => void;
   onExit?: () => void;
@@ -62,7 +60,6 @@ export const PhoneQuestionScreen = ({
   onNext,
   onJump,
   onFinish,
-  allowBlank = false,
   warning,
   onDismissWarning,
   onExit,
@@ -170,7 +167,7 @@ export const PhoneQuestionScreen = ({
                     First blank
                   </NeumorphicButton>
                 )}
-                {(allowBlank || firstBlank === -1) && (
+                {firstBlank === -1 && (
                   <NeumorphicButton
                     className="flex-1 rounded-neo-btn px-2 text-[0.9375rem]"
                     onClick={() => {

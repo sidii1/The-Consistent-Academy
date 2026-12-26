@@ -8,6 +8,7 @@ import {
   type GrammarAttempt, type LeadershipAttempt, type TestAttempt, type TestProfile,
 } from "@/lib/testAccount";
 import { leadershipStyleDescriptions, leadershipTestData } from "@/lib/tests/leadershipTestData";
+import { readProfile } from "@/lib/tests/leadershipScoring";
 import { adultsTestData, kidsTestData } from "@/lib/tests/testData";
 import { cn } from "@/lib/utils";
 import { AccountProfile } from "./AccountProfile";
@@ -253,8 +254,16 @@ const LeadershipHistory = ({
   onOpen: (id: string) => void;
   onStart: () => void;
 }) => {
-  const name = (style: LeadershipAttempt["dominantStyle"]) => leadershipStyleDescriptions[style]?.name ?? style;
+  const styleName = (style: LeadershipAttempt["dominantStyle"]) => leadershipStyleDescriptions[style]?.name ?? style;
+  /** The secondary style is left out when there is no main style, or when it shares first place. */
+  const styles = (a: LeadershipAttempt) => {
+    if (!a.current) return { main: styleName(a.dominantStyle), secondary: styleName(a.secondaryStyle) };
+    const { main, name } = readProfile(a.scores);
+    return { main: name, secondary: main.length === 1 ? styleName(a.secondaryStyle) : undefined };
+  };
   const [latest, previous] = attempts;
+  const now = styles(latest);
+  const before = previous && styles(previous);
 
   return (
     <div className="space-y-5">
@@ -264,15 +273,17 @@ const LeadershipHistory = ({
           <NeumorphicButton size="sm" onClick={onStart}>Take it again</NeumorphicButton>
         </div>
         <dl className="mt-3 grid gap-x-4 gap-y-2.5 rounded-neo-btn px-4 py-3 neo-inset-sm sm:grid-cols-3">
-          <Stat label="Your style"><span className="text-primary-dark">{name(latest.dominantStyle)}</span></Stat>
-          <Stat label="Secondary style">{name(latest.secondaryStyle)}</Stat>
+          <Stat label="Your style"><span className="text-primary-dark">{now.main}</span></Stat>
+          <Stat label="Secondary style">{now.secondary ?? "None"}</Stat>
           <Stat label="Tests taken">{attempts.length}</Stat>
         </dl>
-        {previous && (
+        {before && (
           <p className="mt-3 text-[0.9375rem]">
-            {previous.dominantStyle === latest.dominantStyle
-              ? "Your main style is the same as last time."
-              : `Your main style changed from ${name(previous.dominantStyle)} to ${name(latest.dominantStyle)}.`}
+            {previous.current !== latest.current
+              ? "Your last test used our earlier scoring, so the two results can't be compared."
+              : before.main === now.main
+                ? "Your main style is the same as last time."
+                : `Your main style changed from ${before.main} to ${now.main}.`}
           </p>
         )}
       </section>
@@ -280,14 +291,15 @@ const LeadershipHistory = ({
       <AttemptList count={attempts.length}>
         {attempts.map((a, i) => {
           const prior = attempts[i + 1];
+          const { main, secondary } = styles(a);
           return (
             <li key={a.id} className={cn(row, "flex items-center justify-between gap-4")}>
               <div className="min-w-0">
-                <p className="text-[0.9375rem] font-semibold">{name(a.dominantStyle)}</p>
-                <p className="text-sm text-neo-muted">Secondary: {name(a.secondaryStyle)}</p>
+                <p className="text-[0.9375rem] font-semibold">{main}</p>
+                {secondary && <p className="text-sm text-neo-muted">Secondary: {secondary}</p>}
                 <p className="text-sm text-neo-muted">
                   {formatWhen(a.date)}
-                  {prior && prior.dominantStyle !== a.dominantStyle && ", main style changed"}
+                  {prior && prior.current === a.current && styles(prior).main !== main && ", main style changed"}
                 </p>
               </div>
               <button type="button" onClick={() => onOpen(a.id)} aria-label={`See results from ${formatWhen(a.date)}`} className={cn(link, "shrink-0")}>
@@ -358,9 +370,7 @@ export const TestAccount = ({ user, attemptId, onOpenAttempt, onBack, onStart, o
             past={{ date: open.date }}
             testData={leadershipTestData}
             scores={open.scores}
-            dominantStyle={open.dominantStyle}
-            secondaryStyle={open.secondaryStyle}
-            confidence={open.confidence}
+            earlierScoring={open.current ? undefined : { dominantStyle: open.dominantStyle, secondaryStyle: open.secondaryStyle }}
             onRetry={() => onStart("leadership")}
             onBackToSelection={back}
           />

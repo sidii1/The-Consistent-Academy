@@ -91,8 +91,9 @@ Visitors of `/tests` sign in with Firebase Auth and stay signed in. `src/lib/tes
 * `score`, `totalQuestions`, `wrong`, `percentage`: grammar tests. Leadership stores `0` / `60` / `0`.
 * `questions` (array) and `answers` (map of question id to option letter): grammar tests since December 2026. The questions are a copy of what was asked, so an old review stays correct when `testData.ts` changes. Older results have a score but no answers to review.
 * `dominantStyle`, `secondaryStyle`, `scores` (map), `confidence` (since December 2026): leadership.
+* `scoringVersion` (2) and `answers` (map of question id to 1-5): leadership since 26 December 2026. With `scoringVersion`, `scores` run from 0 to 100 (average agreement with the style's six statements). Without it they are the older sums, whose maximum differed per style; those attempts are shown with their stored styles and never compared with newer ones.
 
-**`leadershipTestResults/{autoId}`**: a second copy of leadership results, for the admin dashboard's own tab.
+**`leadershipTestResults/{autoId}`**: a second copy of leadership results, for the admin dashboard's own tab. It has no `scoringVersion`; tell the two scales apart by `createdAt`.
 
 The live Firestore rules allow a user to read and write their own `users` document, and to create and read their own results (`userId == request.auth.uid`). The attempts query filters on `userId` only and sorts in the client, so it needs no composite index.
 
@@ -210,7 +211,7 @@ Student (participates in speeches, submits videos, earns points)
 
 Located within `src/components/tests/` and `src/lib/tests/`, this system dynamically renders psychological or educational tests.
 
-* **Data Flow:** `testData.ts` and `leadershipTestData.ts` provide the hardcoded questions, logic, and weighting. `TestInterface.tsx` orchestrates the UI flow. Upon completion, local state processes the exact outcome, hands it to `LeadershipResults.tsx` for visual rendering, and simultaneously fires `saveTestResult.ts` to log the event in Firestore. Earlier attempts are reopened from the account screen in the same results components (`past` prop).
+* **Data Flow:** `testData.ts` and `leadershipTestData.ts` provide the hardcoded questions. `leadershipScoring.ts` turns leadership answers into scores and names the main style, a tie, or no single style. `TestInterface.tsx` orchestrates the UI flow. Upon completion, local state processes the exact outcome, hands it to `LeadershipResults.tsx` for visual rendering, and simultaneously fires `saveTestResult.ts` to log the event in Firestore. Earlier attempts are reopened from the account screen in the same results components (`past` prop).
 
 ### The Serverless API Layer
 

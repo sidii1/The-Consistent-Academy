@@ -16,6 +16,7 @@ import { saveTestResult } from "@/lib/saveTestResult"; // ← single source of t
 import { ensureProfile } from "@/lib/testAccount";
 import { kidsTestData, adultsTestData } from "@/lib/tests/testData";
 import { leadershipTestData } from "@/lib/tests/leadershipTestData";
+import { SCORING_VERSION } from "@/lib/tests/leadershipScoring";
 import { Navbar } from "@/components/layout/Navbar";
 import { AuthCard, type AuthField } from "@/components/auth/AuthCard";
 import { TestSelection, type TestKey } from "@/components/tests/TestSelection";
@@ -163,13 +164,15 @@ const Tests = () => {
           <LeadershipTestInterface
             testData={leadershipTestData}
             onBackToSelection={() => setSelectedTest(null)}
-            onTestComplete={({ scores, dominantStyle, secondaryStyle, confidence }) =>
+            onTestComplete={({ scores, dominantStyle, secondaryStyle, confidence, answers }) =>
               void saveTestResult({
                 testType: "Leadership",
                 dominantStyle,
                 secondaryStyle,
                 scores,
                 confidence,
+                answers,
+                scoringVersion: SCORING_VERSION,
                 score: 0,
                 totalQuestions: 60,
                 percentage: 0,
