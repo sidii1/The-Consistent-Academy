@@ -84,12 +84,14 @@ Serves as the content repository for the public-facing blog (`Blog.tsx`, `BlogPo
 
 Visitors of `/tests` sign in with Firebase Auth and stay signed in. `src/lib/testAccount.ts` reads their profile and attempts for the account screen (`/tests?view=account`, `&attempt=<id>` for one attempt; UI in `src/components/tests/TestAccount.tsx`). `src/lib/saveTestResult.ts` writes one document per finished test.
 
+**Signing in** (`/login`, `/tests`, the CC Club form): Google (`src/lib/signIn.ts`) or email and password. A new email address is checked first with a 6-digit code (`useEmailSignUp.ts`, `api/account.ts`, `api/_lib/emailCodes.ts`); the server then creates the account with `emailVerified: true`. Codes live hashed in `emailCodes` (admin-only through the catch-all rule), last 10 minutes and allow 5 tries. They are only asked for when `EMAIL_FROM` is set, and skipped when Resend can't send, so sign-up never depends on email. Google doesn't know the company or club role, so whoever lacks a profile is asked for the rest after signing in.
+
 **`users/{uid}`**: `name`, `company`, `email`, `createdAt`, `updatedAt`. Written at registration on `/tests` or `/login`; an account made elsewhere (CC Club) gets one the first time it signs in or opens the account on `/tests`.
 
 **`testResults/{autoId}`**: never updated after it is written, except by an admin.
 
 * `userId`, `email`, `name`, `company`: copied from the account when the test is finished. `createdAt` (Timestamp).
-* `company`: while someone types it, the form (`src/components/auth/CompanyField.tsx`) suggests known companies from `GET /api/companies`, and another way of writing a known one ("Acme Pvt. Ltd") is stored under its usual name. What still differs is grouped when the admin panel reads it (`src/shared/companyNames.ts`); the admin's own choices are in `companyNames/{key}` (`name`, `updatedAt`), which is admin-only through the catch-all rule.
+* `company`: while someone types it, the form (`src/components/auth/CompanyField.tsx`) suggests known companies from `GET /api/account?company=`, and another way of writing a known one ("Acme Pvt. Ltd") is stored under its usual name. What still differs is grouped when the admin panel reads it (`src/shared/companyNames.ts`); the admin's own choices are in `companyNames/{key}` (`name`, `updatedAt`), which is admin-only through the catch-all rule.
 * `testType`: `"Kids Grammar" | "Adults Grammar" | "Leadership"`. The admin dashboard filters and reports on it.
 * `score`, `totalQuestions`, `wrong`, `percentage`: grammar tests. Leadership stores `0` / `60` / `0`.
 * `questions` (array) and `answers` (map of question id to option letter): grammar tests since December 2026. The questions are a copy of what was asked, so an old review stays correct when `testData.ts` changes. Older results have a score but no answers to review.

@@ -28,6 +28,8 @@ export const AccountProfile = ({ user, profile, onSaved, onSignOut }: AccountPro
   const [saving, setSaving] = useState(false);
   const [sending, setSending] = useState(false);
   const email = user.email ?? profile.email;
+  /** Google accounts have none until they set one. */
+  const hasPassword = user.providerData.some((p) => p.providerId === "password");
 
   const startEditing = () => {
     setName(profile.name);
@@ -108,7 +110,7 @@ export const AccountProfile = ({ user, profile, onSaved, onSignOut }: AccountPro
             <button type="button" onClick={startEditing} className={textButton}>Edit details</button>
             {email && (
               <button type="button" onClick={sendReset} disabled={sending} className={textButton}>
-                {sending ? "Sending..." : "Change password"}
+                {sending ? "Sending..." : hasPassword ? "Change password" : "Set a password"}
               </button>
             )}
             <button type="button" onClick={onSignOut} className={textButton}>Sign out</button>

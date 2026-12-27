@@ -1,6 +1,6 @@
 /**
  * Test takers type their company by hand, so one company can arrive in many spellings. The sign-up forms
- * suggest the companies already known (`api/companies.ts`), and the admin panel groups what still differs
+ * suggest the companies already known (`api/account.ts`), and the admin panel groups what still differs
  * under one name when it reads the results.
  *
  * Grouped on their own: capitals, spaces, punctuation, "Pvt Ltd" and the like, and one-letter slips in

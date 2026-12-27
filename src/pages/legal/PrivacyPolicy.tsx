@@ -19,7 +19,7 @@ const PrivacyPolicy = () => (
           <ul>
             <li><strong>Enquiries and registrations:</strong> name, email, phone number, course of interest and any message you send through our contact, programme-enquiry and webinar forms.</li>
             <li><strong>Enrolment and payment details:</strong> name, email, phone, the student's name, school and batch preferences, and the order and payment status. We do not see or store your UPI PIN, card or bank credentials; payments are processed by Razorpay.</li>
-            <li><strong>Accounts:</strong> if you create a CC Club account, your name, email and club role, and the speeches, videos and reports you submit.</li>
+            <li><strong>Accounts:</strong> your name, email address and company when you sign up. If you continue with Google, we receive your name, email address and profile picture from Google. For a CC Club account also your college, club role, and the speeches, videos and reports you submit.</li>
             <li><strong>Test results:</strong> answers and scores from the assessments on our Tests page.</li>
             <li><strong>Usage data:</strong> pages visited, device and browser type, and approximate location, collected through Google Analytics cookies.</li>
           </ul>

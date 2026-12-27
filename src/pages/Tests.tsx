@@ -1,11 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { doc, setDoc } from "firebase/firestore";
 import {
   signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
   onAuthStateChanged,
-  sendPasswordResetEmail,
   signOut,
   User,
 } from "firebase/auth";
@@ -14,34 +12,20 @@ import { toast } from "sonner";
 import { db, auth } from "@/lib/firebase";
 import { companyToStore } from "@/lib/companies";
 import { saveTestResult } from "@/lib/saveTestResult"; // ← single source of truth
-import { ensureProfile } from "@/lib/testAccount";
+import { authErrorMessage, RESET_SENT, sendReset, signInWithGoogle } from "@/lib/signIn";
+import { ensureProfile, updateProfileDetails } from "@/lib/testAccount";
 import { kidsTestData, adultsTestData } from "@/lib/tests/testData";
 import { leadershipTestData } from "@/lib/tests/leadershipTestData";
 import { SCORING_VERSION } from "@/lib/tests/leadershipScoring";
 import { Navbar } from "@/components/layout/Navbar";
 import { AuthCard, type AuthField } from "@/components/auth/AuthCard";
+import { useEmailSignUp } from "@/components/auth/useEmailSignUp";
 import { TestSelection, type TestKey } from "@/components/tests/TestSelection";
 import { TestAccount } from "@/components/tests/TestAccount";
 import TestInterface from "@/components/tests/TestInterface";
 import LeadershipTestInterface from "@/components/tests/LeadershipTestInterface";
 import { SEO } from "@/components/SEO";
 import { routeSeo } from "@/seo/routes";
-
-const AUTH_ERRORS: Record<string, string> = {
-  "auth/invalid-credential": "That email and password don't match. Check them, or reset your password.",
-  "auth/wrong-password": "That email and password don't match. Check them, or reset your password.",
-  "auth/user-not-found": "That email and password don't match. Check them, or register for an account.",
-  "auth/email-already-in-use": "This email already has an account. Log in instead.",
-  "auth/weak-password": "Choose a password with at least 6 characters.",
-  "auth/invalid-email": "That email address doesn't look right.",
-  "auth/missing-email": "Enter your email address first.",
-  "auth/too-many-requests": "Too many attempts. Wait a few minutes and try again.",
-  "auth/network-request-failed": "Couldn't connect. Check your internet connection and try again.",
-};
-
-const authErrorMessage = (error: unknown) =>
-  AUTH_ERRORS[(error as { code?: string })?.code ?? ""] ??
-  (error instanceof Error ? error.message : "Authentication failed");
 
 const reportUnsaved = (error: unknown) => {
   console.error("❌ Failed to save test result:", error);
@@ -59,7 +43,15 @@ const Tests = () => {
   const [company, setCompany] = useState("");
   const [isRegister, setIsRegister] = useState(false);
   const [authError, setAuthError] = useState("");
+  const signingIn = useRef(false);
+  const { signUp, step: codeStep } = useEmailSignUp((problem) => {
+    setAuthError(problem ?? "");
+    if (!problem) toast.success("We sent you a new code.");
+  });
   const [isLoading, setIsLoading] = useState(false);
+
+  /** Signed in, but the profile has no company yet: after Google, or an account made in the CC Club. */
+  const [unfinished, setUnfinished] = useState(false);
 
   const [selectedTest, setSelectedTest] = useState<TestKey | null>(null);
 
@@ -69,6 +61,25 @@ const Tests = () => {
   const attemptId = params.get("attempt");
 
   useEffect(() => onAuthStateChanged(auth, setUser), []);
+
+  /** Loads the profile, and asks for the company when it is missing. */
+  const checkProfile = useCallback(async (account: User) => {
+    try {
+      const profile = await ensureProfile(account);
+      if (profile.company) return;
+      setName(profile.name);
+      setCompany("");
+      setUnfinished(true);
+    } catch (err) {
+      console.error("❌ Failed to load profile:", err);
+    }
+  }, []);
+
+  // Returning visitors too, in case they left before answering. Never while signing in: the profile is being written then.
+  useEffect(() => {
+    setUnfinished(false);
+    if (user && !signingIn.current) void checkProfile(user);
+  }, [user, checkProfile]);
 
   // Opening the account or an attempt, and coming back, start at the top.
   const firstView = useRef(true);
@@ -110,14 +121,16 @@ const Tests = () => {
     }
 
     setIsLoading(true);
+    signingIn.current = true;
     setAuthError("");
 
     // onAuthStateChanged moves the page on once Firebase has signed the visitor in.
     try {
       if (isRegister) {
         const storedCompany = companyToStore(company);
-        const cred = await createUserWithEmailAndPassword(auth, email, password);
-        await setDoc(doc(db, "users", cred.user.uid), {
+        const account = await signUp(email, password);
+        if (!account) return; // a code was sent; the card asks for it now
+        await setDoc(doc(db, "users", account.uid), {
           name: name.trim(),
           company: await storedCompany,
           email: email.toLowerCase().trim(),
@@ -128,10 +141,45 @@ const Tests = () => {
         });
       } else {
         const cred = await signInWithEmailAndPassword(auth, email, password);
-        await ensureProfile(cred.user).catch((err) => console.error("❌ Failed to load profile:", err));
+        await checkProfile(cred.user);
       }
     } catch (error: unknown) {
       setAuthError(authErrorMessage(error));
+    } finally {
+      signingIn.current = false;
+      setIsLoading(false);
+    }
+  };
+
+  const handleGoogle = async () => {
+    setIsLoading(true);
+    signingIn.current = true;
+    setAuthError("");
+    try {
+      const account = await signInWithGoogle();
+      if (account) await checkProfile(account);
+    } catch (error: unknown) {
+      setAuthError(authErrorMessage(error));
+    } finally {
+      signingIn.current = false;
+      setIsLoading(false);
+    }
+  };
+
+  const finishProfile = async () => {
+    if (!user) return;
+    if (!name.trim() || !company.trim()) {
+      setAuthError(name.trim() ? "Please enter your company name" : "Please enter your full name");
+      return;
+    }
+    setIsLoading(true);
+    setAuthError("");
+    try {
+      await updateProfileDetails(user.uid, { name, company });
+      setUnfinished(false);
+    } catch (err) {
+      console.error("❌ Failed to save profile:", err);
+      setAuthError("Your details couldn't be saved. Check your connection and try again.");
     } finally {
       setIsLoading(false);
     }
@@ -144,8 +192,8 @@ const Tests = () => {
     }
     setAuthError("");
     try {
-      await sendPasswordResetEmail(auth, email.trim());
-      toast.success("If that email has an account, a link to reset the password is on its way.");
+      await sendReset(email);
+      toast.success(RESET_SENT);
     } catch (error: unknown) {
       setAuthError(authErrorMessage(error));
     }
@@ -231,6 +279,9 @@ const Tests = () => {
     password: setPassword,
   };
 
+  // Signing in ends on the next screen only once the profile is known.
+  const ready = user && !isLoading && !unfinished;
+
   return (
     <>
       <SEO 
@@ -241,20 +292,23 @@ const Tests = () => {
       <main
         aria-busy={user === undefined || undefined}
         className={
-          user
+          ready
             ? "min-h-screen bg-neo-base px-4 pb-8 pt-[6.5rem] max-md:px-5 max-md:pb-6 max-md:pt-[4.5rem]"
             : "min-h-screen bg-neo-base overflow-x-hidden flex items-center justify-center px-4 pt-[6.5rem] pb-4 max-md:min-h-[100dvh] max-md:pb-6 max-md:pt-[4.5rem]"
         }
       >
         <div className="mx-auto w-full max-w-[78rem]">
-          {user === undefined ? null : !user ? (
+          {user === undefined ? null : !ready ? (
             /* ── Auth Screen ── */
             <AuthCard
-              isRegistering={isRegister}
+              isRegistering={isRegister || unfinished}
+              codeStep={unfinished ? undefined : codeStep}
+              finishingAs={unfinished ? user?.email ?? user?.displayName ?? "you" : undefined}
               values={{ name, company, email, password }}
               onFieldChange={(f, v) => authSetters[f](v)}
-              onSubmit={handleAuth}
-              onSwitchMode={switchMode}
+              onSubmit={unfinished ? finishProfile : handleAuth}
+              onSwitchMode={unfinished ? handleSignOut : switchMode}
+              onGoogle={handleGoogle}
               onForgotPassword={handleForgotPassword}
               isLoading={isLoading}
               error={authError}

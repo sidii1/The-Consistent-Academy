@@ -1,6 +1,8 @@
-# Setup guide: Resend, Vercel and Firestore
+# Setup guide: Resend, Vercel and Firebase
 
-Until parts 1 and 2 are done, people who register for a webinar get no emails.
+Until parts 1 and 2 are done, people who register for a webinar get no emails, and new accounts are created without an email code.
+
+Until part 5 is done, the **Continue with Google** button shows "Google sign-in isn't available right now".
 
 **You need:** logins for Resend, GoDaddy (it runs the domain's DNS), Vercel and Firebase.
 **Time:** about 20 minutes of clicking, plus up to a few hours of waiting for part 1.
@@ -12,6 +14,7 @@ Until parts 1 and 2 are done, people who register for a webinar get no emails.
 | 2 | Vercel | Tells the site which address to send from, and turns on the daily email job |
 | 3 | Your website | Checks that it all works |
 | 4 | Firebase | Publishes the safer CC Club rules |
+| 5 | Firebase | Turns on **Continue with Google** |
 
 ---
 
@@ -119,6 +122,21 @@ New settings only work after a redeploy. **Finish part 1 first**: if `EMAIL_FROM
 
 No reminder arrives in this test. It is normally sent a day before, and that time has already passed.
 
+### Sign-up codes
+
+There is nothing to switch on. As soon as `EMAIL_FROM` is live, everyone who signs up with an email address has to enter a 6-digit code first. This covers the Tests page, the login page and CC Club.
+
+1. Open your website in a private window, go to **Tests** and click **Register**.
+2. Fill in the form with an email address that has no account yet and is **not** your Resend login. Click **Create Account**.
+3. The page should say **Check Your Email**, and a code should arrive within a minute. Check spam too.
+4. Enter the code. You should land on the list of tests.
+
+**It created the account without asking for a code?** Then the site could not send the email. Check that the domain says **Verified** in Resend, that `EMAIL_FROM` is spelled exactly as in part 2, and that you redeployed.
+
+This is on purpose: if emails stop working, or the daily limit is used up, people can still sign up. They just aren't asked for a code.
+
+People who already have an account are never asked for a code, and neither is anyone who uses Google.
+
 ### The daily job
 
 Run this in a terminal, with your own secret in place of `YOUR_SECRET`:
@@ -155,7 +173,48 @@ If something goes wrong, paste your backup and click **Publish** again.
 
 ---
 
+## Part 5: turn on Google sign-in
+
+It is free and takes about 3 minutes. You need to be an owner of the Firebase project.
+
+### Switch it on
+
+1. Go to <https://console.firebase.google.com> and open **the-consistent-academy**.
+2. Open **Authentication** in the left menu, then the **Sign-in method** tab.
+3. Click **Add new provider**, then **Google**.
+4. Turn on the **Enable** switch.
+5. **Public-facing name:** `The Consistent Academy`
+6. **Support email:** choose your address from the list. People can see it in Google's window.
+7. Click **Save**.
+
+### Allow your website
+
+Google sign-in only works on websites that are on this list, and yours isn't on it yet.
+
+1. Still in **Authentication**, open the **Settings** tab, then **Authorized domains**.
+2. Click **Add domain**, enter `www.theconsistentacademy.in` and click **Add**.
+3. Do the same for `theconsistentacademy.in`.
+4. Leave the other entries as they are.
+
+No redeploy is needed.
+
+### Check it
+
+1. Open your website in a private window, go to **Tests** and click **Continue with Google**.
+2. Choose an account. The first time, the page asks for your company. After that you should see the list of tests.
+3. In Firebase, **Authentication > Users** should now show that account with a Google icon.
+
+### What to expect
+
+- Google's window says "to continue to the-consistent-academy.firebaseapp.com". That is your Firebase project, and it is normal.
+- Someone who already has an account with the same email keeps that account and all their results.
+- **Their old password stops working once they use Google**, if they signed up before email codes existed. Firebase does this for safety, because nobody had checked the email. They can keep using Google, or set a password again with **Forgot password?**. This also applies to your own admin account.
+- The button is hidden inside the browsers of Instagram, Facebook and LinkedIn, because Google doesn't allow sign-in there. People can use their email instead.
+
+---
+
 ## Good to know
 
 - **Email limit:** Resend's free plan allows 100 emails a day and 3,000 a month. Each registration uses up to 4 (confirmation or receipt, reminder, link, and a notice to you). That is about 25 registrations a day. For a bigger webinar, upgrade first at <https://resend.com/pricing>.
+- **Sign-up codes use the same limit**, one email per new account (more if someone asks for another code). If a company of 80 people signs up on one day, most of the free 100 are gone, and webinar emails that day may not go out. Upgrade before a big batch.
 - **An email didn't arrive?** Open **Emails** in Resend to see whether it was sent, is scheduled, or bounced.

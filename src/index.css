@@ -1828,3 +1828,34 @@ html[data-page-move="club"] :is(nav, a, span) { view-transition-name: none !impo
   background: #2C1339;
   box-shadow: inset 3px 3px 7px rgb(0 0 0 / 0.45), inset -2px -2px 5px rgb(255 255 255 / 0.07);
 }
+
+/* Scrollbars inside the admin panel: a slim thumb with no track or arrows. The rail's is lighter. */
+.admin-scope { --admin-thumb: rgb(112 92 160 / 0.35); --admin-thumb-on: rgb(112 92 160 / 0.6); }
+.admin-rail { --admin-thumb: rgb(255 255 255 / 0.16); --admin-thumb-on: rgb(255 255 255 / 0.36); }
+.admin-scope *::-webkit-scrollbar { width: 10px; height: 10px; }
+.admin-scope *::-webkit-scrollbar-button { display: none; }
+.admin-scope *::-webkit-scrollbar-track,
+.admin-scope *::-webkit-scrollbar-corner { background: transparent; }
+.admin-scope *::-webkit-scrollbar-track { margin-block: 10px; }
+/* The clear border leaves a 4px thumb with room to grab it. */
+.admin-scope *::-webkit-scrollbar-thumb {
+  background: var(--admin-thumb) content-box;
+  border: 3px solid transparent;
+  border-radius: 99px;
+}
+.admin-scope *::-webkit-scrollbar-thumb:hover { background-color: var(--admin-thumb-on); }
+@supports not selector(::-webkit-scrollbar) {
+  .admin-scope * { scrollbar-width: thin; scrollbar-color: var(--admin-thumb) transparent; }
+}
+
+/* "Continue with Google" on the club's dark clay. */
+.cc-btn-google {
+  border: none;
+  border-radius: 12px;
+  background: var(--cc-bg);
+  color: var(--cc-text);
+  box-shadow: var(--cc-neu-sm);
+  transition: box-shadow 200ms ease;
+}
+.cc-btn-google:active { box-shadow: var(--cc-neu-inset-sm); }
+.cc-btn-google:focus-visible { box-shadow: var(--cc-neu-sm), 0 0 0 2px var(--cc-accent); }

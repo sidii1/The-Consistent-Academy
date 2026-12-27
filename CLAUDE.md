@@ -19,7 +19,7 @@ Vite + React 18 + TypeScript SPA (path alias `@` → `src/`), styled with Tailwi
 
 Backend is split across three places:
 - **Firebase Firestore + Auth** is the sole data store, accessed directly from the client via `src/lib/firebase.ts`. No Firebase Storage — uploads go to **Cloudinary** (`uploadToCloudinary()` in `src/lib/utils.ts`, cloud name from `VITE_CLOUDINARY_CLOUD_NAME`) and the resulting URL is stored in Firestore.
-- **Vercel API routes** in `api/` (`contact`, `lbfp-enquiry`, webinars, Razorpay payments; `companies` suggests company names on the sign-up forms) send email through Resend using the server-only `RESEND_API_KEY`. Non-`VITE_` env vars must never be referenced from `src/`. Prices and receipts live in `src/shared/`, which `api/` imports too, so keep it free of browser-only code and `@/` imports.
+- **Vercel API routes** in `api/` (`contact`, `lbfp-enquiry`, webinars, Razorpay payments; `account` suggests company names and checks email codes on the sign-up forms) send email through Resend using the server-only `RESEND_API_KEY`. Non-`VITE_` env vars must never be referenced from `src/`. Prices and receipts live in `src/shared/`, which `api/` imports too, so keep it free of browser-only code and `@/` imports.
 - **Firebase Cloud Functions** in `functions/src/index.ts` for Firestore-triggered logic (e.g. `sendBlogForApproval`, using nodemailer).
 
 Mobile-only (below `md`) patterns live in `src/components/mobile/` (`MobileSectionNav`, `SnapRail`, `BottomSheet`, `PersonCard`, `ReadMore`, `useActiveSection`); reuse them instead of stacking long content on phones. Fixed page furniture listens to `body[data-sticky-cta]` / `body[data-menu-open]`.
@@ -31,7 +31,7 @@ Role-based (`club_role` in `cc_users`: Student, President, Vice President, Team 
 
 ## Reference docs in repo
 
-- `docs/RESEND_AND_VERCEL_SETUP.md` — manual setup steps for email sending, the daily cron and the Firestore rules.
+- `docs/RESEND_AND_VERCEL_SETUP.md` — manual setup steps for email sending, sign-up codes, the daily cron, the Firestore rules and Google sign-in.
 - `docs/ARCHITECTURE.md` — full Firestore schemas, env var table, and the complete CC Club workflow diagrams. Read before changing `ccClub.ts` or schemas.
 - `DESIGN.md` — short design-system rules; `docs/DESIGN_REFERENCE.md` is the full, authoritative reference (neumorphic tokens, fonts, light vs. club dark mode, CC Club primitives). Consult before styling; shared neumorphic components are in `src/components/ui/` (`neumorphic-*`, `CCButton`, `EnrollNowButton`).
 

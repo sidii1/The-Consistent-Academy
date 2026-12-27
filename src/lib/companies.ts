@@ -1,4 +1,4 @@
-/** Company names for the sign-up and profile forms, from api/companies.ts. */
+/** Company names for the sign-up and profile forms, from api/account.ts. */
 
 interface CompanyLookup {
   /** Known companies that fit what is typed so far. */
@@ -8,7 +8,7 @@ interface CompanyLookup {
 }
 
 export async function lookUpCompany(typed: string, signal?: AbortSignal): Promise<CompanyLookup> {
-  const res = await fetch(`/api/companies?q=${encodeURIComponent(typed.trim())}`, { signal });
+  const res = await fetch(`/api/account?company=${encodeURIComponent(typed.trim())}`, { signal });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }

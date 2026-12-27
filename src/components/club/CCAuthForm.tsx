@@ -1,9 +1,12 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
-  createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  type User as Account,
 } from "firebase/auth";
+import { GoogleButton } from "@/components/auth/GoogleButton";
+import { useEmailSignUp } from "@/components/auth/useEmailSignUp";
 import { auth } from "@/lib/firebase";
+import { authErrorMessage, googleAvailable, signInWithGoogle } from "@/lib/signIn";
 import { createCCUser, getCCUser, APPROVAL_REQUIRED_ROLES, type CCRole } from "@/lib/ccClub";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
@@ -64,12 +67,28 @@ const inputStyle: React.CSSProperties = {
   fontFamily: "inherit",
 };
 
+const footerButton: React.CSSProperties = {
+  background: "none",
+  border: "none",
+  color: "var(--cc-accent-bright)",
+  fontWeight: 600,
+  cursor: "pointer",
+  fontSize: "0.78rem",
+  display: "inline-flex",
+  alignItems: "center",
+  minHeight: "44px",
+  padding: "0 6px",
+  borderRadius: "8px",
+};
+
 interface CCAuthFormProps {
   /** Called once a brand-new profile has been written, so the page can move on without a reload. */
-  onSignedUp?: () => void;
+  onSignedUp?: () => void | Promise<void>;
+  /** Signed in (with Google, or for the tests) but not a member yet: only the club details are asked. */
+  account?: Account | null;
 }
 
-const CCAuthForm: React.FC<CCAuthFormProps> = ({ onSignedUp }) => {
+const CCAuthForm: React.FC<CCAuthFormProps> = ({ onSignedUp, account }) => {
   const [isLogin, setIsLogin] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -80,8 +99,78 @@ const CCAuthForm: React.FC<CCAuthFormProps> = ({ onSignedUp }) => {
   const [college, setCollege] = useState("iFEEL");
   const [role, setRole] = useState<CCRole>("Student");
 
+  const { signUp, step: codeStep, reset: leaveCode } = useEmailSignUp((problem) => {
+    if (problem) toast.error(problem);
+    else toast.success("We sent you a new code.");
+  });
+
+  // The page learns about a new account while its profile is still being written; that is not "joining" yet.
+  const joining = isLoading ? null : account;
+  const showDetails = !isLogin || !!joining;
+  useEffect(() => {
+    if (account?.displayName) setName((n) => n || account.displayName!);
+  }, [account]);
+
+  /** Writes the member's profile. */
+  const createProfile = async (uid: string, address: string) => {
+    await createCCUser(uid, {
+      name: name.trim(),
+      email: address.trim().toLowerCase(),
+      college: college,
+      club_role: role,
+      current_level: 1,
+      total_points: 0,
+      badges: role !== "Student" ? [`${role} Badge`] : [],
+      // Roles with review powers can't be self-assigned — an admin has to approve them.
+      ...(APPROVAL_REQUIRED_ROLES.includes(role) ? { approvalStatus: "pending" as const } : {}),
+    });
+  };
+
+  const welcome = async () => {
+    if (APPROVAL_REQUIRED_ROLES.includes(role)) {
+      toast.success(`${role} account created. An admin will approve it soon.`);
+    } else {
+      toast.success(`Welcome to CC Club, ${name.trim()}!`);
+    }
+    // onAuthStateChanged fires before the profile exists, so tell the page to re-read it.
+    await onSignedUp?.();
+  };
+
+  const handleGoogle = async () => {
+    setIsLoading(true);
+    try {
+      const user = await signInWithGoogle();
+      if (!user) return;
+      // Members go straight in (ClubPage follows the sign-in); anyone else is asked for the club details here.
+      const member = await getCCUser(user.uid);
+      if (member) toast.success(`Welcome back, ${member.name}!`);
+    } catch (err: unknown) {
+      toast.error(authErrorMessage(err));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleJoin = async (member: Account) => {
+    if (!name.trim()) {
+      toast.error("Please enter your name.");
+      return;
+    }
+    setIsLoading(true);
+    try {
+      await createProfile(member.uid, member.email ?? "");
+      await welcome();
+    } catch (err) {
+      console.error("Could not create the club profile:", err);
+      toast.error("Your club profile couldn't be saved. Check your connection and try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (joining) return handleJoin(joining);
 
     if (!email || !password) {
       toast.error("Please fill in all required fields.");
@@ -100,47 +189,26 @@ const CCAuthForm: React.FC<CCAuthFormProps> = ({ onSignedUp }) => {
         const uid = auth.currentUser!.uid;
         const ccUser = await getCCUser(uid);
         if (!ccUser) {
-          toast.error("No CC Club profile found for this account. Please sign up.");
-          await auth.signOut();
-          setIsLoading(false);
+          toast.info("You're signed in. Add your club details to join.");
           return;
         }
         toast.success(`Welcome back, ${ccUser.name}!`);
         // onAuthStateChanged in ClubPage will handle the redirect
       } else {
         // Signup flow
-        const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+        const created = await signUp(email, password);
+        if (!created) return; // a code was sent; the card asks for it now
         try {
-          await createCCUser(cred.user.uid, {
-            name: name.trim(),
-            email: email.trim().toLowerCase(),
-            college: college,
-            club_role: role,
-            current_level: 1,
-            total_points: 0,
-            badges: role !== "Student" ? [`${role} Badge`] : [],
-            // Roles with review powers can't be self-assigned — an admin has to approve them.
-            ...(APPROVAL_REQUIRED_ROLES.includes(role) ? { approvalStatus: "pending" as const } : {}),
-          });
+          await createProfile(created.uid, email);
         } catch (profileErr) {
           // Don't leave an orphaned login with no profile (it would block both sign-in and sign-up).
-          await cred.user.delete().catch(() => undefined);
+          await created.delete().catch(() => undefined);
           throw profileErr;
         }
-        if (APPROVAL_REQUIRED_ROLES.includes(role)) {
-          toast.success(`${role} account created! ⏳ Awaiting admin approval.`);
-        } else {
-          toast.success(`Welcome to CC Club, ${name.trim()}! 🎉`);
-        }
-        // onAuthStateChanged fires before the profile exists, so tell the page to re-read it.
-        onSignedUp?.();
+        await welcome();
       }
     } catch (err: unknown) {
-      const msg =
-        err instanceof Error
-          ? err.message.replace("Firebase: ", "").replace(/ \(auth\/.*\)/, "")
-          : "Authentication failed";
-      toast.error(msg);
+      toast.error(authErrorMessage(err));
     } finally {
       setIsLoading(false);
     }
@@ -198,60 +266,75 @@ const CCAuthForm: React.FC<CCAuthFormProps> = ({ onSignedUp }) => {
                 marginBottom: "4px",
               }}
             >
-              {isLogin ? "Welcome Back" : "Join CC Club"}
+              {codeStep ? "Check Your Email" : showDetails ? "Join CC Club" : "Welcome Back"}
             </h2>
-            <p style={{ color: "var(--cc-text-muted)", fontSize: "0.88rem" }}>
-              {isLogin
+            <p style={{ color: "var(--cc-text-muted)", fontSize: "0.88rem", overflowWrap: "anywhere" }}>
+              {codeStep
+                ? `We sent a 6-digit code to ${codeStep.email}. It may take a minute, and it can land in spam.`
+                : joining
+                ? `Signed in as ${joining.email}`
+                : isLogin
                 ? "Sign in to access your dashboard"
                 : "Create your account to get started"}
             </p>
           </div>
 
-          {/* Toggle tabs — inset well */}
-          <div
-            style={{
-              display: "flex",
-              borderRadius: "12px",
-              padding: "4px",
-              marginBottom: "1.75rem",
-              gap: "4px",
-              background: "var(--cc-surface-inset)",
-              boxShadow: "var(--cc-neu-inset-sm)",
-            }}
-          >
-            {(["Sign In", "Sign Up"] as const).map((tab) => {
-              const active = (tab === "Sign In") === isLogin;
-              return (
-                <button
-                  key={tab}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setIsLogin(tab === "Sign In")}
-                  style={{
-                    flex: 1,
-                    minHeight: "44px",
-                    padding: "9px",
-                    borderRadius: "9px",
-                    border: "none",
-                    cursor: "pointer",
-                    fontSize: "0.85rem",
-                    fontWeight: 600,
-                    transition: "background 200ms ease, color 200ms ease, box-shadow 200ms ease",
-                    background: active ? "var(--cc-grad-accent)" : "transparent",
-                    color: active ? "#F0EDFF" : "var(--cc-text-muted)",
-                    boxShadow: active ? "var(--cc-neu-sm)" : "none",
-                  }}
-                >
-                  {tab}
-                </button>
-              );
-            })}
-          </div>
+          {!joining && !codeStep && (
+            <>
+              {googleAvailable && (
+                <>
+                  <GoogleButton onClick={() => void handleGoogle()} disabled={isLoading} className="cc-btn-google" />
+                  <p style={{ textAlign: "center", fontSize: "0.85rem", color: "var(--cc-text-muted)", margin: "0.9rem 0" }}>or use your email</p>
+                </>
+              )}
+
+              {/* Toggle tabs — inset well */}
+              <div
+                style={{
+                  display: "flex",
+                  borderRadius: "12px",
+                  padding: "4px",
+                  marginBottom: "1.75rem",
+                  gap: "4px",
+                  background: "var(--cc-surface-inset)",
+                  boxShadow: "var(--cc-neu-inset-sm)",
+                }}
+              >
+                {(["Sign In", "Sign Up"] as const).map((tab) => {
+                  const active = (tab === "Sign In") === isLogin;
+                  return (
+                    <button
+                      key={tab}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setIsLogin(tab === "Sign In")}
+                      style={{
+                        flex: 1,
+                        minHeight: "44px",
+                        padding: "9px",
+                        borderRadius: "9px",
+                        border: "none",
+                        cursor: "pointer",
+                        fontSize: "0.85rem",
+                        fontWeight: 600,
+                        transition: "background 200ms ease, color 200ms ease, box-shadow 200ms ease",
+                        background: active ? "var(--cc-grad-accent)" : "transparent",
+                        color: active ? "#F0EDFF" : "var(--cc-text-muted)",
+                        boxShadow: active ? "var(--cc-neu-sm)" : "none",
+                      }}
+                    >
+                      {tab}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
 
           {/* Form */}
           <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "1.1rem" }}>
             <AnimatePresence mode="wait">
-              {!isLogin && (
+              {showDetails && !codeStep && (
                 <motion.div
                   key="signup-extra"
                   initial={{ opacity: 0, height: 0 }}
@@ -314,6 +397,24 @@ const CCAuthForm: React.FC<CCAuthFormProps> = ({ onSignedUp }) => {
               )}
             </AnimatePresence>
 
+            {codeStep && (
+              <Field label="Your code" htmlFor="cc-auth-code" icon={<Mail size={13} />}>
+                <input
+                  id="cc-auth-code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  autoFocus
+                  placeholder="000000"
+                  value={codeStep.value}
+                  onChange={(e) => codeStep.onChange(e.target.value)}
+                  style={{ ...inputStyle, textAlign: "center", fontSize: "1.5rem", fontWeight: 700, letterSpacing: "0.35em" }}
+                  onFocus={(e) => (e.target.style.boxShadow = "var(--cc-neu-inset-md), var(--cc-glow-purple-sm)")}
+                  onBlur={(e) => (e.target.style.boxShadow = "var(--cc-neu-inset-sm)")}
+                />
+              </Field>
+            )}
+
+            {!joining && !codeStep && (<>
             {/* Email */}
             <Field label="Email" htmlFor="cc-auth-email" icon={<Mail size={13} />}>
               <input
@@ -371,6 +472,8 @@ const CCAuthForm: React.FC<CCAuthFormProps> = ({ onSignedUp }) => {
               </div>
             </Field>
 
+            </>)}
+
             {/* Submit */}
             <button
               type="submit"
@@ -386,6 +489,8 @@ const CCAuthForm: React.FC<CCAuthFormProps> = ({ onSignedUp }) => {
             >
               {isLoading
                 ? "Please wait..."
+                : joining
+                ? "Join CC Club →"
                 : isLogin
                 ? "Sign In →"
                 : "Create Account →"}
@@ -394,26 +499,22 @@ const CCAuthForm: React.FC<CCAuthFormProps> = ({ onSignedUp }) => {
 
           {/* Footer note */}
           <p style={{ textAlign: "center", fontSize: "0.78rem", color: "var(--cc-text-faint)", marginTop: "1.25rem" }}>
-            {isLogin ? "Not a member?" : "Already a member?"}{" "}
+            {codeStep ? "No email yet?" : joining ? "Not you?" : isLogin ? "Not a member?" : "Already a member?"}{" "}
             <button
               type="button"
-              onClick={() => setIsLogin(!isLogin)}
-              style={{
-                background: "none",
-                border: "none",
-                color: "var(--cc-accent-bright)",
-                fontWeight: 600,
-                cursor: "pointer",
-                fontSize: "0.78rem",
-                display: "inline-flex",
-                alignItems: "center",
-                minHeight: "44px",
-                padding: "0 6px",
-                borderRadius: "8px",
-              }}
+              onClick={() => (codeStep ? codeStep.onResend() : joining ? void auth.signOut() : setIsLogin(!isLogin))}
+              disabled={isLoading || !!codeStep?.resendIn}
+              style={footerButton}
             >
-              {isLogin ? "Sign Up" : "Sign In"}
+              {codeStep
+                ? codeStep.resendIn > 0 ? `New code in ${codeStep.resendIn}s` : "Send a new code"
+                : joining ? "Use another account" : isLogin ? "Sign Up" : "Sign In"}
             </button>
+            {codeStep && (
+              <button type="button" onClick={leaveCode} disabled={isLoading} style={footerButton}>
+                Change details
+              </button>
+            )}
           </p>
         </div>
       </div>

@@ -14,10 +14,13 @@ type AppState = "loading" | "unauthenticated" | "authenticated";
 const ClubPage: React.FC = () => {
   const [appState, setAppState] = useState<AppState>("loading");
   const [ccUser, setCcUser] = useState<CCUser | null>(null);
+  /** Signed in, but not a club member yet. */
+  const [account, setAccount] = useState<User | null>(null);
   const authSectionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (firebaseUser: User | null) => {
+      setAccount(null);
       if (!firebaseUser) {
         setAppState("unauthenticated");
         setCcUser(null);
@@ -31,8 +34,9 @@ const ClubPage: React.FC = () => {
           setCcUser(profile);
           setAppState("authenticated");
         } else {
-          // Firebase user exists but no CC Club profile — show auth form
-          // (they may have a main TCA account but haven't joined CC Club)
+          // Firebase user exists but no CC Club profile — the form asks for the club details
+          // (they came with Google, or have a main TCA account but haven't joined CC Club)
+          setAccount(firebaseUser);
           setAppState("unauthenticated");
           setCcUser(null);
         }
@@ -110,7 +114,7 @@ const ClubPage: React.FC = () => {
       <CCHero onScrollToAuth={scrollToAuth} />
       <CCJourney />
       <div ref={authSectionRef}>
-        <CCAuthForm onSignedUp={handleSignedUp} />
+        <CCAuthForm onSignedUp={handleSignedUp} account={account} />
       </div>
     </div>
   );
