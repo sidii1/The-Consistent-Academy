@@ -296,7 +296,7 @@ export const DetailDialog = ({
 export const Facts = ({ items }: { items: { label: string; value: ReactNode }[] }) => (
   <dl className="divide-y divide-[var(--admin-line)]">
     {items
-      .filter(({ value }) => value !== undefined && value !== null && value !== "")
+      .filter(({ value }) => value !== undefined && value !== null && value !== "" && value !== false)
       .map(({ label, value }) => (
         <div key={label} className="grid grid-cols-[9.5rem_1fr] gap-4 py-2.5 max-md:block">
           <dt className="text-sm text-neo-muted">{label}</dt>

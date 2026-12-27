@@ -12,6 +12,7 @@ import {
 import { toast } from "sonner";
 
 import { db, auth } from "@/lib/firebase";
+import { companyToStore } from "@/lib/companies";
 import { saveTestResult } from "@/lib/saveTestResult"; // ← single source of truth
 import { ensureProfile } from "@/lib/testAccount";
 import { kidsTestData, adultsTestData } from "@/lib/tests/testData";
@@ -114,10 +115,11 @@ const Tests = () => {
     // onAuthStateChanged moves the page on once Firebase has signed the visitor in.
     try {
       if (isRegister) {
+        const storedCompany = companyToStore(company);
         const cred = await createUserWithEmailAndPassword(auth, email, password);
         await setDoc(doc(db, "users", cred.user.uid), {
           name: name.trim(),
-          company: company.trim(),
+          company: await storedCompany,
           email: email.toLowerCase().trim(),
           createdAt: new Date(),
         }).catch((err) => {

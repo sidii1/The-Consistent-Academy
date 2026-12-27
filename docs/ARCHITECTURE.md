@@ -89,6 +89,7 @@ Visitors of `/tests` sign in with Firebase Auth and stay signed in. `src/lib/tes
 **`testResults/{autoId}`**: never updated after it is written, except by an admin.
 
 * `userId`, `email`, `name`, `company`: copied from the account when the test is finished. `createdAt` (Timestamp).
+* `company`: while someone types it, the form (`src/components/auth/CompanyField.tsx`) suggests known companies from `GET /api/companies`, and another way of writing a known one ("Acme Pvt. Ltd") is stored under its usual name. What still differs is grouped when the admin panel reads it (`src/shared/companyNames.ts`); the admin's own choices are in `companyNames/{key}` (`name`, `updatedAt`), which is admin-only through the catch-all rule.
 * `testType`: `"Kids Grammar" | "Adults Grammar" | "Leadership"`. The admin dashboard filters and reports on it.
 * `score`, `totalQuestions`, `wrong`, `percentage`: grammar tests. Leadership stores `0` / `60` / `0`.
 * `questions` (array) and `answers` (map of question id to option letter): grammar tests since December 2026. The questions are a copy of what was asked, so an old review stays correct when `testData.ts` changes. Older results have a score but no answers to review.

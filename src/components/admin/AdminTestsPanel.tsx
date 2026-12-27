@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
 import { saveAs } from "file-saver";
-import { Download, Printer } from "lucide-react";
+import { Building2, Download, Printer } from "lucide-react";
 import { toast } from "sonner";
 import * as XLSX from "xlsx";
+import type { CompanyBook } from "@/shared/companyNames";
+import { CompanyNamesDialog } from "./CompanyNamesDialog";
 import { dateText, dateTimeText } from "./format";
 import { buildTestReport, companyOf, LEVELS, levelOf, percentOf, totalOf, type TestResultRecord } from "./testReport";
 import { ButtonLink, Button, DataTable, DetailDialog, Empty, Facts, Figures, Filters, INPUT, LoadError, Loading, Panel, SearchField, Status, type Tone } from "./ui";
@@ -13,22 +15,28 @@ const LEVEL_TONE: Record<string, Tone> = { Advanced: "good", Intermediate: "wait
 const Level = ({ row }: { row: TestResultRecord }) => <Status tone={LEVEL_TONE[levelOf(row)] ?? "muted"}>{levelOf(row)}</Status>;
 
 /** Admin > Grammar tests: results by company and level, with printable reports and an Excel export. */
-export const AdminTestsPanel = ({ feed }: { feed: Feed }) => {
+export const AdminTestsPanel = ({ feed, companyBook }: { feed: Feed; companyBook: CompanyBook }) => {
   // Leadership attempts are stored in the same collection but have no score; they have their own section.
   const results = useMemo(
-    () => (feed.rows as TestResultRecord[]).filter((r) => r.testType !== "Leadership"),
-    [feed.rows],
+    () =>
+      (feed.rows as TestResultRecord[])
+        .filter((r) => r.testType !== "Leadership")
+        .map((r) => ({ ...r, company: companyBook.nameOf(r.company), typedCompany: r.company?.trim() })),
+    [feed.rows, companyBook],
   );
   const [query, setQuery] = useState("");
-  const [company, setCompany] = useState("");
+  const [pickedCompany, setCompany] = useState("");
   const [test, setTest] = useState("");
   const [level, setLevel] = useState("");
   const [shown, setShown] = useState(DataTable.PAGE);
   const [open, setOpen] = useState<TestResultRecord | null>(null);
+  const [namesOpen, setNamesOpen] = useState(false);
 
   const options = (pick: (r: TestResultRecord) => string) =>
     Array.from(new Set(results.map(pick).filter(Boolean))).sort((a, b) => a.localeCompare(b));
   const companies = useMemo(() => options(companyOf), [results]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A company that was renamed or merged away is no longer a choice.
+  const company = companies.includes(pickedCompany) ? pickedCompany : "";
   const tests = useMemo(() => options((r) => r.testType ?? ""), [results]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const needle = query.trim().toLowerCase();
@@ -37,7 +45,7 @@ export const AdminTestsPanel = ({ feed }: { feed: Feed }) => {
       (!company || companyOf(r) === company) &&
       (!test || r.testType === test) &&
       (!level || levelOf(r) === level) &&
-      (!needle || `${r.name} ${r.email} ${r.company}`.toLowerCase().includes(needle)),
+      (!needle || `${r.name} ${r.email} ${r.company} ${r.typedCompany}`.toLowerCase().includes(needle)),
   );
   const scope = [company || "All companies", test, level, needle && `matching "${query.trim()}"`].filter(Boolean).join(", ");
 
@@ -93,6 +101,9 @@ export const AdminTestsPanel = ({ feed }: { feed: Feed }) => {
       description="Reports and exports use whatever the filters below show."
       actions={
         <>
+          <Button disabled={!companyBook.companies.length} onClick={() => setNamesOpen(true)}>
+            <Building2 size={16} aria-hidden="true" /> Company names
+          </Button>
           <Button disabled={!rows.length} onClick={() => print("level")}>
             <Printer size={16} aria-hidden="true" /> Print by level
           </Button>
@@ -155,6 +166,8 @@ export const AdminTestsPanel = ({ feed }: { feed: Feed }) => {
         </>
       )}
 
+      {namesOpen && <CompanyNamesDialog book={companyBook} onClose={() => setNamesOpen(false)} />}
+
       {open && (
         <DetailDialog
           title={open.name || "No name"}
@@ -166,6 +179,7 @@ export const AdminTestsPanel = ({ feed }: { feed: Feed }) => {
             items={[
               { label: "Email", value: open.email },
               { label: "Company", value: companyOf(open) },
+              { label: "Company as typed", value: open.typedCompany !== open.company && open.typedCompany },
               { label: "Score", value: `${open.score ?? 0} of ${totalOf(open)} (${percentOf(open)}%)` },
               { label: "Wrong answers", value: open.wrong },
               { label: "Level", value: <Level row={open} /> },

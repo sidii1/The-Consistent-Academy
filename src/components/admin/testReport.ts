@@ -5,7 +5,9 @@ export interface TestResultRecord {
   id: string;
   name?: string;
   email?: string;
+  /** The one name of the company; in the database it is whatever was typed. */
   company?: string;
+  typedCompany?: string;
   testType?: string;
   score?: number;
   totalQuestions?: number;

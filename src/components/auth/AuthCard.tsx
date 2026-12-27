@@ -3,6 +3,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Mail, Lock, LogIn, UserPlus, User, Building2, Loader2 } from "lucide-react";
 import { NeumorphicButton } from "@/components/ui/neumorphic-button";
 import { cn } from "@/lib/utils";
+import { CompanyField } from "./CompanyField";
 
 /**
  * Shared email/password sign-in + registration card (light neumorphic system).
@@ -59,27 +60,33 @@ export const AuthCard: React.FC<AuthCardProps> = ({
     icon: React.ReactNode,
     props: React.InputHTMLAttributes<HTMLInputElement>,
     aside?: React.ReactNode,
-  ) => (
-    <div className="space-y-2 max-md:space-y-1.5">
-      <div className="flex items-center justify-between gap-3">
-        <label htmlFor={id(f)} className={labelClass}>
-          {icon}
-          {label}
-        </label>
-        {aside}
+  ) => {
+    const shared = {
+      id: id(f),
+      name: f,
+      value: values[f],
+      "aria-invalid": error ? true : undefined,
+      "aria-describedby": error ? errorId : undefined,
+      className: fieldClass,
+      ...props,
+    };
+    return (
+      <div className="space-y-2 max-md:space-y-1.5">
+        <div className="flex items-center justify-between gap-3">
+          <label htmlFor={id(f)} className={labelClass}>
+            {icon}
+            {label}
+          </label>
+          {aside}
+        </div>
+        {f === "company" ? (
+          <CompanyField {...shared} value={values.company} onChange={(v) => onFieldChange(f, v)} />
+        ) : (
+          <input {...shared} onChange={(e) => onFieldChange(f, e.target.value)} />
+        )}
       </div>
-      <input
-        id={id(f)}
-        name={f}
-        value={values[f]}
-        onChange={(e) => onFieldChange(f, e.target.value)}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
-        className={fieldClass}
-        {...props}
-      />
-    </div>
-  );
+    );
+  };
 
   const iconClass = "w-4 h-4 text-neo-accent-mid";
 
@@ -103,13 +110,14 @@ export const AuthCard: React.FC<AuthCardProps> = ({
         {isRegistering && (
           <motion.div
             key="register-fields"
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-            animate={reduceMotion ? { opacity: 1 } : { opacity: 1, height: "auto" }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0, overflow: "hidden" }}
+            // Open again at the end, or the list of companies would be cut off.
+            animate={reduceMotion ? { opacity: 1 } : { opacity: 1, height: "auto", transitionEnd: { overflow: "visible" } }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0, overflow: "hidden" }}
             transition={{ duration: reduceMotion ? 0 : 0.2 }}
             // Padding gives the inset fields' shadows room inside the clipped wrapper.
             // (py-2 is cancelled out by !mt-3 / !-mb-2 so the vertical rhythm stays at space-y-5.)
-            className="space-y-5 overflow-hidden -mx-3 px-3 py-2 !mt-3 !-mb-2 max-md:space-y-3.5 max-md:!mt-1.5"
+            className="space-y-5 -mx-3 px-3 py-2 !mt-3 !-mb-2 max-md:space-y-3.5 max-md:!mt-1.5"
           >
             {field("name", "Full Name", <User className={iconClass} aria-hidden="true" />, {
               type: "text",
@@ -118,9 +126,6 @@ export const AuthCard: React.FC<AuthCardProps> = ({
               required: true,
             })}
             {field("company", "Company / Organisation", <Building2 className={iconClass} aria-hidden="true" />, {
-              type: "text",
-              placeholder: "Enter your company name",
-              autoComplete: "organization",
               required: true,
             })}
           </motion.div>

@@ -2,6 +2,7 @@ import {
   collection, doc, getDoc, getDocs, query, serverTimestamp, setDoc, where, type DocumentData, type Timestamp,
 } from "firebase/firestore";
 import type { User } from "firebase/auth";
+import { companyToStore } from "@/lib/companies";
 import { db } from "@/lib/firebase";
 import type { Question } from "@/lib/tests/testData";
 import type { LeadershipStyle } from "@/lib/tests/leadershipTestData";
@@ -62,12 +63,11 @@ export async function ensureProfile(user: User): Promise<TestProfile> {
   return profile;
 }
 
-export async function updateProfileDetails(uid: string, details: Pick<TestProfile, "name" | "company">) {
-  await setDoc(
-    doc(db, "users", uid),
-    { name: details.name.trim(), company: details.company.trim(), updatedAt: serverTimestamp() },
-    { merge: true },
-  );
+/** Saves the details and returns them as stored: the company gets its usual name when it is known. */
+export async function updateProfileDetails(uid: string, { name, company }: Pick<TestProfile, "name" | "company">) {
+  const details = { name: name.trim(), company: await companyToStore(company) };
+  await setDoc(doc(db, "users", uid), { ...details, updatedAt: serverTimestamp() }, { merge: true });
+  return details;
 }
 
 /** Every attempt of a user, newest first. Sorted here so the query needs no composite index. */

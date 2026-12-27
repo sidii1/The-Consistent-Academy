@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { signOut } from "firebase/auth";
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 import {
@@ -22,6 +22,7 @@ import { AdminRecordsPanel } from "@/components/admin/AdminRecordsPanel";
 import { Loading } from "@/components/admin/ui";
 import { useFeed, type Feed } from "@/components/admin/useFeed";
 import { BottomSheet } from "@/components/mobile/BottomSheet";
+import { groupCompanies } from "@/shared/companyNames";
 import { auth, db } from "@/lib/firebase";
 import { cn } from "@/lib/utils";
 
@@ -159,7 +160,16 @@ const AdminDashboard = () => {
   const careers = useFeed("careerApplications");
   const tests = useFeed("testResults");
   const leadership = useFeed("leadershipTestResults");
+  const savedCompanies = useFeed("companyNames");
   const waiting = useWaiting();
+  const companyBook = useMemo(
+    () =>
+      groupCompanies(
+        tests.rows.filter((r) => r.testType !== "Leadership").map((r) => r.company),
+        new Map(savedCompanies.rows.filter((r) => typeof r.name === "string" && r.name).map((r) => [r.id, r.name as string])),
+      ),
+    [tests.rows, savedCompanies.rows],
+  );
 
   const count = (feed: Feed): Badge => ({ n: feed.rows.length });
   const badges: Partial<Record<SectionId, Badge>> = {
@@ -189,8 +199,8 @@ const AdminDashboard = () => {
     webinars: () => <AdminWebinarsPanel />,
     blogs: () => <AdminBlogsPanel />,
     club: () => <AdminClubPanel />,
-    tests: () => <AdminTestsPanel feed={tests} />,
-    leadership: () => <AdminRecordsPanel kind="leadershipTestResults" feed={leadership} />,
+    tests: () => <AdminTestsPanel feed={tests} companyBook={companyBook} />,
+    leadership: () => <AdminRecordsPanel kind="leadershipTestResults" feed={leadership} companyName={companyBook.nameOf} />,
   };
 
   return (

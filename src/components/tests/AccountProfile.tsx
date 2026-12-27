@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent } from "react";
 import { sendPasswordResetEmail, type User } from "firebase/auth";
 import { toast } from "sonner";
+import { CompanyField } from "@/components/auth/CompanyField";
 import { NeumorphicButton } from "@/components/ui/neumorphic-button";
 import { auth } from "@/lib/firebase";
 import { updateProfileDetails, type TestProfile } from "@/lib/testAccount";
@@ -45,8 +46,8 @@ export const AccountProfile = ({ user, profile, onSaved, onSignOut }: AccountPro
     setSaving(true);
     setError("");
     try {
-      await updateProfileDetails(user.uid, { name, company });
-      onSaved({ ...profile, name: name.trim(), company: company.trim() });
+      const details = await updateProfileDetails(user.uid, { name, company });
+      onSaved({ ...profile, ...details });
       setEditing(false);
       toast.success("Your details are saved");
     } catch (err) {
@@ -87,13 +88,7 @@ export const AccountProfile = ({ user, profile, onSaved, onSignOut }: AccountPro
             className={field}
           />
           <label htmlFor={`${id}-company`} className="mt-3 block text-sm font-semibold">Company / organisation</label>
-          <input
-            id={`${id}-company`}
-            value={company}
-            onChange={(e) => setCompany(e.target.value)}
-            autoComplete="organization"
-            className={field}
-          />
+          <CompanyField id={`${id}-company`} value={company} onChange={setCompany} className={field} />
           {error && <p id={`${id}-error`} role="alert" className="mt-2.5 text-sm font-medium text-red-700">{error}</p>}
           <div className="mt-4 flex items-center gap-4">
             <NeumorphicButton type="submit" disabled={saving} className="px-7 text-[0.9375rem]">

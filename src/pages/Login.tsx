@@ -7,6 +7,7 @@ import {
 } from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
+import { companyToStore } from "@/lib/companies";
 import { useNavigate, useLocation } from "react-router-dom";
 import { toast } from "sonner";
 import { Navbar } from "@/components/layout/Navbar";
@@ -43,13 +44,14 @@ const Login: React.FC = () => {
     setIsLoading(true);
     try {
       if (isRegistering) {
+        const storedCompany = companyToStore(company);
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         const uid = userCredential.user.uid;
 
         // Save name + company to Firestore users collection
         await setDoc(doc(db, "users", uid), {
           name: name.trim(),
-          company: company.trim(),
+          company: await storedCompany,
           email: email.toLowerCase().trim(),
           createdAt: new Date(),
         });

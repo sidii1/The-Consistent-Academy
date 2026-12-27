@@ -108,7 +108,12 @@ const useAccounts = (wanted: boolean) => {
 };
 
 /** A list of form submissions or results, newest first, with readable details. */
-export const AdminRecordsPanel = ({ kind, feed }: { kind: RecordsKind; feed: Feed }) => {
+export const AdminRecordsPanel = ({ kind, feed, companyName = text }: {
+  kind: RecordsKind;
+  feed: Feed;
+  /** Turns a typed company into its one name. */
+  companyName?: (typed: unknown) => string;
+}) => {
   const config: RecordsConfig = CONFIG[kind];
   const accounts = useAccounts(kind === "leadershipTestResults");
   const [query, setQuery] = useState("");
@@ -119,9 +124,9 @@ export const AdminRecordsPanel = ({ kind, feed }: { kind: RecordsKind; feed: Fee
     () =>
       feed.rows.map((r) => {
         const account = accounts.get(text(r.userId));
-        return account ? { name: account.name, email: account.email, company: account.company, ...r } : r;
+        return account ? { name: account.name, email: account.email, company: companyName(account.company), ...r } : r;
       }),
-    [feed.rows, accounts],
+    [feed.rows, accounts, companyName],
   );
   const needle = query.trim().toLowerCase();
   const rows = needle
