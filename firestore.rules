@@ -27,6 +27,22 @@ service cloud.firestore {
         getCCUser().get('approvalStatus', 'approved') == 'approved';
     }
 
+    // --- SPEECH AND VIDEO SUBMISSIONS ---
+    // What a member hands in always starts at the first step of the review, without a verdict.
+    function isFreshSubmission(s) {
+      return s.workflowState == 'submitted_to_president'
+        && s.status == 'Pending Review'
+        && s.evaluated_at == null
+        && s.evaluator_notes == '';
+    }
+
+    // Handing in again is only possible after a redo, not during a review or after approval.
+    // Older documents have no workflowState, only a status.
+    function canResubmit(s) {
+      return s.get('workflowState', '') == 'needs_redo'
+        || (s.get('workflowState', '') == '' && !(s.get('status', '') in ['Pending Review', 'Well Done']));
+    }
+
     /* ------------------------------
        CONTACT REQUESTS
     --------------------------------*/
@@ -147,12 +163,27 @@ service cloud.firestore {
 
       // Speeches subcollection
       match /cc_speeches/{speechId} {
-        // User can submit their own speeches.
-        allow create: if request.auth != null && request.auth.uid == userId;
+        // Members can only hand in their own speech: a fresh, unreviewed submission for a level
+        // they have reached. Reviews and points are written by the roles below.
+        function isOwnSubmission() {
+          let s = request.resource.data;
+          return request.auth != null && request.auth.uid == userId
+            && isFreshSubmission(s)
+            && s.keys().hasOnly(['speech_id', 'level', 'speech_number', 'title', 'submission_url',
+                                 'youtubeUrl', 'submission_type', 'status', 'workflowState', 'score',
+                                 'submitted_at', 'evaluated_at', 'evaluator_notes', 'version'])
+            && s.score == null
+            && s.speech_id == speechId
+            && s.level in [1, 2, 3, 4] && s.speech_number in [1, 2, 3, 4]
+            && speechId == 'L' + string(s.level) + '_S' + string(s.speech_number)
+            && s.level <= getCCUser().current_level;
+        }
+
+        allow create: if isOwnSubmission();
 
         // Admins, Trainers, and Presidents need update access to add remarks, points, and workflow states
-        allow update: if request.auth != null &&
-          (request.auth.uid == userId || isAdmin() || isTrainer() || isPresident());
+        allow update: if isAdmin() || isTrainer() || isPresident() ||
+          (isOwnSubmission() && canResubmit(resource.data));
 
         // Admins, Trainers, and Presidents need read access to view the videos
         allow read: if request.auth != null &&
@@ -178,21 +209,29 @@ service cloud.firestore {
        CC MEETING VIDEO SUBMISSIONS
     --------------------------------*/
     match /cc_meeting_videos/{docId} {
-      // Students can create/update their own video submissions
-      allow create: if request.auth != null &&
-        request.auth.uid == request.resource.data.uid;
+      // Students can hand in their own video, and again after a redo, but not review it
+      function isOwnVideo() {
+        let v = request.resource.data;
+        return request.auth != null && request.auth.uid == v.uid
+          && isFreshSubmission(v)
+          && v.keys().hasOnly(['uid', 'name', 'report_id', 'week_number', 'video_url', 'status',
+                               'workflowState', 'evaluator_notes', 'version', 'submitted_at', 'evaluated_at'])
+          && docId == v.report_id + '_' + v.uid;
+      }
+
+      allow create: if isOwnVideo();
       // Any authenticated member can read (president needs to see all)
       allow read: if request.auth != null;
       // Admins, trainers, and presidents can evaluate
-      allow update: if request.auth != null &&
-        (request.auth.uid == resource.data.uid || isAdmin() || isTrainer() || isPresident());
+      allow update: if isAdmin() || isTrainer() || isPresident() ||
+        (isOwnVideo() && resource.data.uid == request.auth.uid && canResubmit(resource.data));
       allow delete: if isAdmin();
     }
 
     /* ------------------------------
        ADMIN ONLY FOR EVERYTHING ELSE
-       This also covers payments, webinars, webinarPrivate (meeting links) and
-       webinarRegistrations, which the site only reads through api/. Never open those here.
+       This also covers payments, webinars, webinarPrivate (meeting links),
+       webinarRegistrations and lbfpEnquiries, which the site only reads through api/. Never open those here.
     --------------------------------*/
     match /{document=**} {
       allow read, write: if isAdmin();

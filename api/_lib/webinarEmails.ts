@@ -1,11 +1,7 @@
 import type { Webinar, WebinarAccess } from "../../src/shared/webinar.js";
 import { SITE_URL } from "../../src/seo/org.js";
+import type { EmailContent } from "./email.js";
 import { esc } from "./html.js";
-
-export interface EmailContent {
-  subject: string;
-  html: string;
-}
 
 const button = (href: string, label: string) =>
   `<p style="margin:24px 0"><a href="${esc(href)}" style="display:inline-block;padding:12px 28px;border-radius:999px;background:#42106F;color:#ffffff;font-weight:600;text-decoration:none">${esc(label)}</a></p>`;

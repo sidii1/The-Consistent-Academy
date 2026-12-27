@@ -1,8 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { Resend } from "resend";
+import { ACADEMY_EMAIL, sendEmail } from "./_lib/email.js";
 import { esc } from "./_lib/html.js";
-
-const resend = new Resend(process.env.RESEND_API_KEY);
 
 export default async function handler(
   req: VercelRequest,
@@ -15,10 +13,7 @@ export default async function handler(
   try {
     const { name, email, phone, course, message } = req.body;
 
-    await resend.emails.send({
-      from: "Contact Form <onboarding@resend.dev>",
-      to: ["theconsistentacademy@gmail.com"],
-      replyTo: email,
+    const content = {
       subject: `New Contact Form Submission – ${name}`,
       html: `
         <h3>New Contact Request</h3>
@@ -29,7 +24,9 @@ export default async function handler(
         <hr />
         <p>${esc(message)}</p>
       `,
-    });
+    };
+    // The page has stored the message as well, so a refused email is logged, not shown to the visitor.
+    await sendEmail(ACADEMY_EMAIL, content, { replyTo: email }).catch((e) => console.error("Contact email failed:", e));
 
     return res.status(200).json({ success: true });
   } catch (err) {

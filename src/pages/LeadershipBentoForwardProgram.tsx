@@ -36,8 +36,6 @@ import {
   ChevronDown,
   Wallet,
 } from "lucide-react";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
-import { db } from "@/lib/firebase";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import SectionNav from "@/components/SectionNav";
@@ -769,49 +767,23 @@ const LeadershipBentoForwardProgram = () => {
     setFormStatus("loading");
     setErrorMessage("");
 
-    let emailStatus: "sent" | "failed" = "failed";
-    const payload = { ...form, offering: YEARLY_PACKAGE, date: dateLabel(form.date) };
-
     try {
-      // 1. Save to Firestore first
-      await addDoc(collection(db, "lbfpEnquiries"), {
-        name: payload.name,
-        email: payload.email,
-        phone: payload.phone,
-        city: payload.city,
-        background: payload.background,
-        offering: payload.offering,
-        mode: payload.mode,
-        preferredDate: payload.date,
-        message: payload.message,
-        emailStatus: "pending",
-        createdAt: serverTimestamp(),
+      // Stores the enquiry and emails both sides (api/lbfp-enquiry.ts).
+      const res = await fetch("/api/lbfp-enquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, offering: YEARLY_PACKAGE, date: dateLabel(form.date) }),
       });
-
-      // 2. Send email via API — failure does NOT block success
-      try {
-        const res = await fetch("/api/lbfp-enquiry", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        if (res.ok) {
-          emailStatus = "sent";
-        } else {
-          console.warn("LBFP email API returned non-OK status:", res.status);
-        }
-      } catch (emailErr) {
-        console.error("LBFP enquiry email error:", emailErr);
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || `HTTP ${res.status}`);
       }
-
-      // 3. Log email status (non-blocking)
-      console.info("LBFP enquiry email status:", emailStatus);
 
       trackEvent("generate_lead", { form: "lbfp_enquiry" });
       setFormStatus("success");
       setForm({ ...emptyForm, mode: form.mode, date: form.date });
     } catch (err) {
-      console.error("LBFP enquiry Firestore error:", err);
+      console.error("LBFP enquiry error:", err);
       setErrorMessage(
         "Something went wrong. Please try again or email us directly."
       );

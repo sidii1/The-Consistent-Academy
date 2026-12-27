@@ -2,7 +2,8 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "./_lib/firebaseAdmin.js";
 import { academyEmail, confirmationEmail } from "./_lib/webinarEmails.js";
-import { loadWebinar, registrationRef, sendEmail, syncRegistration, type Registration } from "./_lib/webinars.js";
+import { ACADEMY_EMAIL, sendEmail } from "./_lib/email.js";
+import { loadWebinar, registrationRef, syncRegistration, type Registration } from "./_lib/webinars.js";
 import { isEmail, isPaidWebinar, webinarPhase } from "../src/shared/webinar.js";
 
 export const config = { maxDuration: 30 };
@@ -58,8 +59,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // The registration is stored, so a failed email never fails the request. Sent once per
     // registration: signing up again with the same address does not email it again.
     const emails = await Promise.allSettled([
-      isNew && phase === "upcoming" && sendEmail(email, confirmationEmail(webinar), `${ref.id}:confirmation`),
-      isNew && sendEmail("theconsistentacademy@gmail.com", academyEmail(webinar, reg), `${ref.id}:academy`, { replyTo: email }),
+      isNew && phase === "upcoming" && sendEmail(email, confirmationEmail(webinar), { idempotencyKey: `${ref.id}:confirmation` }),
+      isNew && sendEmail(ACADEMY_EMAIL, academyEmail(webinar, reg), { idempotencyKey: `${ref.id}:academy`, replyTo: email }),
       syncRegistration(ref, reg, webinar, access),
     ]);
     for (const e of emails) if (e.status === "rejected") console.error(`Webinar ${webinarId}: email failed:`, e.reason);

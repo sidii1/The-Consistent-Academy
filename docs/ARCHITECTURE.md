@@ -117,7 +117,7 @@ Managed from **Admin Dashboard > Webinars** (`src/components/admin/AdminWebinars
 
 ### Firestore rules
 
-`firestore.rules` in the repo root is the source; publish it from the Firebase console or with `firebase deploy --only firestore:rules`, and never edit the console copy alone. In `cc_users`, members can only create a fresh profile and change their own picture; approved trainers can add points, levels and badges to others; everything else is for admins. A new client-side write to `cc_users` needs a matching rule.
+`firestore.rules` in the repo root is the source; publish it from the Firebase console or with `firebase deploy --only firestore:rules`, and never edit the console copy alone. In `cc_users`, members can only create a fresh profile and change their own picture; approved trainers can add points, levels and badges to others; everything else is for admins. Members can only hand in speeches and meeting videos as fresh submissions, and again after a redo. A new client-side write to `cc_users` needs a matching rule.
 
 ### C. The Consistent Communicators (CC) Club Ecosystem
 
