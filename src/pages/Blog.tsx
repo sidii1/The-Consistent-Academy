@@ -368,11 +368,11 @@ const Blog: React.FC = () => {
                 <>
                   {isAdmin && (
                     <Link
-                      to="/admin/blogs"
+                      to="/admin?section=blogs"
                       className="inline-flex items-center justify-center gap-2.5 h-11 px-6 max-md:flex-1 max-md:px-3 max-md:text-[0.95rem] max-md:whitespace-nowrap rounded-neo-btn neo-surface font-semibold text-neo-accent-deep transition-[box-shadow,transform] duration-200 hover:shadow-neo-lifted hover:-translate-y-0.5 active:neo-inset focus-visible:outline-none focus-visible:shadow-neo-focus"
                     >
                       <Shield className="w-5 h-5 max-md:hidden" />
-                      Admin Dashboard
+                      Review blogs
                     </Link>
                   )}
                   <NeumorphicButton variant="ghost" onClick={handleLogout} className={ACTION_PHONE}>

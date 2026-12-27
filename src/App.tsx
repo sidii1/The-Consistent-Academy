@@ -16,7 +16,7 @@ import Index from "./pages/Index";
 import AdminRoute from "@/components/app/AdminRoute";
 import { movePage } from "@/lib/pageMove";
 import {
-  AdminBlogs, AdminDashboard, Blog, BlogPost, Careers, ClubPage, Contact, CourseDetail, Courses, Game,
+  AdminDashboard, Blog, BlogPost, Careers, ClubPage, Contact, CourseDetail, Courses, Game,
   LeadershipBentoForwardProgram, Login, NotFound, PrivacyPolicy, RefundPolicy, ShippingPolicy, Terms, Tests,
   Webinars, preloadPage,
 } from "@/components/app/pages";
@@ -77,14 +77,6 @@ const AnimatedRoutes = () => {
         <Route path="/contact" element={<Contact />} />
         <Route path="/blog" element={<Blog/>}/>
         <Route path="/blog/:id" element={<BlogPost />} />
-        <Route
-          path="/admin/blogs"
-          element={
-            <AdminRoute>
-              <AdminBlogs />
-            </AdminRoute>
-          }
-        />
         <Route
           path="/admin"
           element={

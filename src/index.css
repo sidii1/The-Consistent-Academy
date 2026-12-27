@@ -1784,3 +1784,47 @@ html[data-page-move] header nav button {
 }
 /* The club has no header and its own full-screen opening. */
 html[data-page-move="club"] :is(nav, a, span) { view-transition-name: none !important; }
+
+/* ─────────────────────────────────────────────────────────────
+   ADMIN PANEL
+   The site's clay in lavender, with a deep violet rail. Re-tints the shared neo-* classes, so
+   anything placed inside .admin-scope matches. :where() keeps the specificity of the originals:
+   focus and state utilities still win.
+───────────────────────────────────────────────────────────── */
+.admin-scope {
+  --ad-base: #E9E5F4;
+  --ad-line: #D3CCE6;
+  --ad-hi: rgb(255 255 255 / 0.85);
+  --ad-lo: rgb(112 92 160 / 0.3);
+  --ad-rail: #391B49;
+  --ad-rail-text: #D9CBE6;
+  background: var(--ad-base);
+  color: #3D4852;
+}
+:where(.admin-scope) .bg-neo-base { background: var(--ad-base); }
+:where(.admin-scope) .neo-surface {
+  background: var(--ad-base);
+  box-shadow: 5px 5px 14px var(--ad-lo), -5px -5px 14px var(--ad-hi);
+}
+:where(.admin-scope) .neo-surface-sm {
+  background: var(--ad-base);
+  box-shadow: 2px 3px 7px var(--ad-lo), -2px -2px 6px var(--ad-hi);
+}
+:where(.admin-scope) .neo-inset {
+  background: var(--ad-base);
+  box-shadow: inset 3px 3px 8px var(--ad-lo), inset -3px -3px 8px var(--ad-hi);
+}
+:where(.admin-scope) .neo-inset-sm {
+  background: var(--ad-base);
+  box-shadow: inset 2px 2px 5px var(--ad-lo), inset -2px -2px 5px var(--ad-hi);
+}
+.ad-rail {
+  background: var(--ad-rail);
+  color: var(--ad-rail-text);
+  box-shadow: 6px 6px 18px rgb(57 27 73 / 0.35), inset 1px 1px 0 rgb(255 255 255 / 0.12);
+}
+.ad-rail :focus-visible { outline: 2px solid #C29CE4; outline-offset: 2px; }
+.ad-rail-well {
+  background: #2C1339;
+  box-shadow: inset 3px 3px 7px rgb(0 0 0 / 0.45), inset -2px -2px 5px rgb(255 255 255 / 0.07);
+}

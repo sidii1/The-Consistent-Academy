@@ -62,7 +62,7 @@ const Login: React.FC = () => {
 
       const tokenResult = await getIdTokenResult(auth.currentUser!, true);
       if (tokenResult.claims.admin) {
-        navigate(redirect === "admin" ? "/admin" : "/admin/blogs");
+        navigate(redirect === "blog" ? "/admin?section=blogs" : "/admin");
       } else {
         navigate(redirect ? `/${redirect}` : "/");
       }

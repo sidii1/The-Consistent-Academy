@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Download, Link2Off, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
-import { NeumorphicButton } from "@/components/ui/neumorphic-button";
+import { Button, Empty, INPUT as inputCls, LoadError, Loading, Panel, Sheet } from "./ui";
+import { errorText as message } from "./format";
 import { cn, uploadToCloudinary } from "@/lib/utils";
 import {
   deleteWebinar,
@@ -78,14 +79,6 @@ const PHASE: Record<WebinarPhase, { label: string; className: string }> = {
   completed: { label: "Completed", className: "text-neo-muted" },
 };
 
-const inputCls =
-  "w-full min-h-11 px-4 py-2.5 rounded-neo-btn bg-neo-base neo-inset-sm text-base text-neo-fg md:text-[0.9375rem] placeholder:text-neo-placeholder outline-none focus-visible:shadow-neo-focus transition-shadow duration-200";
-
-const iconButtonCls =
-  "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full neo-surface-sm text-neo-muted hover:text-neo-fg active:shadow-neo-inset-sm outline-none focus-visible:shadow-neo-focus transition-[color,box-shadow] duration-200 disabled:opacity-50";
-
-const message = (err: unknown, fallback: string) => (err instanceof Error && err.message ? err.message : fallback);
-
 /** The platform a meeting link belongs to, when the host is a known one. */
 const platformOf = (url: string): string | null => {
   try {
@@ -112,7 +105,7 @@ const Field = ({ label, required, children }: { label: string; required?: boolea
 
 const Group = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section className="space-y-4">
-    <h3 className="text-lg font-semibold text-tone-ink">{title}</h3>
+    <h2 className="text-lg font-semibold text-tone-ink">{title}</h2>
     {children}
   </section>
 );
@@ -281,6 +274,7 @@ export const AdminWebinarsPanel = () => {
   const [items, setItems] = useState<AdminWebinar[]>([]);
   const [payments, setPayments] = useState<PaymentsState>("live");
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<AdminWebinar | null>(null);
   const [saveStep, setSaveStep] = useState<"saving" | "emails" | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -292,13 +286,14 @@ export const AdminWebinarsPanel = () => {
 
   const load = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
       const { webinars, payments } = await listAllWebinars();
       setItems(webinars);
       setPayments(payments);
     } catch (err) {
       console.error(err);
-      toast.error(message(err, "Could not load webinars."));
+      setError(message(err, "Could not load webinars."));
     } finally {
       setLoading(false);
     }
@@ -415,8 +410,16 @@ export const AdminWebinarsPanel = () => {
     const saving = saveStep !== null;
 
     return (
+      <Panel
+        title={editing.id ? "Edit webinar" : "New webinar"}
+        actions={
+          <Button disabled={saving} onClick={() => setEditing(null)}>
+            Back to webinars
+          </Button>
+        }
+      >
+      <Sheet>
       <form onSubmit={save} className="space-y-8">
-        <h2 className="text-xl font-semibold text-tone-ink">{editing.id ? "Edit webinar" : "New webinar"}</h2>
 
         <Group title="Details">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -540,7 +543,7 @@ export const AdminWebinarsPanel = () => {
             )}
             <label
               className={cn(
-                "inline-flex min-h-11 cursor-pointer items-center rounded-neo-btn px-5 text-sm font-semibold text-[#42106F] neo-surface-sm focus-within:shadow-neo-focus",
+                "inline-flex min-h-11 cursor-pointer items-center rounded-neo-inner px-4 text-sm font-semibold text-neo-accent-deep neo-surface-sm focus-within:shadow-neo-focus",
                 uploading && "cursor-wait opacity-50",
               )}
             >
@@ -557,9 +560,9 @@ export const AdminWebinarsPanel = () => {
               />
             </label>
             {editing.speaker.photo && !uploading && (
-              <NeumorphicButton variant="ghost" size="sm" onClick={() => setSpeaker({ photo: "" })}>
+              <Button variant="quiet" onClick={() => setSpeaker({ photo: "" })}>
                 Remove photo
-              </NeumorphicButton>
+              </Button>
             )}
           </div>
         </Group>
@@ -581,56 +584,55 @@ export const AdminWebinarsPanel = () => {
         </Group>
 
         <div className="flex flex-wrap gap-3">
-          <NeumorphicButton type="submit" disabled={saving || uploading}>
+          <Button type="submit" variant="primary" disabled={saving || uploading}>
             {saveStep === "saving" ? "Saving…" : saveStep === "emails" ? "Updating emails…" : "Save webinar"}
-          </NeumorphicButton>
-          <NeumorphicButton variant="secondary" disabled={saving} onClick={() => setEditing(null)}>
+          </Button>
+          <Button variant="secondary" disabled={saving} onClick={() => setEditing(null)}>
             Cancel
-          </NeumorphicButton>
+          </Button>
         </div>
       </form>
+      </Sheet>
+      </Panel>
     );
   }
 
   return (
-    <div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold text-tone-ink">Webinars</h2>
-        <div className="flex flex-wrap items-center gap-3">
-          <button type="button" onClick={load} disabled={loading || busy !== null} className={iconButtonCls} aria-label="Refresh">
-            <RefreshCw size={16} />
-          </button>
-          <NeumorphicButton variant="secondary" size="sm" disabled={loading || busy !== null} onClick={importSamples}>
-            <Download size={16} /> Import samples
-          </NeumorphicButton>
-          <NeumorphicButton size="sm" disabled={busy !== null} onClick={() => setEditing(empty())}>
-            <Plus size={16} /> New webinar
-          </NeumorphicButton>
-        </div>
-      </div>
-      <p className="mb-5 mt-3 max-w-[44rem] text-sm leading-relaxed text-neo-muted">
-        Published webinars appear on the Webinars page. Visitors register with their email, or by paying if you set a fee, and get a
-        confirmation, a reminder and the meeting link. While nothing is published, the page shows the built-in samples.
-      </p>
-
+    <Panel
+      title="Webinars"
+      description="Published webinars appear on the Webinars page. Visitors register with their email, or by paying if you set a fee, and get a confirmation, a reminder and the meeting link."
+      actions={
+        <>
+          <Button icon aria-label="Refresh" onClick={load} disabled={loading || busy !== null}>
+            <RefreshCw size={16} aria-hidden="true" />
+          </Button>
+          <Button disabled={loading || busy !== null} onClick={importSamples}>
+            <Download size={16} aria-hidden="true" /> Import samples
+          </Button>
+          <Button variant="primary" disabled={busy !== null} onClick={() => setEditing(empty())}>
+            <Plus size={16} aria-hidden="true" /> New webinar
+          </Button>
+        </>
+      }
+    >
       {loading && items.length === 0 ? (
-        <p className="text-sm text-neo-muted">Loading…</p>
+        <Loading>Loading webinars…</Loading>
+      ) : error ? (
+        <LoadError onRetry={load}>{error}</LoadError>
       ) : items.length === 0 ? (
-        <p className="rounded-neo-btn px-4 py-3 text-sm text-neo-muted neo-inset-sm">
-          No webinars yet. Create one, or import the samples to edit them.
-        </p>
+        <Empty>No webinars yet. The Webinars page shows the built-in samples until you publish one.</Empty>
       ) : (
-        <ul className="space-y-4" aria-busy={loading || busy !== null}>
+        <ul className="space-y-3" aria-busy={loading || busy !== null}>
           {items.map((w) => {
             const phase = webinarPhase(w);
             const count = w.registrations ?? 0;
             return (
-              <li key={w.id} className="rounded-xl p-4 neo-surface-sm md:flex md:items-center md:justify-between md:gap-6 md:px-5">
+              <li key={w.id} className="rounded-neo-btn p-4 neo-surface md:flex md:items-center md:justify-between md:gap-6 md:px-5">
                 <div className="min-w-0">
-                  <h3 className="font-semibold leading-snug text-tone-ink">
+                  <h2 className="font-semibold leading-snug text-tone-ink">
                     {w.title}
                     {w.isSample && <span className="ml-2 text-sm font-medium text-neo-muted">Sample</span>}
-                  </h3>
+                  </h2>
                   <p className="mt-1 text-sm font-medium text-tone-when">
                     {w.date}, {w.time} {w.timezone}
                   </p>
@@ -660,30 +662,23 @@ export const AdminWebinarsPanel = () => {
                       label={`Published: ${w.title}`}
                     />
                   </div>
-                  <button
-                    type="button"
+                  <Button
+                    icon
                     disabled={busy !== null}
                     onClick={() => setEditing({ ...empty(), ...w, speaker: { ...empty().speaker, ...w.speaker } })}
-                    className={iconButtonCls}
                     aria-label={`Edit ${w.title}`}
                   >
-                    <Pencil size={16} />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busy !== null}
-                    onClick={() => remove(w)}
-                    className={cn(iconButtonCls, "text-red-700 hover:text-red-800")}
-                    aria-label={`Delete ${w.title}`}
-                  >
-                    <Trash2 size={16} />
-                  </button>
+                    <Pencil size={16} aria-hidden="true" />
+                  </Button>
+                  <Button icon variant="danger" disabled={busy !== null} onClick={() => remove(w)} aria-label={`Delete ${w.title}`}>
+                    <Trash2 size={16} aria-hidden="true" />
+                  </Button>
                 </div>
               </li>
             );
           })}
         </ul>
       )}
-    </div>
+    </Panel>
   );
 };

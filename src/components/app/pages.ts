@@ -26,7 +26,6 @@ export const NotFound = page(() => import("@/pages/NotFound"));
 export const Login = page(() => import("@/pages/Login"));
 export const Blog = page(() => import("@/pages/Blog"));
 export const BlogPost = page(() => import("@/pages/BlogPost"));
-export const AdminBlogs = page(() => import("@/pages/AdminBlogs"));
 export const AdminDashboard = page(() => import("@/pages/AdminDashboard"));
 export const ClubPage = page(() => import("@/pages/club/ClubPage"));
 export const LeadershipBentoForwardProgram = page(() => import("@/pages/LeadershipBentoForwardProgram"));
@@ -45,7 +44,6 @@ const BY_PATH: Record<string, { preload: () => Promise<void> }> = {
   "/login": Login,
   "/blog": Blog,
   "/admin": AdminDashboard,
-  "/admin/blogs": AdminBlogs,
   "/club": ClubPage,
   "/lbfp": LeadershipBentoForwardProgram,
   "/webinars": Webinars,

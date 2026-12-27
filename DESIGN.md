@@ -7,6 +7,7 @@ Short rules. Every token and recipe: [docs/DESIGN_REFERENCE.md](docs/DESIGN_REFE
 - Main site: `neo-base` clay surface, `neo-fg` / `neo-muted` text, violet brand. Small accent text is `primary-dark`.
 - CC Club (`/club`): dark clay, only `.cc-*` classes and `--cc-*` tokens. Status colours go on text and icons, never fills.
 - Text roles, one colour per kind of fact: `tone-ink` titles, `tone-when` time and place, `tone-price` money, `tone-who` people, `tone-learn` skills and outcomes.
+- Admin (`/admin`): the same clay in lavender with a deep violet rail (`.admin-scope`, `.ad-rail`), tighter corners, tables instead of cards. Use the primitives in `src/components/admin/ui.tsx`. No emojis.
 - Vermilion is for the SneakyPandas credit only.
 
 ## Typography

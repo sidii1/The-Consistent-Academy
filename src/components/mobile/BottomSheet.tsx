@@ -16,6 +16,7 @@ interface BottomSheetProps {
   footer?: ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  className?: string;
 }
 
 /**
@@ -23,7 +24,7 @@ interface BottomSheetProps {
  * a tap outside closes it, and focus returns to the trigger. Used to show full
  * details on phones without making the page itself longer.
  */
-export const BottomSheet = ({ trigger, title, media, subtitle, children, footer, open, onOpenChange }: BottomSheetProps) => (
+export const BottomSheet = ({ trigger, title, media, subtitle, children, footer, open, onOpenChange, className }: BottomSheetProps) => (
   <Dialog.Root open={open} onOpenChange={onOpenChange}>
     <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
     <Dialog.Portal>
@@ -34,6 +35,7 @@ export const BottomSheet = ({ trigger, title, media, subtitle, children, footer,
           "data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=open]:duration-300",
           "data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=closed]:duration-200",
           "motion-reduce:animate-none md:left-1/2 md:max-w-lg md:-translate-x-1/2",
+          className,
         )}
       >
         <div aria-hidden="true" className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full neo-inset-sm" />

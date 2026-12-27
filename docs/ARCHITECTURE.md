@@ -55,7 +55,7 @@ Static, unchanging assets are stored locally within the repository in the `publi
 
 **Crucial Architectural Rule:** We do not use Firebase Storage. All dynamic media uploads—most notably images embedded within the Blog engine and the CC Club meeting video thumbnails—are processed and hosted through **Cloudinary** using the cloud name `dftodlkkt`.
 
-* When an admin authors a blog post via `AdminBlogs.tsx` or the `rich-text-editor.tsx`, the image is pushed directly to Cloudinary.
+* When an admin authors a blog post via `AdminBlogsPanel.tsx` or the `rich-text-editor.tsx`, the image is pushed directly to Cloudinary.
 * When a Trainer uploads their own profile picture in `CCTrainerDashboard.tsx`, it is pushed to Cloudinary via `uploadToCloudinary()` in `src/lib/utils.ts`.
 * The resulting secure Cloudinary URL is then saved to the Firestore document as a string.
 
@@ -67,7 +67,7 @@ The platform relies on Firebase Firestore for scalable NoSQL data management. Be
 
 ### A. The `blogs` Collection
 
-Serves as the content repository for the public-facing blog (`Blog.tsx`, `BlogPost.tsx`) and the admin management portal (`AdminBlogs.tsx`).
+Serves as the content repository for the public-facing blog (`Blog.tsx`, `BlogPost.tsx`) and the admin panel (`src/components/admin/AdminBlogsPanel.tsx`).
 
 * **Schema Design:**
   * `id` (Document ID): Unique identifier.
@@ -77,7 +77,7 @@ Serves as the content repository for the public-facing blog (`Blog.tsx`, `BlogPo
   * `author` (String): Name or ID of the author.
   * `excerpt` (String): First ~150 characters of plain text, generated at submit time for the card grid.
   * `userId` (String): UID of the signed-in author who submitted it.
-  * `status` (`"pending" | "approved" | "rejected"`): Community posts are created `pending` by `Blog.tsx` and only appear publicly once an admin approves them in `AdminBlogs.tsx`.
+  * `status` (`"pending" | "approved" | "rejected"`): Community posts are created `pending` by `Blog.tsx` and only appear publicly once an admin approves them in **Admin > Blog posts**, where published ones can also be edited, taken down (`rejected`) or deleted.
   * `createdAt` (Timestamp): Submission date for sorting.
 
 ### B. Test accounts: `users`, `testResults`, `leadershipTestResults`
@@ -230,7 +230,7 @@ There are **three authentication contexts** in this application — they share F
 
 | Context | Gate | User Doc Location | Routing |
 |---|---|---|---|
-| **Main TCA Admin** | `AdminRoute.tsx` checks Firebase ID Token for `claims.admin === true` | Firebase ID Token claims (set via local `scripts/local/set-admin.cjs` / Firebase Admin SDK) | `/admin`, `/admin/blogs` |
+| **Main TCA Admin** | `AdminRoute.tsx` checks Firebase ID Token for `claims.admin === true` | Firebase ID Token claims (set via local `scripts/local/set-admin.cjs` / Firebase Admin SDK) | `/admin` (one page; `?section=` picks the section) |
 | **Test takers** | `Tests.tsx` listens to Firebase Auth | `users` Firestore collection | `/tests` |
 | **CC Club Members** | `ClubPage.tsx` checks Firebase Auth + Firestore `cc_users/{uid}` | `cc_users` Firestore collection | `/club` |
 
