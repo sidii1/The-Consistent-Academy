@@ -1,7 +1,8 @@
 /**
  * Webinar data model and timing rules, used by the site and by api/ alike.
- * Dependency-free (no browser APIs, no "@/" imports).
+ * No browser APIs, no "@/" imports.
  */
+import type { Product } from "./pricing.js";
 
 export interface Speaker {
   name: string;
@@ -31,6 +32,8 @@ export interface Webinar {
   published?: boolean;
   /** Lower numbers appear first within a tab. */
   order?: number;
+  /** Fee in whole rupees. 0 or absent: free. */
+  price?: number;
 
   /* Schedule. Absent on the built-in samples. */
   /** Day of the webinar in its own time zone (YYYY-MM-DD). */
@@ -173,5 +176,26 @@ export const webinarPhase = (w: Webinar, now: number = Date.now()): WebinarPhase
   const day = Date.parse(w.dateISO ? `${w.dateISO}T00:00:00` : w.date);
   return Number.isFinite(day) && day + DAY <= now ? "completed" : "upcoming";
 };
+
+/** Largest fee an admin can set, to catch a slipped digit. */
+export const MAX_WEBINAR_PRICE = 100_000;
+
+export const isPaidWebinar = (w: Pick<Webinar, "price">): boolean => (w.price ?? 0) > 0;
+
+const PRODUCT_PREFIX = "webinar:";
+
+/** A paid webinar as something the payment checkout can sell. */
+export const webinarProduct = (w: Webinar): Product => ({
+  id: PRODUCT_PREFIX + w.id,
+  kind: "webinar",
+  name: w.title,
+  tagline: `${w.date}, ${w.time} ${w.timezone}`,
+  price: w.price ?? 0,
+  discounts: [],
+});
+
+/** The webinar a checkout product id stands for, or null for any other product. */
+export const webinarIdOfProduct = (productId: string): string | null =>
+  productId.startsWith(PRODUCT_PREFIX) ? productId.slice(PRODUCT_PREFIX.length) || null : null;
 
 export const isEmail = (s: string) => s.length <= 160 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);

@@ -1,0 +1,201 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null &&
+             request.auth.token.admin == true;
+    }
+
+    // --- CC CLUB ROLES ---
+    // Review powers need an approved profile. Members cannot change their own role or
+    // approval (see cc_users below), so these fields can be trusted.
+    function getCCUser() {
+      return get(/databases/$(database)/documents/cc_users/$(request.auth.uid)).data;
+    }
+
+    function isTrainer() {
+      return request.auth != null &&
+        getCCUser().club_role == 'Trainer' &&
+        getCCUser().get('approvalStatus', '') == 'approved';
+    }
+
+    // Presidents from before the approval step have no approvalStatus and count as approved.
+    function isPresident() {
+      return request.auth != null &&
+        getCCUser().club_role == 'President' &&
+        getCCUser().get('approvalStatus', 'approved') == 'approved';
+    }
+
+    /* ------------------------------
+       CONTACT REQUESTS
+    --------------------------------*/
+    match /contactRequests/{docId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    /* ------------------------------
+       CAREER APPLICATIONS
+    --------------------------------*/
+    match /careerApplications/{docId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    /* ------------------------------
+       USER PROFILES
+    --------------------------------*/
+    match /users/{userId} {
+      allow read: if request.auth != null &&
+        (request.auth.uid == userId || isAdmin());
+      allow write: if request.auth != null &&
+        request.auth.uid == userId;
+    }
+
+    /* ------------------------------
+       GRAMMAR TEST RESULTS
+    --------------------------------*/
+    match /testResults/{docId} {
+      allow create: if request.auth != null &&
+        request.auth.uid == request.resource.data.userId;
+      allow read: if request.auth != null &&
+        (request.auth.uid == resource.data.userId || isAdmin());
+      allow update, delete: if isAdmin();
+    }
+
+    /* ------------------------------
+       LEADERSHIP TEST RESULTS
+    --------------------------------*/
+    match /leadershipTestResults/{docId} {
+      allow create: if request.auth != null &&
+        request.auth.uid == request.resource.data.userId;
+      allow read: if request.auth != null &&
+        (request.auth.uid == resource.data.userId || isAdmin());
+      allow update, delete: if isAdmin();
+    }
+
+    /* ------------------------------
+       BLOG POSTS
+    --------------------------------*/
+    match /blogs/{blogId} {
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == "pending";
+      allow read: if resource.data.status == "approved"
+        || isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+    /* ------------------------------
+       CC CLUB USERS
+    --------------------------------*/
+    match /cc_users/{userId} {
+      function changed() {
+        return request.resource.data.diff(resource.data).affectedKeys();
+      }
+
+      // Sign-up: everyone starts at level 1 with 0 points and no badge but the one for
+      // their role. Presidents and Trainers start as "pending" until an admin approves them.
+      function isFreshProfile() {
+        let p = request.resource.data;
+        let needsApproval = p.club_role in ['President', 'Trainer'];
+        return p.keys().hasOnly(['uid', 'name', 'email', 'college', 'club_role', 'current_level',
+                                 'total_points', 'badges', 'approvalStatus', 'created_at', 'updated_at'])
+          && p.uid == userId
+          && p.name is string && p.name.size() <= 200
+          && p.college is string && p.college.size() <= 200
+          && p.club_role in ['Student', 'President', 'Vice President', 'Team Leader', 'Event Team', 'Trainer']
+          && p.current_level == 1
+          && p.total_points == 0
+          && (p.badges == [] || p.badges == [p.club_role + ' Badge'])
+          && (needsApproval ? p.get('approvalStatus', '') == 'pending' : !('approvalStatus' in p));
+      }
+
+      // The only thing members change on their own profile is their picture.
+      function isOwnPictureChange() {
+        return changed().hasOnly(['profilePictureUrl', 'updated_at'])
+          && request.resource.data.profilePictureUrl is string;
+      }
+
+      // Approving a speech: the trainer adds points to the student and the President (at most
+      // 10 each, 20 if they are the same person) and moves the student up a level when it is
+      // complete. Points and levels never go down, badges are never removed.
+      function isTrainerCredit() {
+        let before = resource.data;
+        let after = request.resource.data;
+        return userId != request.auth.uid
+          && changed().hasOnly(['total_points', 'current_level', 'badges', 'updated_at'])
+          && after.total_points >= before.total_points
+          && after.total_points <= before.total_points + 20
+          && after.current_level >= before.current_level
+          && after.current_level <= before.current_level + 1
+          && after.current_level <= 4
+          && after.badges.hasAll(before.badges)
+          && after.badges.size() <= before.badges.size() + 1;
+      }
+
+      allow create: if request.auth != null &&
+        request.auth.uid == userId && isFreshProfile();
+      allow update: if isAdmin()
+        || (request.auth != null && request.auth.uid == userId && isOwnPictureChange())
+        || (isTrainer() && isTrainerCredit());
+      // Any authenticated CC member can read profiles
+      // (needed for getCCUsersByCollege attendance list query)
+      allow read: if request.auth != null;
+      allow delete: if isAdmin();
+
+      // Speeches subcollection
+      match /cc_speeches/{speechId} {
+        // User can submit their own speeches.
+        allow create: if request.auth != null && request.auth.uid == userId;
+
+        // Admins, Trainers, and Presidents need update access to add remarks, points, and workflow states
+        allow update: if request.auth != null &&
+          (request.auth.uid == userId || isAdmin() || isTrainer() || isPresident());
+
+        // Admins, Trainers, and Presidents need read access to view the videos
+        allow read: if request.auth != null &&
+          (request.auth.uid == userId || isAdmin() || isTrainer() || isPresident());
+
+        allow delete: if isAdmin();
+      }
+    }
+
+    /* ------------------------------
+       CC MEETING REPORTS
+    --------------------------------*/
+    match /cc_meeting_reports/{reportId} {
+      // Any logged-in CC member can create a report
+      allow create: if request.auth != null;
+      // Members can read reports for their college; admins read all
+      allow read: if request.auth != null;
+      // Only admins can update or delete
+      allow update, delete: if isAdmin();
+    }
+
+    /* ------------------------------
+       CC MEETING VIDEO SUBMISSIONS
+    --------------------------------*/
+    match /cc_meeting_videos/{docId} {
+      // Students can create/update their own video submissions
+      allow create: if request.auth != null &&
+        request.auth.uid == request.resource.data.uid;
+      // Any authenticated member can read (president needs to see all)
+      allow read: if request.auth != null;
+      // Admins, trainers, and presidents can evaluate
+      allow update: if request.auth != null &&
+        (request.auth.uid == resource.data.uid || isAdmin() || isTrainer() || isPresident());
+      allow delete: if isAdmin();
+    }
+
+    /* ------------------------------
+       ADMIN ONLY FOR EVERYTHING ELSE
+       This also covers payments, webinars, webinarPrivate (meeting links) and
+       webinarRegistrations, which the site only reads through api/. Never open those here.
+    --------------------------------*/
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

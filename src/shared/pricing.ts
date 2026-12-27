@@ -11,7 +11,7 @@
 
 export type DiscountType = "none" | "early_bird" | "sibling" | "school_group";
 
-export type ProductKind = "package" | "kids_course" | "course";
+export type ProductKind = "package" | "kids_course" | "course" | "webinar";
 
 export interface DiscountRule {
   type: Exclude<DiscountType, "none">;
@@ -179,15 +179,22 @@ export interface QuoteContext {
   now?: Date;
 }
 
-/** Validates eligibility and returns the final price. Used on client AND server. */
+/** `quoteProduct` for a catalogue product, looked up by id. */
 export const quotePrice = (
   productId: string,
   discountType: DiscountType = "none",
   ctx: QuoteContext = {}
 ): QuoteResult => {
   const product = getProduct(productId);
-  if (!product) return { ok: false, error: "Unknown product." };
+  return product ? quoteProduct(product, discountType, ctx) : { ok: false, error: "Unknown product." };
+};
 
+/** Validates eligibility and returns the final price. Used on client AND server. */
+export const quoteProduct = (
+  product: Product,
+  discountType: DiscountType = "none",
+  ctx: QuoteContext = {}
+): QuoteResult => {
   let payable = product.price;
   let label: string | null = null;
 
@@ -208,7 +215,7 @@ export const quotePrice = (
   return {
     ok: true,
     quote: {
-      productId,
+      productId: product.id,
       listPrice: product.price,
       discountType,
       discountLabel: label,

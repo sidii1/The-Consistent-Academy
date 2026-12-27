@@ -10,7 +10,7 @@ import { NeumorphicButton } from "@/components/ui/neumorphic-button";
 import { cn } from "@/lib/utils";
 import {
   getProduct,
-  quotePrice,
+  quoteProduct,
   formatINR,
   isEarlyBirdOpen,
   SCHOOL_GROUP_MIN_STUDENTS,
@@ -18,6 +18,7 @@ import {
   BATCHES,
   type DiscountType,
   type DeliveryMode,
+  type Product,
 } from "@/shared/pricing";
 import { buildReceiptHtml, type ReceiptData } from "@/shared/receipt";
 
@@ -29,6 +30,12 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   productId: string;
+  /** For something outside the catalogue in pricing.ts (a paid webinar). Its id must equal `productId`. */
+  product?: Product;
+  /** Pre-fills the email field when the modal opens. */
+  defaultEmail?: string;
+  /** Called once, when the payment is confirmed. */
+  onPaid?: (receipt: ReceiptData) => void;
   /** Optional pre-selections (e.g. from the LBFP workshop details). */
   defaultMode?: DeliveryMode;
   defaultDate?: string;
@@ -50,6 +57,7 @@ const KIND_LABEL: Record<string, string> = {
   package: "Leadership Programme",
   kids_course: "Kids Course · Online",
   course: "Professional Course",
+  webinar: "Live Webinar",
 };
 
 /**
@@ -79,8 +87,8 @@ const Field = ({ label, children, optional }: { label: string; children: React.R
 
 const POLL_MS = 3000;
 
-export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defaultDate, defaultDiscount, image, duration, highlights }: Props) => {
-  const product = getProduct(productId);
+export const PaymentModal = ({ open, onOpenChange, productId, product: customProduct, defaultEmail, onPaid, defaultMode, defaultDate, defaultDiscount, image, duration, highlights }: Props) => {
+  const product = customProduct ?? getProduct(productId);
 
   const [step, setStep] = useState<Step>("form");
   const [error, setError] = useState("");
@@ -110,6 +118,10 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
   const [failReason, setFailReason] = useState("");
   const [now, setNow] = useState(Date.now());
 
+  // Read when needed, so a new callback or default never restarts the effects below.
+  const latest = useRef({ onPaid, defaultEmail });
+  latest.current = { onPaid, defaultEmail };
+
   const pollRef = useRef<number | null>(null);
   const stopPolling = () => {
     if (pollRef.current) window.clearInterval(pollRef.current);
@@ -127,6 +139,7 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
       setDate(defaultDate ?? "");
       setDiscount(defaultDiscount ?? "none");
       setBatch("");
+      if (latest.current.defaultEmail) setEmail(latest.current.defaultEmail);
     } else {
       stopPolling();
     }
@@ -135,7 +148,7 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
 
   const quote = useMemo(() => {
     if (!product) return null;
-    return quotePrice(product.id, discount, { groupSize: Number(groupSize) || 0 });
+    return quoteProduct(product, discount, { groupSize: Number(groupSize) || 0 });
   }, [product, discount, groupSize]);
 
   /* ---------- polling ---------- */
@@ -145,11 +158,13 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
       if (!res.ok) return;
       const data = await res.json();
       if (data.status === "paid") {
+        if (!pollRef.current) return; // a slower reply to an earlier check: already handled
         stopPolling();
         trackEvent("purchase", { transaction_id: id, currency: "INR" });
         setReceipt(data.receipt);
         setEmailStatus(data.emailStatus);
         setStep("paid"); // QR is unmounted as soon as the step changes
+        latest.current.onPaid?.(data.receipt);
       } else if (data.status === "failed" || data.status === "expired") {
         stopPolling();
         setFailReason(data.failureReason || "");
@@ -406,7 +421,7 @@ export const PaymentModal = ({ open, onOpenChange, productId, defaultMode, defau
                   <div className="grid grid-cols-1 gap-2">
                     {[{ type: "none" as DiscountType, label: "No discount", condition: "" }, ...product.discounts].map((d) => {
                       const disabled = d.type === "early_bird" && !earlyOpen;
-                      const q = quotePrice(product.id, d.type as DiscountType, { groupSize: 999 });
+                      const q = quoteProduct(product, d.type as DiscountType, { groupSize: 999 });
                       return (
                         <button
                           key={d.type}

@@ -103,15 +103,21 @@ The live Firestore rules allow a user to read and write their own `users` docume
 
 Managed from **Admin Dashboard > Webinars** (`src/components/admin/AdminWebinarsPanel.tsx`). The browser never touches these collections directly; everything goes through `api/` with the Admin SDK, so the Firestore rules keep them admin-only (the catch-all rule) and need no entry of their own. The data model and all timing rules are in `src/shared/webinar.ts`, shared by both sides.
 
-* **`webinars/{slug}`** (public through `GET /api/webinars` when `published`): the visible details, the schedule as entered (`dateISO`, `startTime`, `endTime`, `tz`) and what is derived from it on save (`startsAt`, `endsAt` in UTC; `date`, `time`, `timezone`, `duration` as display text), `joinOpensMinutes`, `reminderMinutes`, `status`, `published`, `order`, `isSample`.
+* **`webinars/{slug}`** (public through `GET /api/webinars` when `published`): the visible details, the schedule as entered (`dateISO`, `startTime`, `endTime`, `tz`) and what is derived from it on save (`startsAt`, `endsAt` in UTC; `date`, `time`, `timezone`, `duration` as display text), `joinOpensMinutes`, `reminderMinutes`, `price` (whole rupees, 0 = free), `status`, `published`, `order`, `isSample`.
 * **`webinarPrivate/{slug}`**: `meetingUrl`, `joinNote`. Never add these to `webinars` and never open this collection in the rules: the link is only given out in return for a registration.
-* **`webinarRegistrations/{hash of webinar + email}`**: `webinarId`, `webinarTitle`, `email`, `name` (null until they join), `createdAt`, `joinedAt`, `emails.reminder` and `emails.link` (Resend id, send time and fingerprints).
+* **`webinarRegistrations/{hash of webinar + email}`**: `webinarId`, `webinarTitle`, `email`, `name` (null until they join), `orderId` (paid webinars), `createdAt`, `joinedAt`, `emails.reminder` and `emails.link` (Resend id, send time and fingerprints).
 
 `webinarPhase()` follows the clock: `upcoming`, then `live` from `joinOpensMinutes` before the start until the end, then `completed`. An admin can also set `status: completed` to close one early. `/webinars` shows the built-in list in `src/data/sampleWebinars.ts` while nothing is published.
 
 **Registering** (`api/webinar-registration.ts`): email only while upcoming; name and email while live, answered with the meeting link.
 
+**Paid webinars** use the normal checkout (`PaymentModal`, `api/create-payment.ts`) with product id `webinar:<slug>`; the server reads the price from the webinar. `markPaid()` creates the registration in the same transaction that marks the order paid, so for a paid webinar having a registration means having paid (or having signed up while it was still free). `api/webinar-registration.ts` never creates one; it answers 402 to anyone without.
+
 **Emails** (`api/_lib/webinars.ts`, templates in `webinarEmails.ts`): a confirmation at once, then a reminder and the meeting link, both handed to Resend with a send time. `syncRegistration` compares what was scheduled with what the webinar now needs, so saving, hiding or deleting a webinar replaces or cancels pending emails, and a changed link or start time is emailed again to people who already got the old one. Resend schedules at most 30 days ahead; the daily cron `api/webinar-reminders.ts` (needs `CRON_SECRET`) picks up webinars further out and retries failures.
+
+### Firestore rules
+
+`firestore.rules` in the repo root is the source; publish it from the Firebase console or with `firebase deploy --only firestore:rules`, and never edit the console copy alone. In `cc_users`, members can only create a fresh profile and change their own picture; approved trainers can add points, levels and badges to others; everything else is for admins. A new client-side write to `cc_users` needs a matching rule.
 
 ### C. The Consistent Communicators (CC) Club Ecosystem
 

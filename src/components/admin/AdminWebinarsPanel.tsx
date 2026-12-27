@@ -10,12 +10,16 @@ import {
   listAllWebinars,
   saveWebinar,
   setWebinarPublished,
+  type PaymentsState,
 } from "@/lib/webinars";
+import { formatINR } from "@/shared/pricing";
 import {
   DEFAULT_JOIN_OPENS_MINUTES,
   DEFAULT_REMINDER_MINUTES,
+  MAX_WEBINAR_PRICE,
   TIMEZONES,
   deriveSchedule,
+  isPaidWebinar,
   joinOpensAt,
   reminderAt,
   webinarPhase,
@@ -40,6 +44,7 @@ const empty = (): AdminWebinar => ({
   published: true,
   isSample: false,
   order: 100,
+  price: 0,
   dateISO: "",
   startTime: "",
   endTime: "",
@@ -145,6 +150,85 @@ const Switch = ({
   </button>
 );
 
+/** Free or paid, and the fee. Remounted per webinar, so it can keep the typed fee while "Free" is chosen. */
+const FeeFields = ({
+  price,
+  registrations,
+  payments,
+  onChange,
+}: {
+  price: number;
+  registrations: number;
+  payments: PaymentsState;
+  onChange: (price: number) => void;
+}) => {
+  const [paid, setPaid] = useState(price > 0);
+  const [amount, setAmount] = useState(price > 0 ? String(price) : "");
+  const [startedFree] = useState(price === 0);
+
+  return (
+    <div className="space-y-3">
+      <div className="grid items-end gap-4 sm:grid-cols-2">
+        <div role="radiogroup" aria-label="Registration fee" className="flex gap-1 rounded-neo-btn p-1 neo-inset-sm">
+          {[false, true].map((option) => (
+            <label
+              key={String(option)}
+              className={cn(
+                "flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-neo-inner text-sm font-semibold transition-[color,box-shadow] duration-200 focus-within:shadow-neo-focus",
+                paid === option ? "text-primary-dark shadow-neo-flat-xs" : "text-neo-muted hover:text-neo-fg",
+              )}
+            >
+              <input
+                type="radio"
+                name="webinar-fee"
+                className="sr-only"
+                checked={paid === option}
+                onChange={() => {
+                  setPaid(option);
+                  onChange(option ? Number(amount) || 0 : 0);
+                }}
+              />
+              {option ? "Paid" : "Free"}
+            </label>
+          ))}
+        </div>
+        {paid && (
+          <Field label="Fee in rupees (₹)" required>
+            <input
+              required
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={MAX_WEBINAR_PRICE}
+              step={1}
+              placeholder="499"
+              className={inputCls}
+              value={amount}
+              onChange={(e) => {
+                setAmount(e.target.value);
+                onChange(Number(e.target.value) || 0);
+              }}
+            />
+          </Field>
+        )}
+      </div>
+      {paid && (
+        <p className="text-sm leading-relaxed text-neo-muted">
+          Visitors see a “Pay &amp; Register” button and pay by UPI QR code. They are registered as soon as the payment is confirmed.
+          {startedFree && registrations > 0 && " People who registered while it was free keep their place."}
+        </p>
+      )}
+      {paid && payments !== "live" && (
+        <p className="text-sm font-medium text-tone-price">
+          {payments === "off"
+            ? "Razorpay is not set up on this site, so nobody can pay yet."
+            : "Razorpay is using test keys, so no real payments can be made yet."}
+        </p>
+      )}
+    </div>
+  );
+};
+
 /** What visitors and registrants will get, and when, for the values in the form. */
 const ScheduleSummary = ({ webinar }: { webinar: AdminWebinar }) => {
   if (!webinar.dateISO || !webinar.startTime || !webinar.endTime) return null;
@@ -195,6 +279,7 @@ const ScheduleSummary = ({ webinar }: { webinar: AdminWebinar }) => {
 /** Admin > Webinars: create, edit, publish/unpublish and delete the webinars shown on /webinars. */
 export const AdminWebinarsPanel = () => {
   const [items, setItems] = useState<AdminWebinar[]>([]);
+  const [payments, setPayments] = useState<PaymentsState>("live");
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<AdminWebinar | null>(null);
   const [saveStep, setSaveStep] = useState<"saving" | "emails" | null>(null);
@@ -208,7 +293,9 @@ export const AdminWebinarsPanel = () => {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      setItems(await listAllWebinars());
+      const { webinars, payments } = await listAllWebinars();
+      setItems(webinars);
+      setPayments(payments);
     } catch (err) {
       console.error(err);
       toast.error(message(err, "Could not load webinars."));
@@ -285,7 +372,8 @@ export const AdminWebinarsPanel = () => {
   const remove = (w: AdminWebinar) => {
     const n = w.registrations ?? 0;
     const registrations = n === 1 ? "its 1 registration" : n ? `its ${n} registrations` : "any registrations";
-    if (!window.confirm(`Delete "${w.title}"? This also deletes ${registrations} and cancels the scheduled emails. It cannot be undone.`)) return;
+    const refunds = n && isPaidWebinar(w) ? " Payments are not refunded automatically: do that in Razorpay." : "";
+    if (!window.confirm(`Delete "${w.title}"? This also deletes ${registrations} and cancels the scheduled emails. It cannot be undone.${refunds}`)) return;
     run(
       w.id,
       async () => {
@@ -371,6 +459,15 @@ export const AdminWebinarsPanel = () => {
               </select>
             </Field>
           </div>
+        </Group>
+
+        <Group title="Registration fee">
+          <FeeFields
+            price={editing.price ?? 0}
+            registrations={editing.registrations ?? 0}
+            payments={payments}
+            onChange={(price) => set({ price })}
+          />
         </Group>
 
         <Group title="Meeting link and emails">
@@ -512,8 +609,8 @@ export const AdminWebinarsPanel = () => {
         </div>
       </div>
       <p className="mb-5 mt-3 max-w-[44rem] text-sm leading-relaxed text-neo-muted">
-        Published webinars appear on the Webinars page. Visitors register with their email and get a confirmation, a reminder and the
-        meeting link. While nothing is published, the page shows the built-in samples.
+        Published webinars appear on the Webinars page. Visitors register with their email, or by paying if you set a fee, and get a
+        confirmation, a reminder and the meeting link. While nothing is published, the page shows the built-in samples.
       </p>
 
       {loading && items.length === 0 ? (
@@ -541,6 +638,12 @@ export const AdminWebinarsPanel = () => {
                     <span className={cn("font-semibold", PHASE[phase].className)}>{PHASE[phase].label}</span>
                     {" · "}
                     {count} {count === 1 ? "registration" : "registrations"}
+                    {isPaidWebinar(w) && (
+                      <>
+                        {" · "}
+                        <span className="font-semibold text-tone-price">{formatINR(w.price ?? 0)}</span>
+                      </>
+                    )}
                   </p>
                   {w.published && phase !== "completed" && !w.meetingUrl && (
                     <p className="mt-1 flex items-center gap-1.5 text-sm font-medium text-tone-price">

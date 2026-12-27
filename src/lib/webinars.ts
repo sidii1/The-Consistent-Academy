@@ -25,7 +25,7 @@ export type RegistrationResult =
   /** `phase` is where the server says the webinar stands, when that is why it refused. */
   | { ok: false; error: string; phase?: WebinarPhase };
 
-/** Registers an email. Once the webinar is open this needs a name too, and returns the meeting link. */
+/** Registers an email (free webinars; a paid one is registered by its payment). Once the webinar is open this needs a name too, and returns the meeting link. */
 export async function registerForWebinar(input: { webinarId: string; email: string; name?: string }): Promise<RegistrationResult> {
   try {
     const res = await fetch("/api/webinar-registration", {
@@ -65,9 +65,11 @@ async function adminRequest<T>(body?: object): Promise<T> {
   return data as T;
 }
 
+/** Whether visitors can really pay: Razorpay has live keys, test keys or none. */
+export type PaymentsState = "live" | "test" | "off";
+
 /** Every webinar with its meeting link and number of registrations. */
-export const listAllWebinars = async (): Promise<AdminWebinar[]> =>
-  (await adminRequest<{ webinars: AdminWebinar[] }>()).webinars;
+export const listAllWebinars = () => adminRequest<{ webinars: AdminWebinar[]; payments: PaymentsState }>();
 
 /** Creates (`id` empty) or updates a webinar. */
 export const saveWebinar = (webinar: AdminWebinar) => adminRequest<{ id: string; sync: EmailSync }>({ action: "save", webinar });

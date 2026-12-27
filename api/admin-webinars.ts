@@ -2,10 +2,12 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { FieldValue } from "firebase-admin/firestore";
 import { requireAdmin } from "./_lib/adminAuth.js";
 import { adminDb } from "./_lib/firebaseAdmin.js";
+import { isConfigured, razorpayMode } from "./_lib/razorpay.js";
 import { accessRef, registrations, syncWebinarEmails, webinarRef } from "./_lib/webinars.js";
 import {
   DEFAULT_JOIN_OPENS_MINUTES,
   DEFAULT_REMINDER_MINUTES,
+  MAX_WEBINAR_PRICE,
   deriveSchedule,
   type AdminWebinar,
   type Webinar,
@@ -56,6 +58,10 @@ const parse = (w: Partial<AdminWebinar>): { data: Omit<Webinar, "id">; access: W
   const derived = deriveSchedule(times);
   if (derived.ok === false) return { error: derived.error };
 
+  const price = Number(w.price ?? 0);
+  if (!Number.isInteger(price) || price < 0 || price > MAX_WEBINAR_PRICE)
+    return { error: `The fee must be a whole number of rupees, up to ₹${MAX_WEBINAR_PRICE.toLocaleString("en-IN")}.` };
+
   const meetingUrl = text(w.meetingUrl, 1000);
   if (meetingUrl && !isHttps(meetingUrl)) return { error: "The meeting link must start with https://" };
 
@@ -72,6 +78,7 @@ const parse = (w: Partial<AdminWebinar>): { data: Omit<Webinar, "id">; access: W
       published: w.published === true,
       isSample: w.isSample === true,
       order: whole(w.order, 100, 100_000),
+      price,
       joinOpensMinutes: whole(w.joinOpensMinutes, DEFAULT_JOIN_OPENS_MINUTES, 24 * 60),
       reminderMinutes: whole(w.reminderMinutes, DEFAULT_REMINDER_MINUTES, 14 * 24 * 60),
       ...times,
@@ -100,7 +107,8 @@ const list = async (): Promise<AdminWebinar[]> => {
 
 /**
  * Webinar management for the admin panel. Header: Authorization: Bearer <Firebase ID token>.
- * GET lists every webinar with its meeting link and number of registrations.
+ * GET lists every webinar with its meeting link and number of registrations, and says whether
+ * online payments work ("live", "test" or "off").
  * POST { action }: "save" { webinar }, "publish" { id, published }, "sync" { id }, "delete" { id }.
  * Every change also updates the emails already scheduled for that webinar (`sync` in the reply).
  */
@@ -110,7 +118,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!(await requireAdmin(req, res))) return;
 
   try {
-    if (req.method === "GET") return res.status(200).json({ webinars: await list() });
+    if (req.method === "GET") return res.status(200).json({ webinars: await list(), payments: isConfigured() ? razorpayMode() : "off" });
 
     const { action, webinar, published } = req.body || {};
     const updatedAt = FieldValue.serverTimestamp();

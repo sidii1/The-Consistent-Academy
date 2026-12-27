@@ -1,10 +1,11 @@
 import { FlitGroup } from "@/components/ui/flit-group";
 import { ClayMain } from "@/components/ui/clay-main";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   CheckCircle,
   ChevronDown,
+  CreditCard,
   Mail,
   User,
   ArrowRight,
@@ -22,7 +23,12 @@ import { routeSeo } from "@/seo/routes";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { loadPublicWebinars, registerForWebinar } from "@/lib/webinars";
-import { webinarPhase, type Speaker, type Webinar, type WebinarAccess, type WebinarPhase } from "@/shared/webinar";
+import { formatINR } from "@/shared/pricing";
+import type { ReceiptData } from "@/shared/receipt";
+import { isPaidWebinar, webinarPhase, webinarProduct, type Speaker, type Webinar, type WebinarAccess, type WebinarPhase } from "@/shared/webinar";
+
+// Only paid webinars need the checkout, so it loads when someone opens it.
+const PaymentModal = lazy(() => import("@/components/payments/PaymentModal"));
 
 /* ─────────────────────────── HELPERS ─────────────────────────── */
 
@@ -126,7 +132,11 @@ interface Visit {
   access?: WebinarAccess | null;
 }
 
-/** Before the webinar opens: email only. While it is open: name and email, in return for the meeting link. */
+/**
+ * Before the webinar opens: email only, or the checkout for a paid webinar.
+ * While it is open: name and email, in return for the meeting link. For a paid webinar that works
+ * with the email that was paid with, and the checkout stays available to everyone else.
+ */
 const RegistrationForm = ({
   webinar,
   phase,
@@ -143,14 +153,15 @@ const RegistrationForm = ({
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // null until the checkout is first opened, so its code is only loaded when needed.
+  const [paying, setPaying] = useState<boolean | null>(null);
   const isLive = phase === "live";
+  const isPaid = isPaidWebinar(webinar);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (loading) return;
+  const register = async (who: { email: string; name?: string }) => {
     setLoading(true);
     setError(null);
-    const result = await registerForWebinar({ webinarId: webinar.id, email: visit.email.trim(), ...(isLive && { name: name.trim() }) });
+    const result = await registerForWebinar({ webinarId: webinar.id, ...who });
     setLoading(false);
     if (result.ok === false) {
       setError(result.error);
@@ -163,72 +174,138 @@ const RegistrationForm = ({
     setVisit(result.phase === "live" ? { registered: true, access: result.access } : { registered: true });
   };
 
-  if (isLive && visit.access !== undefined) return <MeetingLink webinar={webinar} access={visit.access} />;
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!loading) register({ email: visit.email.trim(), ...(isLive && { name: name.trim() }) });
+  };
 
-  if (!isLive && visit.registered)
-    return (
+  /** The payment has registered them already; an open webinar can show its link straight away. */
+  const handlePaid = ({ customerName, customerEmail }: ReceiptData) => {
+    setName(customerName);
+    setVisit({ email: customerEmail, registered: true });
+    if (isLive) register({ email: customerEmail, name: customerName });
+  };
+
+  const payButton = (variant: "primary" | "secondary") => (
+    <NeumorphicButton variant={variant} className="w-full" onClick={() => setPaying(true)}>
+      <CreditCard size={16} aria-hidden="true" />
+      Pay {formatINR(webinar.price ?? 0)} &amp; Register
+    </NeumorphicButton>
+  );
+
+  const heading = (title: string, text: React.ReactNode) => (
+    <div>
+      <p className="text-lg font-bold text-tone-ink max-md:text-base">{title}</p>
+      <p className="mt-1 text-sm text-neo-muted md:text-base">{text}</p>
+    </div>
+  );
+
+  let content: React.ReactNode;
+  if (isLive && visit.access !== undefined) {
+    content = <MeetingLink webinar={webinar} access={visit.access} />;
+  } else if (!isLive && visit.registered) {
+    content = (
       <div className="flex items-start gap-3" role="status">
         <CheckCircle className="mt-0.5 shrink-0 text-neo-success" size={24} aria-hidden="true" />
-        <div>
-          <p className="text-lg font-bold text-tone-ink max-md:text-base">You're registered</p>
-          <p className="mt-1 text-sm text-neo-muted md:text-base">
+        {heading(
+          "You're registered",
+          <>
             We'll send a reminder and the meeting link to <strong className="break-all text-neo-fg">{visit.email.trim()}</strong>. The link also
             appears here when the webinar opens.
-          </p>
-        </div>
+          </>,
+        )}
       </div>
     );
+  } else if (!isLive && isPaid) {
+    content = (
+      <div className="space-y-4 max-md:space-y-3">
+        {heading(
+          "Register for this webinar",
+          <>
+            The fee is <strong className="text-tone-price">{formatINR(webinar.price ?? 0)}</strong>. After you pay, we'll email your receipt, a
+            reminder, and the meeting link when it's time to join.
+          </>,
+        )}
+        {payButton("primary")}
+      </div>
+    );
+  } else {
+    content = (
+      <form onSubmit={handleSubmit} className="space-y-4 max-md:space-y-3">
+        {isLive
+          ? heading(
+              "The webinar is open",
+              isPaid
+                ? "Enter your name and the email you paid with to get the meeting link."
+                : "Enter your name and email to get the meeting link.",
+            )
+          : heading("Register for this webinar", "We'll email you a reminder, then the meeting link when it's time to join.")}
+
+        {isLive && (
+          <FormField
+            label="Full name"
+            icon={User}
+            type="text"
+            name="name"
+            autoComplete="name"
+            minLength={2}
+            maxLength={120}
+            placeholder="Your full name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        )}
+        <FormField
+          label="Email address"
+          icon={Mail}
+          type="email"
+          name="email"
+          autoComplete="email"
+          maxLength={160}
+          placeholder="you@example.com"
+          value={visit.email}
+          onChange={(e) => setVisit({ email: e.target.value })}
+        />
+
+        {error && (
+          <p role="alert" className="rounded-neo-btn px-4 py-2 text-sm text-red-700 neo-inset-sm">
+            {error}
+          </p>
+        )}
+
+        <NeumorphicButton type="submit" disabled={loading} className="w-full">
+          {loading ? "Registering…" : isLive ? "Get the meeting link" : "Register"}
+          {!loading && <ArrowRight size={16} aria-hidden="true" />}
+        </NeumorphicButton>
+
+        {isPaid && (
+          <div className="space-y-3 pt-1">
+            <p className="text-sm text-neo-muted md:text-base">Haven't registered yet?</p>
+            {payButton("secondary")}
+          </div>
+        )}
+      </form>
+    );
+  }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 max-md:space-y-3">
-      <div>
-        <p className="text-lg font-bold text-tone-ink max-md:text-base">
-          {isLive ? "The webinar is open" : "Register for this webinar"}
-        </p>
-        <p className="mt-1 text-sm text-neo-muted md:text-base">
-          {isLive
-            ? "Enter your name and email to get the meeting link."
-            : "We'll email you a reminder, then the meeting link when it's time to join."}
-        </p>
-      </div>
-
-      {isLive && (
-        <FormField
-          label="Full name"
-          icon={User}
-          type="text"
-          name="name"
-          autoComplete="name"
-          minLength={2}
-          maxLength={120}
-          placeholder="Your full name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
+    <>
+      {content}
+      {/* Beside the content, not inside it: a payment in progress must survive the webinar opening. */}
+      {isPaid && paying !== null && (
+        <Suspense fallback={null}>
+          <PaymentModal
+            open={paying}
+            onOpenChange={setPaying}
+            productId={webinarProduct(webinar).id}
+            product={webinarProduct(webinar)}
+            duration={webinar.duration}
+            defaultEmail={visit.email.trim()}
+            onPaid={handlePaid}
+          />
+        </Suspense>
       )}
-      <FormField
-        label="Email address"
-        icon={Mail}
-        type="email"
-        name="email"
-        autoComplete="email"
-        maxLength={160}
-        placeholder="you@example.com"
-        value={visit.email}
-        onChange={(e) => setVisit({ email: e.target.value })}
-      />
-
-      {error && (
-        <p role="alert" className="rounded-neo-btn px-4 py-2 text-sm text-red-700 neo-inset-sm">
-          {error}
-        </p>
-      )}
-
-      <NeumorphicButton type="submit" disabled={loading} className="w-full">
-        {loading ? "Registering…" : isLive ? "Get the meeting link" : "Register"}
-        {!loading && <ArrowRight size={16} aria-hidden="true" />}
-      </NeumorphicButton>
-    </form>
+    </>
   );
 };
 
@@ -269,6 +346,11 @@ const WebinarDetailPanel = ({
           label: "Platform",
           value: webinar.platform,
           tone: "text-tone-when",
+        },
+        {
+          label: "Fee",
+          value: isPaidWebinar(webinar) ? formatINR(webinar.price ?? 0) : "",
+          tone: "text-tone-price",
         },
         {
           label: "Topic",
@@ -382,6 +464,7 @@ const WebinarCard = ({
   const status = statusOf(webinar, phase);
   const [visit, setVisit] = useState<Visit>({ email: "", registered: false });
   const callToAction = phase === "live" ? "Join now" : "Learn More & Register";
+  const fee = !isCompleted && isPaidWebinar(webinar) ? formatINR(webinar.price ?? 0) : null;
 
   return (
     <div className="md:contents">
@@ -418,6 +501,7 @@ const WebinarCard = ({
               ) : (
                 <span className="block font-medium text-tone-when">
                   {webinar.date} · {webinar.time}
+                  {fee && <span className="font-semibold text-tone-price"> · {fee}</span>}
                 </span>
               )}
             </p>
@@ -448,6 +532,7 @@ const WebinarCard = ({
           </h3>
           <p className="mt-1.5 text-[0.9375rem] font-medium text-tone-when">
             {webinar.date}, {webinar.time}
+            {fee && <span className="block font-semibold text-tone-price">{fee}</span>}
           </p>
 
           <p className="mt-4 text-[0.9375rem] leading-snug text-neo-muted">

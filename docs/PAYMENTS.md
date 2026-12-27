@@ -13,6 +13,8 @@
 | `src/components/payments/PaymentModal.tsx` | Form → QR → success / "Payment Failed." |
 | `vite.config.ts` | Dev-only middleware so `/api/*` works under `npm run dev`. |
 
+Paid webinars go through the same files. Their price is set by an admin and read from the `webinars` document, not from `pricing.ts` (see ARCHITECTURE.md, section B2).
+
 Firestore `payments/{orderId}`: `created → pending → paid | failed | expired`. `payment_webhook_events/{eventId}`: dedupe log.
 
 ## Going live checklist

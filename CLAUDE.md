@@ -31,11 +31,13 @@ Role-based (`club_role` in `cc_users`: Student, President, Vice President, Team 
 
 ## Reference docs in repo
 
+- `docs/RESEND_AND_VERCEL_SETUP.md` — manual setup steps for email sending, the daily cron and the Firestore rules.
 - `docs/ARCHITECTURE.md` — full Firestore schemas, env var table, and the complete CC Club workflow diagrams. Read before changing `ccClub.ts` or schemas.
 - `DESIGN.md` — short design-system rules; `docs/DESIGN_REFERENCE.md` is the full, authoritative reference (neumorphic tokens, fonts, light vs. club dark mode, CC Club primitives). Consult before styling; shared neumorphic components are in `src/components/ui/` (`neumorphic-*`, `CCButton`, `EnrollNowButton`).
 
 ## Notes
 
+- `firestore.rules` is the source of the live Firestore rules; they are published separately from the site.
 - `.env` and `serviceAccountKey.json` are present locally and hold secrets; never commit or print them.
 - `.env.example` lists every env var name; server-only keys (e.g. `RESEND_API_KEY`) are used in `api/` only.
 

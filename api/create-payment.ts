@@ -4,7 +4,9 @@ import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "./_lib/firebaseAdmin.js";
 import { createUpiQr, isConfigured, razorpayMode, RazorpayError } from "./_lib/razorpay.js";
 import { PAYMENTS, type PaymentDoc } from "./_lib/payments.js";
-import { BATCHES, getProduct, quotePrice, WORKSHOP_DATES, type DiscountType } from "../src/shared/pricing.js";
+import { loadWebinar, registrationRef } from "./_lib/webinars.js";
+import { BATCHES, getProduct, quoteProduct, WORKSHOP_DATES, type DiscountType } from "../src/shared/pricing.js";
+import { isPaidWebinar, webinarIdOfProduct, webinarPhase, webinarProduct, type Webinar } from "../src/shared/webinar.js";
 
 /** QR validity. Razorpay allows 2 min – 2 h for single-use QR codes. */
 const QR_TTL_MINUTES = 15;
@@ -14,7 +16,8 @@ const clean = (v: unknown, max = 120) => String(v ?? "").trim().slice(0, max);
 /**
  * POST /api/create-payment
  * Body: { productId, discountType?, customer:{name,email,phone}, meta?:{...} }
- * NEVER accepts an amount — the price is recomputed here from src/shared/pricing.ts.
+ * NEVER accepts an amount — the price is recomputed here from src/shared/pricing.ts, or read from
+ * the webinar an admin created (productId "webinar:<id>").
  */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method Not Allowed" });
@@ -32,16 +35,29 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: "Please enter a valid email." });
     if (phone.replace(/\D/g, "").length < 10) return res.status(400).json({ error: "Please enter a valid phone number." });
 
-    const product = getProduct(String(productId));
+    const webinarId = webinarIdOfProduct(String(productId));
+    let webinar: Webinar | null = null;
+    if (webinarId) {
+      if (webinarId.includes("/")) return res.status(400).json({ error: "Unknown webinar." });
+      ({ webinar } = await loadWebinar(webinarId));
+      if (!webinar?.published || !isPaidWebinar(webinar)) return res.status(404).json({ error: "This webinar is no longer available." });
+      if (webinarPhase(webinar) === "completed") return res.status(409).json({ error: "This webinar has ended." });
+      if ((await registrationRef(webinarId, email).get()).exists)
+        return res.status(409).json({ error: "This email is already registered for the webinar, so there is nothing to pay." });
+    }
+
+    const product = webinar ? webinarProduct(webinar) : getProduct(String(productId));
     if (!product) return res.status(400).json({ error: "Unknown programme." });
 
     const groupSize = Number(meta.groupSize) || 0;
-    const result = quotePrice(product.id, discountType as DiscountType, { groupSize });
+    const result = quoteProduct(product, discountType as DiscountType, { groupSize });
     if (!result.ok) return res.status(400).json({ error: result.error });
     const { quote } = result;
 
     // Programme-specific details that are stored with the order & printed on the receipt.
-    const details: { label: string; value: string }[] = [];
+    const details: { label: string; value: string }[] = webinar
+      ? [{ label: "Date", value: webinar.date }, { label: "Time", value: `${webinar.time} ${webinar.timezone}` }]
+      : [];
     if (product.needsSchedule) {
       const mode = meta.mode === "Offline" ? "Offline" : "Online";
       details.push({ label: "Mode", value: mode });
@@ -83,6 +99,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       customer: { name, email, phone },
       details,
       expiresAt,
+      ...(webinarId && { webinarId }),
     };
     const ref = adminDb().collection(PAYMENTS).doc(orderId);
     await ref.set({ ...doc, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });

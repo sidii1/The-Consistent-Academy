@@ -2,6 +2,7 @@ import { Resend } from "resend";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "./firebaseAdmin.js";
 import { fetchQr, fetchQrPayments, razorpayMode, type RzpPayment } from "./razorpay.js";
+import { loadWebinar, registrationRef, syncRegistration, type Registration } from "./webinars.js";
 import { buildReceiptHtml, type ReceiptData } from "../../src/shared/receipt.js";
 
 /**
@@ -36,6 +37,8 @@ export interface PaymentDoc {
   amountPaise: number;
   customer: { name: string; email: string; phone: string };
   details: { label: string; value: string }[];
+  /** Set when the order is for a paid webinar; paying registers the customer for it. */
+  webinarId?: string;
   qrId?: string;
   qrImageUrl?: string;
   expiresAt?: number; // ms epoch
@@ -90,15 +93,20 @@ const sendEmails = async (p: PaymentDoc): Promise<"sent" | "failed"> => {
   const from = process.env.EMAIL_FROM || "The Consistent Academy <onboarding@resend.dev>";
   const academy = process.env.PAYMENT_NOTIFY_EMAIL || "theconsistentacademy@gmail.com";
   const receipt = buildReceiptHtml(toReceipt(p));
+  const nextStep = p.webinarId
+    ? `You're registered for <b>${escapeHtml(p.productName)}</b>. We'll send you a reminder before the webinar, and the meeting link when it is about to start. Your receipt is below.`
+    : `Thank you for enrolling in <b>${escapeHtml(p.productName)}</b> with The Consistent Academy. Your receipt is below; our team will contact you shortly with next steps.`;
   let ok = true;
 
   try {
-    await resend.emails.send({
+    const { error } = await resend.emails.send({
       from,
       to: [p.customer.email],
       subject: `Payment received – ${p.productName} (Receipt ${p.receiptNo})`,
-      html: `<p>Hello ${escapeHtml(p.customer.name)},</p><p><b>Payment Received and Confirmed.</b> Thank you for enrolling in <b>${escapeHtml(p.productName)}</b> with The Consistent Academy. Your receipt is below; our team will contact you shortly with next steps.</p>${receipt}`,
+      html: `<p>Hello ${escapeHtml(p.customer.name)},</p><p><b>Payment Received and Confirmed.</b> ${nextStep}</p>${receipt}`,
     });
+    // Resend reports a refused email in the reply; it does not throw.
+    if (error) throw new Error(`${error.name}: ${error.message}`);
   } catch (e) {
     console.error("Customer confirmation email failed:", e);
     ok = false;
@@ -121,6 +129,18 @@ const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", 
 
 /* ------------------------------------------------------------------ */
 
+/** Schedules the reminder and link emails for a webinar that has just been paid for. */
+const scheduleWebinarEmails = async (webinarId: string, email: string) => {
+  try {
+    const regRef = registrationRef(webinarId, email);
+    const [{ webinar, access }, reg] = await Promise.all([loadWebinar(webinarId), regRef.get()]);
+    await syncRegistration(regRef, reg.data() as Registration, webinar, access);
+  } catch (e) {
+    // The registration is stored; the daily cron and every save of the webinar try again.
+    console.error(`Webinar ${webinarId}: emails after payment failed:`, e);
+  }
+};
+
 /**
  * Idempotently mark an order as paid. Returns the final doc.
  * The captured amount MUST equal the amount we asked for (defends against a
@@ -131,6 +151,7 @@ export const markPaid = async (orderId: string, payment: RzpPayment): Promise<Pa
   let firstTime = false;
 
   await adminDb().runTransaction(async (tx) => {
+    firstTime = false; // Firestore re-runs this function when two callers collide
     const snap = await tx.get(r);
     if (!snap.exists) return;
     const p = snap.data() as PaymentDoc;
@@ -138,6 +159,24 @@ export const markPaid = async (orderId: string, payment: RzpPayment): Promise<Pa
     if (payment.amount !== p.amountPaise || payment.currency !== "INR") {
       console.error(`Amount mismatch for ${orderId}: expected ${p.amountPaise}, got ${payment.amount} ${payment.currency}`);
       return;
+    }
+    if (p.webinarId) {
+      // In the same transaction, so nobody can have paid without being registered.
+      const { webinarId, customer } = p;
+      const regRef = registrationRef(webinarId, customer.email);
+      const isNew = !(await tx.get(regRef)).exists;
+      tx.set(
+        regRef,
+        {
+          webinarId,
+          webinarTitle: p.productName,
+          email: customer.email,
+          name: customer.name,
+          orderId,
+          ...(isNew && { createdAt: FieldValue.serverTimestamp() }),
+        },
+        { merge: true },
+      );
     }
     const day = new Date().toISOString().slice(0, 10).replace(/-/g, "");
     tx.update(r, {
@@ -155,7 +194,10 @@ export const markPaid = async (orderId: string, payment: RzpPayment): Promise<Pa
 
   let doc = await getPayment(orderId);
   if (firstTime && doc) {
-    const emailStatus = await sendEmails(doc);
+    const [emailStatus] = await Promise.all([
+      sendEmails(doc),
+      doc.webinarId && scheduleWebinarEmails(doc.webinarId, doc.customer.email),
+    ]);
     await r.update({ emailStatus });
     doc = { ...doc, emailStatus };
   }

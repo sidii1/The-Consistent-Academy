@@ -45,6 +45,8 @@ export interface Registration {
   webinarTitle: string;
   email: string;
   name: string | null;
+  /** The payment behind it, for a paid webinar. */
+  orderId?: string;
   emails?: Partial<Record<TimedEmail, EmailState>>;
 }
 

@@ -3,7 +3,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "./_lib/firebaseAdmin.js";
 import { academyEmail, confirmationEmail } from "./_lib/webinarEmails.js";
 import { loadWebinar, registrationRef, sendEmail, syncRegistration, type Registration } from "./_lib/webinars.js";
-import { isEmail, webinarPhase } from "../src/shared/webinar.js";
+import { isEmail, isPaidWebinar, webinarPhase } from "../src/shared/webinar.js";
 
 export const config = { maxDuration: 30 };
 
@@ -15,6 +15,9 @@ const clean = (v: unknown, max: number) => (typeof v === "string" ? v.trim().sli
  * Before the webinar opens: stores the email, confirms it and schedules the reminder and link emails.
  * While it is open: also needs a name, and answers with the meeting link. This is the only public
  * route that ever returns the link.
+ *
+ * Paid webinars: registrations are created by the payment (`markPaid`), never here, so this only
+ * lets in an email that already has one. Everyone else gets a 402 with `needsPayment`.
  */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method Not Allowed" });
@@ -40,10 +43,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         if (phase === "live") tx.update(ref, joined);
         return { reg: snap.data() as Registration, isNew: false };
       }
+      if (isPaidWebinar(webinar)) return { reg: null, isNew: false };
       const created: Registration = { webinarId, webinarTitle: webinar.title, email, name: phase === "live" ? name : null };
       tx.set(ref, { ...created, ...joined, createdAt: FieldValue.serverTimestamp() });
       return { reg: created, isNew: true };
     });
+
+    if (!reg) {
+      const error =
+        phase === "live" ? "We couldn't find a payment for this email. Use the email you paid with, or register below." : "This is a paid webinar. Please pay to register.";
+      return res.status(402).json({ error, phase, needsPayment: true });
+    }
 
     // The registration is stored, so a failed email never fails the request. Sent once per
     // registration: signing up again with the same address does not email it again.
