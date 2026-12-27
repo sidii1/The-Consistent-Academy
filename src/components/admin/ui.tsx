@@ -207,7 +207,7 @@ export const DataTable = <T,>({
   <div className="rounded-neo-btn neo-surface">
     <table className="w-full text-left text-[0.9375rem] max-md:block">
       <thead className="max-md:sr-only">
-        <tr className="border-b border-[var(--ad-line)] text-sm text-neo-muted">
+        <tr className="border-b border-[var(--admin-line)] text-sm text-neo-muted">
           {columns.map((c) => (
             <th key={c.label} scope="col" className={cn("px-4 py-3 font-medium first:pl-5 last:pr-5", c.align === "right" && "text-right")}>
               {c.label}
@@ -215,7 +215,7 @@ export const DataTable = <T,>({
           ))}
         </tr>
       </thead>
-      <tbody className="divide-y divide-[var(--ad-line)] max-md:block">
+      <tbody className="divide-y divide-[var(--admin-line)] max-md:block">
         {rows.slice(0, shown).map((row) => (
           <tr
             key={rowKey(row)}
@@ -254,7 +254,7 @@ export const DataTable = <T,>({
       </tbody>
     </table>
     {rows.length > shown && (
-      <div className="flex justify-center border-t border-[var(--ad-line)] p-3">
+      <div className="flex justify-center border-t border-[var(--admin-line)] p-3">
         <Button onClick={onShowMore}>
           Show {Math.min(PAGE, rows.length - shown)} more of {rows.length - shown}
         </Button>
@@ -287,14 +287,14 @@ export const DetailDialog = ({
       <div data-lenis-prevent className="min-h-0 overflow-y-auto overscroll-contain px-6 pb-5 max-md:px-5">
         {children}
       </div>
-      {actions && <div className="flex flex-wrap gap-2.5 border-t border-[var(--ad-line)] px-6 py-4 max-md:px-5">{actions}</div>}
+      {actions && <div className="flex flex-wrap gap-2.5 border-t border-[var(--admin-line)] px-6 py-4 max-md:px-5">{actions}</div>}
     </DialogContent>
   </Dialog>
 );
 
 /** Label and value pairs. Entries without a value are left out. */
 export const Facts = ({ items }: { items: { label: string; value: ReactNode }[] }) => (
-  <dl className="divide-y divide-[var(--ad-line)]">
+  <dl className="divide-y divide-[var(--admin-line)]">
     {items
       .filter(({ value }) => value !== undefined && value !== null && value !== "")
       .map(({ label, value }) => (

@@ -112,7 +112,7 @@ const SectionNav = ({
                     dark ? "min-h-10" : "min-h-11 focus-visible:shadow-neo-focus",
                     dark
                       ? active
-                        ? "ad-rail-well text-white"
+                        ? "admin-rail-well text-white"
                         : "hover:bg-white/[0.07] hover:text-white"
                       : active
                         ? "text-primary-dark neo-inset-sm"
@@ -203,7 +203,7 @@ const AdminDashboard = () => {
       {/* Wide screens: the rail */}
       <aside
         data-lenis-prevent
-        className="ad-rail sticky top-4 flex h-[calc(100dvh-2rem)] w-64 shrink-0 flex-col overflow-y-auto rounded-xl p-3 max-lg:hidden"
+        className="admin-rail sticky top-4 flex h-[calc(100dvh-2rem)] w-64 shrink-0 flex-col overflow-y-auto rounded-xl p-3 max-lg:hidden"
       >
         <div className="mb-5 flex items-center gap-3 px-2 pt-2">
           <img src="/logo.png" alt="" width={40} height={40} className="h-10 w-10 rounded-full" />
@@ -227,7 +227,7 @@ const AdminDashboard = () => {
       </aside>
 
       {/* Phones and tablets: one bar with the current section, and the same menu in a sheet */}
-      <header className="ad-rail sticky top-0 z-30 flex h-14 items-center gap-3 px-4 lg:hidden">
+      <header className="admin-rail sticky top-0 z-30 flex h-14 items-center gap-3 px-4 lg:hidden">
         <img src="/logo.png" alt="" width={32} height={32} className="h-8 w-8 rounded-full" />
         <p className="min-w-0 flex-1 truncate font-semibold text-white">Admin</p>
         <BottomSheet
@@ -237,7 +237,7 @@ const AdminDashboard = () => {
           open={menuOpen}
           onOpenChange={setMenuOpen}
           trigger={
-            <button type="button" className="ad-rail-well flex min-h-11 max-w-[70%] items-center gap-2.5 rounded-neo-inner px-3.5 font-medium text-white">
+            <button type="button" className="admin-rail-well flex min-h-11 max-w-[70%] items-center gap-2.5 rounded-neo-inner px-3.5 font-medium text-white">
               <Menu size={18} aria-hidden="true" className="shrink-0" />
               <span className="truncate">{label}</span>
             </button>

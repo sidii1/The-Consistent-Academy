@@ -368,7 +368,7 @@ export const AdminClubPanel = () => {
         pending.length > 0 && (
           <Sheet className="mb-5">
             <h2 className="text-lg font-semibold text-tone-ink">Waiting for approval ({pending.length})</h2>
-            <ul className="mt-1 divide-y divide-[var(--ad-line)]">
+            <ul className="mt-1 divide-y divide-[var(--admin-line)]">
               {pending.map((u) => (
                 <li key={u.uid} className="flex items-center justify-between gap-4 py-3 last:pb-0">
                   <div className="min-w-0">
@@ -407,7 +407,7 @@ export const AdminClubPanel = () => {
             ) : (
               <ul
                 data-lenis-prevent
-                className="divide-y divide-[var(--ad-line)] rounded-neo-btn px-1.5 py-1.5 neo-surface lg:max-h-[calc(100dvh-15rem)] lg:overflow-y-auto"
+                className="divide-y divide-[var(--admin-line)] rounded-neo-btn px-1.5 py-1.5 neo-surface lg:max-h-[calc(100dvh-15rem)] lg:overflow-y-auto"
               >
                 {visible.map((u) => (
                   <li key={u.uid}>
@@ -494,7 +494,7 @@ export const AdminClubPanel = () => {
                         {notStarted > 0 && <p className="text-sm text-neo-muted">{notStarted} not started</p>}
                       </div>
                       {started.length > 0 && (
-                        <ul className="mt-3 divide-y divide-[var(--ad-line)]">
+                        <ul className="mt-3 divide-y divide-[var(--admin-line)]">
                           {started.map((s) => (
                             <SpeechRow
                               key={`${selected.uid}:${s.speech_id}`}
