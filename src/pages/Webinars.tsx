@@ -6,13 +6,11 @@ import {
   CheckCircle,
   ChevronDown,
   Mail,
-  Phone,
   User,
-  CreditCard,
   ArrowRight,
+  type LucideIcon,
 } from "lucide-react";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { useSearchParams } from "react-router-dom";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SectionWrapper } from "@/components/ui/section-wrapper";
@@ -23,17 +21,8 @@ import { SEO } from "@/components/SEO";
 import { routeSeo } from "@/seo/routes";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
-import { IS_TOUCH } from "@/lib/device";
-import { loadPublicWebinars, effectiveStatus, type Webinar } from "@/lib/webinars";
-import type { Speaker } from "@/data/sampleWebinars";
-
-/* ─────────────────────────── TYPES ─────────────────────────── */
-
-type WebinarFormData = {
-  name: string;
-  email: string;
-  phone: string;
-};
+import { loadPublicWebinars, registerForWebinar } from "@/lib/webinars";
+import { webinarPhase, type Speaker, type Webinar, type WebinarAccess, type WebinarPhase } from "@/shared/webinar";
 
 /* ─────────────────────────── HELPERS ─────────────────────────── */
 
@@ -47,8 +36,12 @@ const getInitials = (name: string): string => {
     .join("");
 };
 
-/** Tailwind colour classes by status */
+/** Label and colour by what the webinar is doing right now, then by its status. */
 const statusConfig = {
+  live: {
+    label: "Live now",
+    textClass: "text-red-700",
+  },
   upcoming: {
     label: "Upcoming",
     textClass: "text-neo-success-deep",
@@ -63,6 +56,8 @@ const statusConfig = {
   },
 };
 
+const statusOf = (w: Webinar, phase: WebinarPhase) => statusConfig[phase === "upcoming" ? w.status : phase];
+
 /* ─────────────────────────── SUB-COMPONENTS ─────────────────────────── */
 
 /** Speaker photo, or their initials. */
@@ -76,240 +71,163 @@ const SpeakerAvatar = ({ speaker }: { speaker: Speaker }) => (
   </div>
 );
 
-/** Expandable registration form below a card */
+const FIELD_CLASS =
+  "w-full rounded-neo-btn py-3 pl-10 pr-4 text-base text-neo-fg neo-inset-sm transition-shadow duration-300 placeholder:text-neo-placeholder focus:shadow-neo-focus focus:outline-none";
+
+const FormField = ({
+  label,
+  icon: Icon,
+  ...input
+}: { label: string; icon: LucideIcon } & React.InputHTMLAttributes<HTMLInputElement>) => (
+  <label className="block">
+    <span className="mb-1.5 block text-sm font-semibold text-neo-fg">{label}</span>
+    <span className="relative block">
+      <Icon className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neo-muted" size={16} aria-hidden="true" />
+      <input required className={FIELD_CLASS} {...input} />
+    </span>
+  </label>
+);
+
+/** The meeting link, shown after registering for a webinar that is open. */
+const MeetingLink = ({ webinar, access }: { webinar: Webinar; access: WebinarAccess | null }) =>
+  access ? (
+    <div className="space-y-3" role="status">
+      <p className="text-lg font-bold text-tone-ink max-md:text-base">You're in. Here is your link</p>
+      <NeumorphicButton href={access.meetingUrl} className="w-full">
+        {webinar.platform ? `Join on ${webinar.platform}` : "Join the webinar"}
+        <ArrowRight size={16} aria-hidden="true" />
+      </NeumorphicButton>
+      <div className="rounded-neo-btn px-4 py-3 text-sm neo-inset-sm">
+        <a
+          href={access.meetingUrl}
+          target="_blank"
+          rel="noopener"
+          className="break-all font-medium text-primary-dark underline underline-offset-2"
+        >
+          {access.meetingUrl}
+        </a>
+        {access.joinNote && <p className="mt-2 whitespace-pre-line text-neo-fg">{access.joinNote}</p>}
+      </div>
+    </div>
+  ) : (
+    <div role="status">
+      <p className="text-lg font-bold text-tone-ink max-md:text-base">You're registered</p>
+      <p className="mt-1 text-sm text-neo-muted md:text-base">
+        The host hasn't added the meeting link yet. We'll email it to you as soon as they do.
+      </p>
+    </div>
+  );
+
+/** What a visitor has done on a card so far. Kept by the card, so closing the panel loses nothing. */
+interface Visit {
+  email: string;
+  registered: boolean;
+  /** Set once they have joined an open webinar; null when it has no link yet. */
+  access?: WebinarAccess | null;
+}
+
+/** Before the webinar opens: email only. While it is open: name and email, in return for the meeting link. */
 const RegistrationForm = ({
   webinar,
-  onClose,
+  phase,
+  visit,
+  setVisit,
+  onPhase,
 }: {
   webinar: Webinar;
-  onClose: () => void;
+  phase: WebinarPhase;
+  visit: Visit;
+  setVisit: (patch: Partial<Visit>) => void;
+  onPhase: (phase: WebinarPhase) => void;
 }) => {
-  const [form, setForm] = useState<WebinarFormData>({
-    name: "",
-    email: "",
-    phone: "",
-  });
+  const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-  };
+  const isLive = phase === "live";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
     setError(null);
-
-    try {
-      /* 1. Save to Firestore — primary action */
-      await addDoc(collection(db, "webinarRegistrations"), {
-        name: form.name,
-        email: form.email,
-        phone: form.phone,
-        webinarId: webinar.id,
-        webinarTitle: webinar.title,
-        createdAt: serverTimestamp(),
-        emailStatus: "pending",
-      });
-
-      /* 2. Fire-and-forget email via API — failure is non-blocking */
-      fetch("/api/webinar-registration", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: form.name,
-          email: form.email,
-          phone: form.phone,
-          webinarId: webinar.id,
-          webinarTitle: webinar.title,
-        }),
-      }).catch((emailErr) => {
-        /* Email failure is intentionally non-fatal */
-        console.warn("Webinar registration email notification failed:", emailErr);
-      });
-
-      trackEvent("generate_lead", { form: "webinar_registration", webinar_id: webinar.id });
-      setSubmitted(true);
-    } catch (err) {
-      console.error("Webinar registration error:", err);
-      setError("Something went wrong. Please try again or email us directly.");
-    } finally {
-      setLoading(false);
+    const result = await registerForWebinar({ webinarId: webinar.id, email: visit.email.trim(), ...(isLive && { name: name.trim() }) });
+    setLoading(false);
+    if (result.ok === false) {
+      setError(result.error);
+      // The server's clock decides: it may have opened or ended the webinar already.
+      if (result.phase) onPhase(result.phase);
+      return;
     }
+    trackEvent("generate_lead", { form: "webinar_registration", webinar_id: webinar.id });
+    onPhase(result.phase);
+    setVisit(result.phase === "live" ? { registered: true, access: result.access } : { registered: true });
   };
 
-  if (submitted) {
+  if (isLive && visit.access !== undefined) return <MeetingLink webinar={webinar} access={visit.access} />;
+
+  if (!isLive && visit.registered)
     return (
-      <div className="flex flex-col items-center justify-center gap-4 py-8 text-center max-md:gap-2.5 max-md:py-3">
-        <div className="w-16 h-16 rounded-full neo-inset flex items-center justify-center max-md:w-12 max-md:h-12">
-          <CheckCircle className="text-neo-success" size={32} />
-        </div>
+      <div className="flex items-start gap-3" role="status">
+        <CheckCircle className="mt-0.5 shrink-0 text-neo-success" size={24} aria-hidden="true" />
         <div>
-          <h4 className="text-lg font-bold text-neo-fg mb-1">
-            You're Registered!<span className="md:hidden"> 🎉</span>
-          </h4>
-          <p className="text-neo-muted text-sm max-w-sm">
-            We've recorded your interest for{" "}
-            <strong className="text-neo-fg">{webinar.title}</strong>. We'll
-            reach out with joining details closer to the date.
+          <p className="text-lg font-bold text-tone-ink max-md:text-base">You're registered</p>
+          <p className="mt-1 text-sm text-neo-muted md:text-base">
+            We'll send a reminder and the meeting link to <strong className="break-all text-neo-fg">{visit.email.trim()}</strong>. The link also
+            appears here when the webinar opens.
           </p>
         </div>
-        <NeumorphicButton variant="ghost" size="sm" onClick={onClose}>
-          Close
-        </NeumorphicButton>
       </div>
     );
-  }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 max-md:space-y-3">
-      {/* Pre-filled webinar field */}
       <div>
-        <label className="block text-sm font-semibold text-neo-fg mb-1.5">
-          Webinar
-        </label>
-        <div className="w-full px-4 py-3 rounded-neo-btn neo-inset text-neo-fg font-medium text-sm">
-          {webinar.title}
-        </div>
+        <p className="text-lg font-bold text-tone-ink max-md:text-base">
+          {isLive ? "The webinar is open" : "Register for this webinar"}
+        </p>
+        <p className="mt-1 text-sm text-neo-muted md:text-base">
+          {isLive
+            ? "Enter your name and email to get the meeting link."
+            : "We'll email you a reminder, then the meeting link when it's time to join."}
+        </p>
       </div>
 
-      {/* Name */}
-      <div>
-        <label className="block text-sm font-semibold text-neo-fg mb-1.5">
-          Full Name <span className="text-primary-dark">*</span>
-        </label>
-        <div className="relative">
-          <User
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neo-muted"
-            size={16}
-          />
-          <input
-            type="text"
-            name="name"
-            required
-            placeholder="Your full name"
-            value={form.name}
-            onChange={handleChange}
-            className="
-              w-full pl-10 pr-4 py-3 rounded-neo-btn
-              neo-inset-sm
-              text-neo-fg placeholder:text-neo-placeholder
-              text-base focus:outline-none focus:shadow-neo-focus
-              transition-shadow duration-300
-            "
-          />
-        </div>
-      </div>
-
-      {/* Email */}
-      <div>
-        <label className="block text-sm font-semibold text-neo-fg mb-1.5">
-          Email Address <span className="text-primary-dark">*</span>
-        </label>
-        <div className="relative">
-          <Mail
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neo-muted"
-            size={16}
-          />
-          <input
-            type="email"
-            name="email"
-            required
-            placeholder="you@example.com"
-            value={form.email}
-            onChange={handleChange}
-            className="
-              w-full pl-10 pr-4 py-3 rounded-neo-btn
-              neo-inset-sm
-              text-neo-fg placeholder:text-neo-placeholder
-              text-base focus:outline-none focus:shadow-neo-focus
-              transition-shadow duration-300
-            "
-          />
-        </div>
-      </div>
-
-      {/* Phone */}
-      <div>
-        <label className="block text-sm font-semibold text-neo-fg mb-1.5">
-          Phone Number <span className="text-primary-dark">*</span>
-        </label>
-        <div className="relative">
-          <Phone
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neo-muted"
-            size={16}
-          />
-          <input
-            type="tel"
-            name="phone"
-            required
-            placeholder="+91 99999 99999"
-            value={form.phone}
-            onChange={handleChange}
-            className="
-              w-full pl-10 pr-4 py-3 rounded-neo-btn
-              neo-inset-sm
-              text-neo-fg placeholder:text-neo-placeholder
-              text-base focus:outline-none focus:shadow-neo-focus
-              transition-shadow duration-300
-            "
-          />
-        </div>
-      </div>
+      {isLive && (
+        <FormField
+          label="Full name"
+          icon={User}
+          type="text"
+          name="name"
+          autoComplete="name"
+          minLength={2}
+          maxLength={120}
+          placeholder="Your full name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+      )}
+      <FormField
+        label="Email address"
+        icon={Mail}
+        type="email"
+        name="email"
+        autoComplete="email"
+        maxLength={160}
+        placeholder="you@example.com"
+        value={visit.email}
+        onChange={(e) => setVisit({ email: e.target.value })}
+      />
 
       {error && (
-        <p className="text-sm text-red-500 neo-inset-sm rounded-neo-btn px-4 py-2">
+        <p role="alert" className="rounded-neo-btn px-4 py-2 text-sm text-red-700 neo-inset-sm">
           {error}
         </p>
       )}
 
-      {/* Action row */}
-      <div className="flex flex-col sm:flex-row gap-3 pt-2">
-        {/* Primary register CTA */}
-        <NeumorphicButton
-          type="submit"
-          size="md"
-          disabled={loading}
-          className="flex-1"
-        >
-          {loading ? (
-            "Registering…"
-          ) : (
-            <>
-              Register My Interest
-              <ArrowRight size={16} />
-            </>
-          )}
-        </NeumorphicButton>
-
-        {/* Pay & Register — visually distinct, non-functional, outlined style */}
-        <div className="flex-1">
-          <button
-            type="button"
-            disabled
-            className="
-              w-full h-11 px-6 rounded-neo-btn
-              neo-surface border-2 border-dashed
-              border-neo-accent/40
-              text-primary-dark font-semibold text-sm
-              flex items-center justify-center gap-2
-              opacity-70 cursor-not-allowed
-              transition-all duration-300
-            "
-            style={{
-              borderColor: "rgba(156,55,252,0.35)",
-            }}
-          >
-            <CreditCard size={16} />
-            Pay &amp; Register
-          </button>
-          <p className={cn("mt-2 text-center text-xs text-neo-muted md:text-[0.8125rem]", !IS_TOUCH && "max-md:hidden")}>
-            Payment coming soon — register your interest now
-          </p>
-        </div>
-      </div>
+      <NeumorphicButton type="submit" disabled={loading} className="w-full">
+        {loading ? "Registering…" : isLive ? "Get the meeting link" : "Register"}
+        {!loading && <ArrowRight size={16} aria-hidden="true" />}
+      </NeumorphicButton>
     </form>
   );
 };
@@ -317,12 +235,16 @@ const RegistrationForm = ({
 /** Expanded detail panel that slides open below a card */
 const WebinarDetailPanel = ({
   webinar,
+  phase,
+  form,
   onClose,
 }: {
   webinar: Webinar;
+  phase: WebinarPhase;
+  form: React.ReactNode;
   onClose: () => void;
 }) => {
-  const isCompleted = webinar.status === "completed";
+  const isCompleted = phase === "completed";
 
   // Desktop: beside the text for a past webinar, under it when the registration form takes that column.
   const meta = (
@@ -361,7 +283,7 @@ const WebinarDetailPanel = ({
         ...(webinar.prerequisites
           ? [{ label: "Prerequisites", value: webinar.prerequisites, tone: "text-neo-fg" }]
           : []),
-      ].map(({ label, value, tone }) => (
+      ].filter(({ value }) => value).map(({ label, value, tone }) => (
         <div key={label} className="flex items-baseline justify-between gap-4 py-2">
           <p className="shrink-0 text-sm text-neo-muted md:text-[0.9375rem]">{label}</p>
           <p className={cn("text-right text-sm font-medium md:text-[0.9375rem]", tone)}>{value}</p>
@@ -378,10 +300,10 @@ const WebinarDetailPanel = ({
       transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
       className="overflow-hidden md:col-span-full"
     >
-      <div className="neo-inset max-md:mt-2.5 max-md:space-y-3.5 max-md:rounded-3xl max-md:p-4 md:grid md:gap-x-12 md:gap-y-6 md:rounded-xl md:p-8 lg:grid-cols-2">
+      <div className="neo-inset max-md:mt-2.5 max-md:flex max-md:flex-col max-md:gap-3.5 max-md:rounded-3xl max-md:p-4 md:grid md:gap-x-12 md:gap-y-6 md:rounded-xl md:p-8 lg:grid-cols-2">
         <div className="max-md:space-y-3.5">
         {/* Speaker section */}
-        <div className="flex items-start gap-4 max-md:gap-3">
+        <div className="flex items-center gap-4 max-md:gap-3">
           <SpeakerAvatar speaker={webinar.speaker} />
           <div className="flex-1 min-w-0">
             <h4 className="font-bold text-tone-who text-lg leading-tight max-md:text-base">
@@ -392,21 +314,24 @@ const WebinarDetailPanel = ({
             </p>
           </div>
         </div>
-        <p className="max-md:!mt-2.5 text-sm leading-normal text-neo-muted md:mt-3 md:text-base md:leading-relaxed">{webinar.speaker.bio}</p>
+        {webinar.speaker.bio && (
+          <p className="max-md:!mt-2.5 text-sm leading-normal text-neo-muted md:mt-3 md:text-base md:leading-relaxed">{webinar.speaker.bio}</p>
+        )}
 
         {/* Full description */}
         <div className="md:mt-6">
           <p className="mb-1 text-sm font-semibold text-tone-ink md:text-lg">
             About This Webinar
           </p>
-          <p className="text-sm leading-normal text-neo-muted md:text-base md:leading-relaxed">
+          <p className="whitespace-pre-line text-sm leading-normal text-neo-muted md:text-base md:leading-relaxed">
             {webinar.description}
           </p>
         </div>
         {!isCompleted && meta}
         </div>
 
-        <div className="space-y-3.5 md:space-y-6">
+        {/* Phones: joining comes before the details once the webinar is open. */}
+        <div className={cn("space-y-3.5 md:space-y-6", phase === "live" && "max-md:order-first")}>
         {isCompleted && meta}
 
         {/* Registration / Completed state */}
@@ -423,12 +348,12 @@ const WebinarDetailPanel = ({
             </div>
           </div>
         ) : (
-          <RegistrationForm webinar={webinar} onClose={onClose} />
+          form
         )}
         </div>
 
         {/* Close */}
-        <div className="flex justify-center max-md:!mt-1.5 md:hidden">
+        <div className="flex justify-center max-md:-mt-2 md:hidden">
           <NeumorphicButton variant="ghost" size="sm" onClick={onClose}>
             <ChevronDown size={16} />
             Collapse
@@ -442,16 +367,21 @@ const WebinarDetailPanel = ({
 /** Individual webinar card */
 const WebinarCard = ({
   webinar,
-  index,
+  phase,
   isSelected,
   onSelect,
+  onPhase,
 }: {
   webinar: Webinar;
-  index: number;
+  phase: WebinarPhase;
   isSelected: boolean;
   onSelect: () => void;
+  onPhase: (phase: WebinarPhase) => void;
 }) => {
-  const isCompleted = webinar.status === "completed";
+  const isCompleted = phase === "completed";
+  const status = statusOf(webinar, phase);
+  const [visit, setVisit] = useState<Visit>({ email: "", registered: false });
+  const callToAction = phase === "live" ? "Join now" : "Learn More & Register";
 
   return (
     <div className="md:contents">
@@ -492,8 +422,12 @@ const WebinarCard = ({
               )}
             </p>
             {!isCompleted && (
-              <p className="mt-1 text-[0.8125rem] font-semibold text-primary-dark">
-                {webinar.status === "registration_open" ? statusConfig.registration_open.label : "Learn More & Register"}
+              <p className={cn("mt-1 text-[0.8125rem] font-semibold", phase === "live" ? status.textClass : "text-primary-dark")}>
+                {phase === "live"
+                  ? `${status.label} · ${callToAction}`
+                  : webinar.status === "registration_open"
+                    ? status.label
+                    : callToAction}
               </p>
             )}
           </div>
@@ -506,7 +440,7 @@ const WebinarCard = ({
 
         <div className="flex h-full flex-col p-6 max-md:hidden">
           <p className="flex justify-between gap-3 text-sm font-medium text-tone-when">
-            <span className={cn(statusConfig[webinar.status].textClass, "font-semibold")}>{statusConfig[webinar.status].label}</span>
+            <span className={cn(status.textClass, "font-semibold")}>{status.label}</span>
             {webinar.platform}
           </p>
           <h3 className={cn("mt-2 text-xl font-bold leading-snug", isCompleted ? "text-neo-muted" : "text-tone-ink")}>
@@ -523,7 +457,7 @@ const WebinarCard = ({
           <p className="mb-4 mt-3 line-clamp-3 text-[0.9375rem] leading-relaxed text-neo-muted">{webinar.description}</p>
 
           <p className={cn("mt-auto flex items-center gap-1.5 text-[0.9375rem] font-semibold", isCompleted ? "text-neo-muted" : "text-primary-dark")}>
-            {isSelected ? "Hide Details" : isCompleted ? "View Details" : "Learn More & Register"}
+            {isSelected ? "Hide Details" : isCompleted ? "View Details" : callToAction}
             <ChevronDown
               size={16}
               aria-hidden="true"
@@ -538,7 +472,17 @@ const WebinarCard = ({
         {isSelected && (
           <WebinarDetailPanel
             webinar={webinar}
+            phase={phase}
             onClose={onSelect}
+            form={
+              <RegistrationForm
+                webinar={webinar}
+                phase={phase}
+                visit={visit}
+                setVisit={(patch) => setVisit((v) => ({ ...v, ...patch }))}
+                onPhase={onPhase}
+              />
+            }
           />
         )}
       </AnimatePresence>
@@ -552,10 +496,11 @@ type TabKey = "upcoming" | "past";
 
 const Webinars = () => {
   const [activeTab, setActiveTab] = useState<TabKey>("upcoming");
-  const [selectedWebinarId, setSelectedWebinarId] = useState<string | null>(null);
+  // Emails link to /webinars?webinar=<id>, which opens that card.
+  const [params] = useSearchParams();
+  const [selectedWebinarId, setSelectedWebinarId] = useState<string | null>(params.get("webinar"));
 
-  // Published webinars from Firestore (falls back to the built-in samples). A webinar whose
-  // date has passed is shown as completed, so registration never stays open for a past event.
+  // Published webinars (falls back to the built-in samples).
   const [loaded, setLoaded] = useState<Webinar[] | null>(null);
   useEffect(() => {
     let cancelled = false;
@@ -564,12 +509,33 @@ const Webinars = () => {
       cancelled = true;
     };
   }, []);
-  const webinars = (loaded ?? []).map((w) => ({ ...w, status: effectiveStatus(w) }));
 
-  const upcomingWebinars = webinars.filter(
-    (w) => w.status === "upcoming" || w.status === "registration_open"
+  // Phases follow the clock, so an open page switches to the join form by itself.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 10_000);
+    return () => clearInterval(timer);
+  }, []);
+  // Set only while the server disagrees with this device's clock. "Upcoming" is re-checked after a
+  // while, because it is the one answer that changes by itself.
+  const [serverPhase, setServerPhase] = useState<Record<string, { phase: WebinarPhase; until: number }>>({});
+  const notePhase = (w: Webinar, phase: WebinarPhase) => {
+    const t = Date.now();
+    const until = phase === webinarPhase(w, t) ? 0 : phase === "upcoming" ? t + 60_000 : Infinity;
+    setServerPhase((p) => ({ ...p, [w.id]: { phase, until } }));
+  };
+  const phases = new Map(
+    (loaded ?? []).map((w) => {
+      const byClock = webinarPhase(w, now);
+      const server = serverPhase[w.id];
+      return [w.id, server && now < server.until ? server.phase : byClock];
+    }),
   );
-  const pastWebinars = webinars.filter((w) => w.status === "completed");
+
+  const pastWebinars = (loaded ?? []).filter((w) => phases.get(w.id) === "completed");
+  const upcomingWebinars = (loaded ?? [])
+    .filter((w) => phases.get(w.id) !== "completed")
+    .sort((a, b) => Number(phases.get(b.id) === "live") - Number(phases.get(a.id) === "live"));
 
   const displayedWebinars =
     activeTab === "upcoming" ? upcomingWebinars : pastWebinars;
@@ -703,16 +669,17 @@ const Webinars = () => {
                       ${activeTab === "past" ? "md:opacity-80" : ""}
                     `}
                   >
-                    {displayedWebinars.map((webinar, i) => (
+                    {displayedWebinars.map((webinar) => (
                       <div
                         key={webinar.id}
                         className="w-full md:contents"
                       >
                         <WebinarCard
                           webinar={webinar}
-                          index={i}
+                          phase={phases.get(webinar.id)!}
                           isSelected={selectedWebinarId === webinar.id}
                           onSelect={() => handleCardSelect(webinar.id)}
+                          onPhase={(phase) => notePhase(webinar, phase)}
                         />
                       </div>
                     ))}

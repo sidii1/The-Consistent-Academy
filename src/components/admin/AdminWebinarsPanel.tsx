@@ -1,61 +1,217 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Download, Eye, EyeOff, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
-import { uploadToCloudinary } from "@/lib/utils";
+import { Download, Link2Off, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { NeumorphicButton } from "@/components/ui/neumorphic-button";
+import { cn, uploadToCloudinary } from "@/lib/utils";
 import {
   deleteWebinar,
+  finishEmailSync,
   importSampleWebinars,
   listAllWebinars,
   saveWebinar,
-  slugify,
-  type Webinar,
+  setWebinarPublished,
 } from "@/lib/webinars";
+import {
+  DEFAULT_JOIN_OPENS_MINUTES,
+  DEFAULT_REMINDER_MINUTES,
+  TIMEZONES,
+  deriveSchedule,
+  joinOpensAt,
+  reminderAt,
+  webinarPhase,
+  type AdminWebinar,
+  type WebinarPhase,
+} from "@/shared/webinar";
 
-const empty = (): Webinar => ({
+const empty = (): AdminWebinar => ({
   id: "",
   title: "",
   description: "",
   topic: "",
   speaker: { name: "", designation: "", bio: "", photo: "" },
   date: "",
-  dateISO: "",
   time: "",
   timezone: "IST",
   duration: "",
-  platform: "Zoom",
+  platform: "Google Meet",
   audience: "",
   prerequisites: "",
-  status: "upcoming",
-  published: false,
+  status: "registration_open",
+  published: true,
   isSample: false,
   order: 100,
+  dateISO: "",
+  startTime: "",
+  endTime: "",
+  tz: "Asia/Kolkata",
+  joinOpensMinutes: DEFAULT_JOIN_OPENS_MINUTES,
+  reminderMinutes: DEFAULT_REMINDER_MINUTES,
+  meetingUrl: "",
+  joinNote: "",
 });
 
-const inputCls = "w-full px-3 py-2 rounded-lg border border-border bg-background text-sm";
+const JOIN_OPTIONS = [
+  { value: 0, label: "At the start time" },
+  { value: 5, label: "5 minutes before" },
+  { value: 10, label: "10 minutes before" },
+  { value: 15, label: "15 minutes before" },
+  { value: 30, label: "30 minutes before" },
+  { value: 60, label: "1 hour before" },
+];
 
-const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
-  <label className="block text-sm">
-    <span className="block text-muted-foreground mb-1">{label}</span>
+const REMINDER_OPTIONS = [
+  { value: 60, label: "1 hour before" },
+  { value: 3 * 60, label: "3 hours before" },
+  { value: 24 * 60, label: "1 day before" },
+  { value: 2 * 24 * 60, label: "2 days before" },
+  { value: 7 * 24 * 60, label: "1 week before" },
+];
+
+const PHASE: Record<WebinarPhase, { label: string; className: string }> = {
+  upcoming: { label: "Upcoming", className: "text-neo-success-deep" },
+  live: { label: "Live now", className: "text-red-700" },
+  completed: { label: "Completed", className: "text-neo-muted" },
+};
+
+const inputCls =
+  "w-full min-h-11 px-4 py-2.5 rounded-neo-btn bg-neo-base neo-inset-sm text-base text-neo-fg md:text-[0.9375rem] placeholder:text-neo-placeholder outline-none focus-visible:shadow-neo-focus transition-shadow duration-200";
+
+const iconButtonCls =
+  "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full neo-surface-sm text-neo-muted hover:text-neo-fg active:shadow-neo-inset-sm outline-none focus-visible:shadow-neo-focus transition-[color,box-shadow] duration-200 disabled:opacity-50";
+
+const message = (err: unknown, fallback: string) => (err instanceof Error && err.message ? err.message : fallback);
+
+/** The platform a meeting link belongs to, when the host is a known one. */
+const platformOf = (url: string): string | null => {
+  try {
+    const host = new URL(url.trim()).hostname;
+    if (host === "meet.google.com") return "Google Meet";
+    if (host === "zoom.us" || host.endsWith(".zoom.us")) return "Zoom";
+  } catch {
+    /* not a full URL yet */
+  }
+  return null;
+};
+
+const failedText = (n: number) => `Emails for ${n} ${n === 1 ? "registrant" : "registrants"} could not be updated.`;
+
+const Field = ({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) => (
+  <label className="block min-w-0">
+    <span className="mb-1.5 block text-sm font-semibold text-neo-fg">
+      {label}
+      {required && <span className="text-primary-dark"> *</span>}
+    </span>
     {children}
   </label>
 );
 
+const Group = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  <section className="space-y-4">
+    <h3 className="text-lg font-semibold text-tone-ink">{title}</h3>
+    {children}
+  </section>
+);
+
+/** Inset track with a raised knob. */
+const Switch = ({
+  checked,
+  onChange,
+  label,
+  disabled,
+}: {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  label: string;
+  disabled?: boolean;
+}) => (
+  <button
+    type="button"
+    role="switch"
+    aria-checked={checked}
+    aria-label={label}
+    disabled={disabled}
+    onClick={() => onChange(!checked)}
+    className="inline-flex min-h-11 items-center gap-2.5 rounded-neo-btn text-sm font-medium text-neo-fg outline-none focus-visible:shadow-neo-focus disabled:opacity-50"
+  >
+    <span aria-hidden="true" className="relative block h-7 w-12 shrink-0 rounded-full neo-inset-sm">
+      <span
+        className={cn(
+          "absolute left-1 top-1 h-5 w-5 rounded-full shadow-neo-flat-xs transition-[transform,background-color] duration-200 motion-reduce:transition-none",
+          checked ? "translate-x-5 bg-primary" : "bg-neo-base",
+        )}
+      />
+    </span>
+    {checked ? "Published" : "Hidden"}
+  </button>
+);
+
+/** What visitors and registrants will get, and when, for the values in the form. */
+const ScheduleSummary = ({ webinar }: { webinar: AdminWebinar }) => {
+  if (!webinar.dateISO || !webinar.startTime || !webinar.endTime) return null;
+  const result = deriveSchedule(webinar);
+  if (result.ok === false) {
+    return (
+      <p role="alert" className="rounded-neo-btn px-4 py-3 text-sm font-medium text-red-700 neo-inset-sm">
+        {result.error}
+      </p>
+    );
+  }
+
+  const { schedule } = result;
+  const timing = { ...webinar, startsAt: schedule.startsAt };
+  const at = (ms: number) =>
+    `${new Date(ms).toLocaleString("en-IN", {
+      timeZone: webinar.tz,
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      hour: "numeric",
+      minute: "2-digit",
+    })} ${schedule.timezone}`;
+  const opens = at(joinOpensAt(timing));
+  const over = Date.now() >= Date.parse(schedule.endsAt);
+
+  return (
+    <p className="rounded-neo-btn px-4 py-3 text-sm leading-relaxed text-neo-muted neo-inset-sm" aria-live="polite">
+      <span className="font-semibold text-tone-when">
+        {schedule.date}, {schedule.time} {schedule.timezone} ({schedule.duration}).
+      </span>{" "}
+      {over ? (
+        "This time has passed, so the webinar is listed under Past and no emails go out."
+      ) : (
+        <>
+          {reminderAt(timing) > Date.now()
+            ? `The reminder email goes out ${at(reminderAt(timing))}. `
+            : "The reminder time has already passed, so no reminder goes out. "}
+          {webinar.meetingUrl.trim()
+            ? `The link is shown on the page and emailed ${opens}.`
+            : `No meeting link yet: visitors can register, and the link goes out as soon as you add it, but not before ${opens}.`}
+        </>
+      )}
+    </p>
+  );
+};
+
 /** Admin > Webinars: create, edit, publish/unpublish and delete the webinars shown on /webinars. */
 export const AdminWebinarsPanel = () => {
-  const [items, setItems] = useState<Webinar[]>([]);
+  const [items, setItems] = useState<AdminWebinar[]>([]);
   const [loading, setLoading] = useState(true);
-  const [editing, setEditing] = useState<Webinar | null>(null);
-  const [isNew, setIsNew] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const [editing, setEditing] = useState<AdminWebinar | null>(null);
+  const [saveStep, setSaveStep] = useState<"saving" | "emails" | null>(null);
   const [uploading, setUploading] = useState(false);
+  /** Id of the list row an action is running on, or "import". */
+  const [busy, setBusy] = useState<string | null>(null);
+  // Blocks a second action before the disabled state has rendered.
+  const running = useRef(false);
+  const platformsId = useId();
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
       setItems(await listAllWebinars());
-    } catch (e) {
-      console.error(e);
-      toast.error("Could not load webinars (check Firestore rules for the webinars collection).");
+    } catch (err) {
+      console.error(err);
+      toast.error(message(err, "Could not load webinars."));
     } finally {
       setLoading(false);
     }
@@ -65,78 +221,97 @@ export const AdminWebinarsPanel = () => {
     load();
   }, [load]);
 
-  const startNew = () => {
-    setEditing(empty());
-    setIsNew(true);
-  };
-
-  const startEdit = (w: Webinar) => {
-    setEditing({ ...empty(), ...w, speaker: { ...empty().speaker, ...w.speaker } });
-    setIsNew(false);
-  };
-
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editing) return;
-    const w = { ...editing, id: isNew ? slugify(editing.title) || `webinar-${Date.now()}` : editing.id };
-    if (isNew && items.some((i) => i.id === w.id)) w.id = `${w.id}-${Date.now().toString(36)}`;
-    // Keep the human-readable date in step with the picker when only the ISO date was set.
-    if (w.dateISO && !w.date) {
-      w.date = new Date(`${w.dateISO}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+    if (!editing || running.current) return;
+    const check = deriveSchedule(editing);
+    if (check.ok === false) {
+      toast.error(check.error);
+      return;
     }
-    setSaving(true);
+    running.current = true;
+    setSaveStep("saving");
     try {
-      await saveWebinar(w);
-      toast.success("Webinar saved");
-      setEditing(null);
+      const { id, sync } = await saveWebinar(editing);
+      // From here on it exists: saving again must update it, not create a second one.
+      setEditing({ ...editing, id });
+      setSaveStep("emails");
+      const failed = await finishEmailSync(id, sync);
+      if (failed) {
+        toast.warning(`Webinar saved. ${failedText(failed)} Press save again to retry.`);
+      } else {
+        toast.success("Webinar saved");
+        setEditing(null);
+      }
       await load();
     } catch (err) {
       console.error(err);
-      toast.error("Save failed. Are you signed in as an admin?");
+      toast.error(message(err, "Save failed."));
     } finally {
-      setSaving(false);
+      running.current = false;
+      setSaveStep(null);
     }
   };
 
-  const togglePublish = async (w: Webinar) => {
+  /** Runs one list action at a time, then reloads the list. */
+  const run = async (key: string, action: () => Promise<void>, fallback: string) => {
+    if (running.current) return;
+    running.current = true;
+    setBusy(key);
     try {
-      await saveWebinar({ ...w, published: !w.published });
-      await load();
+      await action();
     } catch (err) {
       console.error(err);
-      toast.error("Update failed");
+      toast.error(message(err, fallback));
+    } finally {
+      await load();
+      running.current = false;
+      setBusy(null);
     }
   };
 
-  const remove = async (w: Webinar) => {
-    if (!window.confirm(`Delete "${w.title}"? This cannot be undone.`)) return;
-    try {
-      await deleteWebinar(w.id);
-      toast.success("Deleted");
-      await load();
-    } catch (err) {
-      console.error(err);
-      toast.error("Delete failed");
-    }
+  const togglePublish = (w: AdminWebinar, published: boolean) =>
+    run(
+      w.id,
+      async () => {
+        const { sync } = await setWebinarPublished(w.id, published);
+        const failed = await finishEmailSync(w.id, sync);
+        if (failed) toast.warning(`${failedText(failed)} Open the webinar and save it to retry.`);
+        else toast.success(published ? "Published" : "Hidden from the website");
+      },
+      "Update failed.",
+    );
+
+  const remove = (w: AdminWebinar) => {
+    const n = w.registrations ?? 0;
+    const registrations = n === 1 ? "its 1 registration" : n ? `its ${n} registrations` : "any registrations";
+    if (!window.confirm(`Delete "${w.title}"? This also deletes ${registrations} and cancels the scheduled emails. It cannot be undone.`)) return;
+    run(
+      w.id,
+      async () => {
+        await deleteWebinar(w.id);
+        toast.success("Deleted");
+      },
+      "Delete failed.",
+    );
   };
 
-  const importSamples = async () => {
-    try {
-      const n = await importSampleWebinars(new Set(items.map((i) => i.id)));
-      toast.success(n ? `Imported ${n} sample webinar(s). Edit or delete them as needed.` : "Samples are already imported.");
-      await load();
-    } catch (err) {
-      console.error(err);
-      toast.error("Import failed");
-    }
-  };
+  const importSamples = () =>
+    run(
+      "import",
+      async () => {
+        const n = await importSampleWebinars(new Set(items.map((i) => i.id)));
+        toast.success(n ? `Imported ${n} sample ${n === 1 ? "webinar" : "webinars"}. Edit or delete them as needed.` : "Samples are already imported.");
+      },
+      "Import failed.",
+    );
 
   const onPhoto = async (file?: File) => {
-    if (!file || !editing) return;
+    if (!file) return;
     setUploading(true);
     try {
-      const url = await uploadToCloudinary(file, "tca_blogs");
-      setEditing({ ...editing, speaker: { ...editing.speaker, photo: url } });
+      const photo = await uploadToCloudinary(file, "tca_blogs");
+      setEditing((prev) => prev && { ...prev, speaker: { ...prev.speaker, photo } });
     } catch (err) {
       console.error(err);
       toast.error("Photo upload failed");
@@ -146,66 +321,175 @@ export const AdminWebinarsPanel = () => {
   };
 
   if (editing) {
-    const set = (patch: Partial<Webinar>) => setEditing({ ...editing, ...patch });
-    const setSpeaker = (patch: Partial<Webinar["speaker"]>) => setEditing({ ...editing, speaker: { ...editing.speaker, ...patch } });
-    return (
-      <form onSubmit={save} className="space-y-4">
-        <h2 className="text-xl font-semibold">{isNew ? "New webinar" : "Edit webinar"}</h2>
-        <div className="grid sm:grid-cols-2 gap-4">
-          <Field label="Title *"><input required className={inputCls} value={editing.title} onChange={(e) => set({ title: e.target.value })} /></Field>
-          <Field label="Topic"><input className={inputCls} value={editing.topic} onChange={(e) => set({ topic: e.target.value })} /></Field>
-        </div>
-        <Field label="Description *"><textarea required rows={4} className={inputCls} value={editing.description} onChange={(e) => set({ description: e.target.value })} /></Field>
-        <div className="grid sm:grid-cols-3 gap-4">
-          <Field label="Date *"><input required type="date" className={inputCls} value={editing.dateISO ?? ""} onChange={(e) => set({ dateISO: e.target.value, date: e.target.value ? new Date(`${e.target.value}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : "" })} /></Field>
-          <Field label="Time (e.g. 6:00 PM – 7:30 PM)"><input className={inputCls} value={editing.time} onChange={(e) => set({ time: e.target.value })} /></Field>
-          <Field label="Duration (e.g. 90 minutes)"><input className={inputCls} value={editing.duration} onChange={(e) => set({ duration: e.target.value })} /></Field>
-          <Field label="Timezone"><input className={inputCls} value={editing.timezone} onChange={(e) => set({ timezone: e.target.value })} /></Field>
-          <Field label="Platform"><input className={inputCls} value={editing.platform} onChange={(e) => set({ platform: e.target.value })} /></Field>
-          <Field label="Status">
-            <select className={inputCls} value={editing.status} onChange={(e) => set({ status: e.target.value as Webinar["status"] })}>
-              <option value="upcoming">Upcoming</option>
-              <option value="registration_open">Registration open</option>
-              <option value="completed">Completed</option>
-            </select>
-          </Field>
-        </div>
-        <div className="grid sm:grid-cols-2 gap-4">
-          <Field label="Audience"><input className={inputCls} value={editing.audience} onChange={(e) => set({ audience: e.target.value })} /></Field>
-          <Field label="Prerequisites"><input className={inputCls} value={editing.prerequisites ?? ""} onChange={(e) => set({ prerequisites: e.target.value })} /></Field>
-        </div>
+    const set = (patch: Partial<AdminWebinar>) => setEditing((prev) => prev && { ...prev, ...patch });
+    const setSpeaker = (patch: Partial<AdminWebinar["speaker"]>) =>
+      setEditing((prev) => prev && { ...prev, speaker: { ...prev.speaker, ...patch } });
+    const saving = saveStep !== null;
 
-        <fieldset className="border border-border rounded-xl p-4 space-y-4">
-          <legend className="px-2 text-sm font-semibold">Speaker</legend>
-          <div className="grid sm:grid-cols-2 gap-4">
-            <Field label="Name *"><input required className={inputCls} value={editing.speaker.name} onChange={(e) => setSpeaker({ name: e.target.value })} /></Field>
-            <Field label="Designation"><input className={inputCls} value={editing.speaker.designation} onChange={(e) => setSpeaker({ designation: e.target.value })} /></Field>
-          </div>
-          <Field label="Bio"><textarea rows={3} className={inputCls} value={editing.speaker.bio} onChange={(e) => setSpeaker({ bio: e.target.value })} /></Field>
-          <div className="flex items-center gap-4">
-            {editing.speaker.photo && <img src={editing.speaker.photo} alt="" className="w-14 h-14 rounded-full object-cover" />}
-            <Field label={uploading ? "Uploading…" : "Photo"}>
-              <input type="file" accept="image/*" disabled={uploading} onChange={(e) => onPhoto(e.target.files?.[0])} />
+    return (
+      <form onSubmit={save} className="space-y-8">
+        <h2 className="text-xl font-semibold text-tone-ink">{editing.id ? "Edit webinar" : "New webinar"}</h2>
+
+        <Group title="Details">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Title" required>
+              <input required maxLength={160} className={inputCls} value={editing.title} onChange={(e) => set({ title: e.target.value })} />
+            </Field>
+            <Field label="Topic">
+              <input className={inputCls} value={editing.topic} onChange={(e) => set({ topic: e.target.value })} />
             </Field>
           </div>
-        </fieldset>
+          <Field label="Description" required>
+            <textarea required rows={4} className={inputCls} value={editing.description} onChange={(e) => set({ description: e.target.value })} />
+          </Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Audience">
+              <input className={inputCls} placeholder="Who it is for" value={editing.audience} onChange={(e) => set({ audience: e.target.value })} />
+            </Field>
+            <Field label="Prerequisites">
+              <input className={inputCls} value={editing.prerequisites ?? ""} onChange={(e) => set({ prerequisites: e.target.value })} />
+            </Field>
+          </div>
+        </Group>
 
-        <div className="flex flex-wrap items-center gap-6">
-          <label className="inline-flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={!!editing.published} onChange={(e) => set({ published: e.target.checked })} />
-            Published (visible on the website)
-          </label>
-          <label className="inline-flex items-center gap-2 text-sm">
-            Order
-            <input type="number" className={`${inputCls} !w-20`} value={editing.order ?? 100} onChange={(e) => set({ order: Number(e.target.value) })} />
-          </label>
-        </div>
+        <Group title="Schedule">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Field label="Date" required>
+              <input required type="date" className={inputCls} value={editing.dateISO ?? ""} onChange={(e) => set({ dateISO: e.target.value })} />
+            </Field>
+            <Field label="Starts" required>
+              <input required type="time" className={inputCls} value={editing.startTime ?? ""} onChange={(e) => set({ startTime: e.target.value })} />
+            </Field>
+            <Field label="Ends" required>
+              <input required type="time" className={inputCls} value={editing.endTime ?? ""} onChange={(e) => set({ endTime: e.target.value })} />
+            </Field>
+            <Field label="Time zone">
+              <select className={inputCls} value={editing.tz} onChange={(e) => set({ tz: e.target.value })}>
+                {TIMEZONES.map((z) => (
+                  <option key={z.id} value={z.id}>{z.name}</option>
+                ))}
+              </select>
+            </Field>
+          </div>
+        </Group>
 
-        <div className="flex gap-3">
-          <button type="submit" disabled={saving || uploading} className="px-5 py-2 rounded-lg bg-primary text-primary-foreground font-medium disabled:opacity-50">
-            {saving ? "Saving…" : "Save webinar"}
-          </button>
-          <button type="button" onClick={() => setEditing(null)} className="px-5 py-2 rounded-lg border border-border">Cancel</button>
+        <Group title="Meeting link and emails">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Google Meet or Zoom link">
+              <input
+                type="url"
+                inputMode="url"
+                className={inputCls}
+                placeholder="https://meet.google.com/…"
+                value={editing.meetingUrl}
+                onChange={(e) => {
+                  const platform = platformOf(e.target.value);
+                  set({ meetingUrl: e.target.value, ...(platform && { platform }) });
+                }}
+              />
+            </Field>
+            <Field label="Platform">
+              <input className={inputCls} list={platformsId} value={editing.platform} onChange={(e) => set({ platform: e.target.value })} />
+              <datalist id={platformsId}>
+                <option value="Google Meet" />
+                <option value="Zoom" />
+              </datalist>
+            </Field>
+          </div>
+          <Field label="Joining notes">
+            <input
+              className={inputCls}
+              placeholder="Meeting ID, passcode or anything else needed to join"
+              value={editing.joinNote}
+              onChange={(e) => set({ joinNote: e.target.value })}
+            />
+          </Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Show and email the link">
+              <select className={inputCls} value={editing.joinOpensMinutes} onChange={(e) => set({ joinOpensMinutes: Number(e.target.value) })}>
+                {JOIN_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Reminder email">
+              <select className={inputCls} value={editing.reminderMinutes} onChange={(e) => set({ reminderMinutes: Number(e.target.value) })}>
+                {REMINDER_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
+              </select>
+            </Field>
+          </div>
+          <ScheduleSummary webinar={editing} />
+        </Group>
+
+        <Group title="Speaker">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Name" required>
+              <input required className={inputCls} value={editing.speaker.name} onChange={(e) => setSpeaker({ name: e.target.value })} />
+            </Field>
+            <Field label="Designation">
+              <input className={inputCls} value={editing.speaker.designation} onChange={(e) => setSpeaker({ designation: e.target.value })} />
+            </Field>
+          </div>
+          <Field label="Bio">
+            <textarea rows={3} className={inputCls} value={editing.speaker.bio} onChange={(e) => setSpeaker({ bio: e.target.value })} />
+          </Field>
+          <div className="flex flex-wrap items-center gap-4">
+            {editing.speaker.photo && (
+              <span className="h-16 w-16 shrink-0 rounded-full p-1 neo-surface-sm">
+                <img src={editing.speaker.photo} alt="Speaker" className="h-full w-full rounded-full object-cover" />
+              </span>
+            )}
+            <label
+              className={cn(
+                "inline-flex min-h-11 cursor-pointer items-center rounded-neo-btn px-5 text-sm font-semibold text-[#42106F] neo-surface-sm focus-within:shadow-neo-focus",
+                uploading && "cursor-wait opacity-50",
+              )}
+            >
+              {uploading ? "Uploading…" : editing.speaker.photo ? "Change photo" : "Upload photo"}
+              <input
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                disabled={uploading}
+                onChange={(e) => {
+                  onPhoto(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+            {editing.speaker.photo && !uploading && (
+              <NeumorphicButton variant="ghost" size="sm" onClick={() => setSpeaker({ photo: "" })}>
+                Remove photo
+              </NeumorphicButton>
+            )}
+          </div>
+        </Group>
+
+        <Group title="Visibility">
+          <div className="grid items-end gap-4 sm:grid-cols-3">
+            <Switch checked={!!editing.published} onChange={(published) => set({ published })} label="Published on the website" />
+            <Field label="Status">
+              <select className={inputCls} value={editing.status} onChange={(e) => set({ status: e.target.value as AdminWebinar["status"] })}>
+                <option value="registration_open">Registration open</option>
+                <option value="upcoming">Upcoming</option>
+                <option value="completed">Completed (closes registration)</option>
+              </select>
+            </Field>
+            <Field label="Order (lower comes first)">
+              <input type="number" className={inputCls} value={editing.order ?? 100} onChange={(e) => set({ order: Number(e.target.value) })} />
+            </Field>
+          </div>
+        </Group>
+
+        <div className="flex flex-wrap gap-3">
+          <NeumorphicButton type="submit" disabled={saving || uploading}>
+            {saveStep === "saving" ? "Saving…" : saveStep === "emails" ? "Updating emails…" : "Save webinar"}
+          </NeumorphicButton>
+          <NeumorphicButton variant="secondary" disabled={saving} onClick={() => setEditing(null)}>
+            Cancel
+          </NeumorphicButton>
         </div>
       </form>
     );
@@ -213,62 +497,89 @@ export const AdminWebinarsPanel = () => {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <h2 className="text-xl font-semibold">Webinars</h2>
-        <div className="flex flex-wrap gap-2">
-          <button onClick={load} className="p-2 rounded-lg border border-border" aria-label="Refresh"><RefreshCw size={16} /></button>
-          <button onClick={importSamples} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-border text-sm">
-            <Download size={16} /> Import current sample webinars
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl font-semibold text-tone-ink">Webinars</h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="button" onClick={load} disabled={loading || busy !== null} className={iconButtonCls} aria-label="Refresh">
+            <RefreshCw size={16} />
           </button>
-          <button onClick={startNew} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-primary text-primary-foreground text-sm">
+          <NeumorphicButton variant="secondary" size="sm" disabled={loading || busy !== null} onClick={importSamples}>
+            <Download size={16} /> Import samples
+          </NeumorphicButton>
+          <NeumorphicButton size="sm" disabled={busy !== null} onClick={() => setEditing(empty())}>
             <Plus size={16} /> New webinar
-          </button>
+          </NeumorphicButton>
         </div>
       </div>
-      <p className="text-sm text-muted-foreground mb-4">
-        The public Webinars page shows published webinars from here. While none are published it falls back to the built-in sample list.
+      <p className="mb-5 mt-3 max-w-[44rem] text-sm leading-relaxed text-neo-muted">
+        Published webinars appear on the Webinars page. Visitors register with their email and get a confirmation, a reminder and the
+        meeting link. While nothing is published, the page shows the built-in samples.
       </p>
 
-      {loading ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+      {loading && items.length === 0 ? (
+        <p className="text-sm text-neo-muted">Loading…</p>
       ) : items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No webinars yet. Create one, or import the current samples to edit them.</p>
+        <p className="rounded-neo-btn px-4 py-3 text-sm text-neo-muted neo-inset-sm">
+          No webinars yet. Create one, or import the samples to edit them.
+        </p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-muted-foreground border-b border-border">
-                <th className="py-2 pr-3">Title</th>
-                <th className="py-2 pr-3">Date</th>
-                <th className="py-2 pr-3">Status</th>
-                <th className="py-2 pr-3">Visible</th>
-                <th className="py-2" />
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((w) => (
-                <tr key={w.id} className="border-b border-border/50">
-                  <td className="py-2 pr-3">
+        <ul className="space-y-4" aria-busy={loading || busy !== null}>
+          {items.map((w) => {
+            const phase = webinarPhase(w);
+            const count = w.registrations ?? 0;
+            return (
+              <li key={w.id} className="rounded-xl p-4 neo-surface-sm md:flex md:items-center md:justify-between md:gap-6 md:px-5">
+                <div className="min-w-0">
+                  <h3 className="font-semibold leading-snug text-tone-ink">
                     {w.title}
-                    {w.isSample && <span className="ml-2 text-[10px] uppercase tracking-wide bg-secondary px-1.5 py-0.5 rounded">sample</span>}
-                    <div className="text-xs text-muted-foreground">{w.speaker?.name}</div>
-                  </td>
-                  <td className="py-2 pr-3 whitespace-nowrap">{w.date}</td>
-                  <td className="py-2 pr-3 whitespace-nowrap">{w.status.replace("_", " ")}</td>
-                  <td className="py-2 pr-3">
-                    <button onClick={() => togglePublish(w)} className="inline-flex items-center gap-1" title="Toggle published">
-                      {w.published ? <><Eye size={14} /> Published</> : <><EyeOff size={14} /> Hidden</>}
-                    </button>
-                  </td>
-                  <td className="py-2 whitespace-nowrap text-right">
-                    <button onClick={() => startEdit(w)} className="p-2" aria-label={`Edit ${w.title}`}><Pencil size={16} /></button>
-                    <button onClick={() => remove(w)} className="p-2 text-red-500" aria-label={`Delete ${w.title}`}><Trash2 size={16} /></button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                    {w.isSample && <span className="ml-2 text-sm font-medium text-neo-muted">Sample</span>}
+                  </h3>
+                  <p className="mt-1 text-sm font-medium text-tone-when">
+                    {w.date}, {w.time} {w.timezone}
+                  </p>
+                  <p className="mt-1 text-sm text-neo-muted">
+                    <span className={cn("font-semibold", PHASE[phase].className)}>{PHASE[phase].label}</span>
+                    {" · "}
+                    {count} {count === 1 ? "registration" : "registrations"}
+                  </p>
+                  {w.published && phase !== "completed" && !w.meetingUrl && (
+                    <p className="mt-1 flex items-center gap-1.5 text-sm font-medium text-tone-price">
+                      <Link2Off size={14} aria-hidden="true" /> No meeting link yet
+                    </p>
+                  )}
+                </div>
+                <div className="flex shrink-0 items-center gap-3 max-md:mt-2">
+                  <div className="max-md:flex-1 md:w-32">
+                    <Switch
+                      checked={!!w.published}
+                      disabled={busy !== null}
+                      onChange={(published) => togglePublish(w, published)}
+                      label={`Published: ${w.title}`}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    disabled={busy !== null}
+                    onClick={() => setEditing({ ...empty(), ...w, speaker: { ...empty().speaker, ...w.speaker } })}
+                    className={iconButtonCls}
+                    aria-label={`Edit ${w.title}`}
+                  >
+                    <Pencil size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy !== null}
+                    onClick={() => remove(w)}
+                    className={cn(iconButtonCls, "text-red-700 hover:text-red-800")}
+                    aria-label={`Delete ${w.title}`}
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </div>
   );

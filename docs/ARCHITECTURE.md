@@ -28,6 +28,8 @@ The project requires the following environment variables, stored in `.env` at th
 | `VITE_CLOUDINARY_CLOUD_NAME` | Cloudinary cloud (value: `dftodlkkt`) |
 | `VITE_GA_MEASUREMENT_ID` | Google Analytics 4 ID (`G-XXXXXXXXXX`). Optional: analytics is off when unset |
 | `VITE_GSC_VERIFICATION` | Google Search Console HTML-tag verification token. Optional |
+| `CRON_SECRET` | Random string that lets Vercel's daily cron call `api/webinar-reminders.ts` |
+| `EMAIL_FROM` | Sender on a domain verified in Resend. Without it, emails only reach the owner of the Resend account |
 | `SENDGRID_API_KEY` (or equivalent) | Mailer service key, used server-side in `api/contact.ts` only |
 
 All `VITE_*` prefixed variables are exposed to the client bundle. Non-prefixed variables are only available in Vercel serverless functions and must never be referenced in `src/`.
@@ -97,22 +99,19 @@ Visitors of `/tests` sign in with Firebase Auth and stay signed in. `src/lib/tes
 
 The live Firestore rules allow a user to read and write their own `users` document, and to create and read their own results (`userId == request.auth.uid`). The attempts query filters on `userId` only and sorts in the client, so it needs no composite index.
 
-### B2. The `webinars` Collection
+### B2. Webinars: `webinars`, `webinarPrivate`, `webinarRegistrations`
 
-Managed from **Admin Dashboard > Webinars** (`src/components/admin/AdminWebinarsPanel.tsx`, data layer `src/lib/webinars.ts`). Document id = slug. Fields: `title`, `description`, `topic`, `speaker {name, designation, bio, photo}`, `date` (display text), `dateISO` (`YYYY-MM-DD`), `time`, `timezone`, `duration`, `platform`, `audience`, `prerequisites`, `status` (`upcoming | registration_open | completed`), `published` (bool), `order`, `isSample`, `updatedAt`.
+Managed from **Admin Dashboard > Webinars** (`src/components/admin/AdminWebinarsPanel.tsx`). The browser never touches these collections directly; everything goes through `api/` with the Admin SDK, so the Firestore rules keep them admin-only (the catch-all rule) and need no entry of their own. The data model and all timing rules are in `src/shared/webinar.ts`, shared by both sides.
 
-`/webinars` reads published documents; if none are published (or the read fails) it shows the built-in list in `src/data/sampleWebinars.ts`. `effectiveStatus()` treats a webinar whose date has passed as completed. Registrations go to `webinarRegistrations` as before.
+* **`webinars/{slug}`** (public through `GET /api/webinars` when `published`): the visible details, the schedule as entered (`dateISO`, `startTime`, `endTime`, `tz`) and what is derived from it on save (`startsAt`, `endsAt` in UTC; `date`, `time`, `timezone`, `duration` as display text), `joinOpensMinutes`, `reminderMinutes`, `status`, `published`, `order`, `isSample`.
+* **`webinarPrivate/{slug}`**: `meetingUrl`, `joinNote`. Never add these to `webinars` and never open this collection in the rules: the link is only given out in return for a registration.
+* **`webinarRegistrations/{hash of webinar + email}`**: `webinarId`, `webinarTitle`, `email`, `name` (null until they join), `createdAt`, `joinedAt`, `emails.reminder` and `emails.link` (Resend id, send time and fingerprints).
 
-Firestore rules (set in the Firebase console, they are not in this repo):
+`webinarPhase()` follows the clock: `upcoming`, then `live` from `joinOpensMinutes` before the start until the end, then `completed`. An admin can also set `status: completed` to close one early. `/webinars` shows the built-in list in `src/data/sampleWebinars.ts` while nothing is published.
 
-```
-match /webinars/{id} {
-  allow read: if resource.data.published == true || request.auth.token.admin == true;
-  allow write: if request.auth.token.admin == true;
-}
-```
+**Registering** (`api/webinar-registration.ts`): email only while upcoming; name and email while live, answered with the meeting link.
 
-Reads from the public page use `where("published", "==", true)`, which this rule allows. The admin list reads everything, which needs the `admin` custom claim (the same claim `AdminRoute` checks).
+**Emails** (`api/_lib/webinars.ts`, templates in `webinarEmails.ts`): a confirmation at once, then a reminder and the meeting link, both handed to Resend with a send time. `syncRegistration` compares what was scheduled with what the webinar now needs, so saving, hiding or deleting a webinar replaces or cancels pending emails, and a changed link or start time is emailed again to people who already got the old one. Resend schedules at most 30 days ahead; the daily cron `api/webinar-reminders.ts` (needs `CRON_SECRET`) picks up webinars further out and retries failures.
 
 ### C. The Consistent Communicators (CC) Club Ecosystem
 

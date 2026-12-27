@@ -1144,7 +1144,7 @@ export const AdminDashboard: React.FC = () => {
                 <AdminPaymentsPanel />
               </div>
             ) : activeTab === "webinars" ? (
-              <div className="bg-card border border-border rounded-3xl p-6 max-sm:p-4 shadow-sm">
+              <div className="neo-surface rounded-neo-card p-6 max-sm:p-4">
                 <AdminWebinarsPanel />
               </div>
             ) : activeTab === "cc_club" ? (

@@ -4,36 +4,7 @@
  * with one click to edit or replace them.
  */
 
-export interface Speaker {
-  name: string;
-  designation: string;
-  bio: string;
-  photo: string;
-}
-
-export interface Webinar {
-  id: string;
-  title: string;
-  description: string;
-  topic: string;
-  speaker: Speaker;
-  date: string;
-  time: string;
-  timezone: string;
-  duration: string;
-  platform: string;
-  audience: string;
-  prerequisites?: string;
-  status: "upcoming" | "registration_open" | "completed";
-  /** True for the built-in demo entries (shown until real webinars are published). */
-  isSample?: boolean;
-  /** Admin-managed webinars only: hidden from the public page until true. */
-  published?: boolean;
-  /** Optional machine-readable start date (YYYY-MM-DD). When absent, `date` is parsed. */
-  dateISO?: string;
-  /** Lower numbers appear first within a tab. */
-  order?: number;
-}
+import type { Webinar } from "@/shared/webinar";
 
 export const SAMPLE_WEBINARS: Webinar[] = [
   {

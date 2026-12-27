@@ -1,65 +1,65 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { Resend } from "resend";
-import { esc } from "./_lib/html.js";
+import { FieldValue } from "firebase-admin/firestore";
+import { adminDb } from "./_lib/firebaseAdmin.js";
+import { academyEmail, confirmationEmail } from "./_lib/webinarEmails.js";
+import { loadWebinar, registrationRef, sendEmail, syncRegistration, type Registration } from "./_lib/webinars.js";
+import { isEmail, webinarPhase } from "../src/shared/webinar.js";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+export const config = { maxDuration: 30 };
 
-export default async function handler(
-  req: VercelRequest,
-  res: VercelResponse
-) {
-  if (req.method !== "POST") {
-    return res.status(405).send("Method Not Allowed");
-  }
+const clean = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+
+/**
+ * POST /api/webinar-registration  { webinarId, email, name? }
+ *
+ * Before the webinar opens: stores the email, confirms it and schedules the reminder and link emails.
+ * While it is open: also needs a name, and answers with the meeting link. This is the only public
+ * route that ever returns the link.
+ */
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (req.method !== "POST") return res.status(405).json({ error: "Method Not Allowed" });
 
   try {
-    const { name, email, phone, webinarId, webinarTitle } = req.body || {};
+    const webinarId = clean(req.body?.webinarId, 100);
+    const email = clean(req.body?.email, 200).toLowerCase();
+    const name = clean(req.body?.name, 120);
+    if (!webinarId || webinarId.includes("/")) return res.status(400).json({ error: "Unknown webinar." });
+    if (!isEmail(email)) return res.status(400).json({ error: "Please enter a valid email." });
 
-    // Server-side validation
-    if (!name || !email || !phone || !webinarTitle) {
-      return res.status(400).json({ error: "Missing required fields" });
-    }
+    const { webinar, access } = await loadWebinar(webinarId);
+    if (!webinar?.published) return res.status(404).json({ error: "This webinar is no longer available." });
+    const phase = webinarPhase(webinar);
+    if (phase === "completed") return res.status(409).json({ error: "This webinar has ended.", phase });
+    if (phase === "live" && name.length < 2) return res.status(400).json({ error: "Please enter your name.", phase });
 
-    // 1. Send notification to Academy
-    await resend.emails.send({
-      from: "Webinar Registration <onboarding@resend.dev>",
-      to: ["theconsistentacademy@gmail.com"],
-      replyTo: email,
-      subject: `New Webinar Registration: ${webinarTitle} – ${name}`,
-      html: `
-        <h2>New Webinar Registration</h2>
-        <p><strong>Webinar Title:</strong> ${esc(webinarTitle)}</p>
-        <p><strong>Webinar Identifier:</strong> ${esc(webinarId || "N/A")}</p>
-        <hr />
-        <p><strong>Registrant Name:</strong> ${esc(name)}</p>
-        <p><strong>Email Address:</strong> ${esc(email)}</p>
-        <p><strong>Contact Number:</strong> ${esc(phone)}</p>
-        <hr />
-        <p style="font-size: 12px; color: #666;">This registration has been stored in Firestore under collection 'webinarRegistrations'. Payment integration is deferred for this phase.</p>
-      `,
+    const ref = registrationRef(webinarId, email);
+    const { reg, isNew } = await adminDb().runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      const joined = phase === "live" ? { name, joinedAt: FieldValue.serverTimestamp() } : {};
+      if (snap.exists) {
+        if (phase === "live") tx.update(ref, joined);
+        return { reg: snap.data() as Registration, isNew: false };
+      }
+      const created: Registration = { webinarId, webinarTitle: webinar.title, email, name: phase === "live" ? name : null };
+      tx.set(ref, { ...created, ...joined, createdAt: FieldValue.serverTimestamp() });
+      return { reg: created, isNew: true };
     });
 
-    // 2. Send acknowledgment to registrant (best effort)
-    try {
-      await resend.emails.send({
-        from: "The Consistent Academy <onboarding@resend.dev>",
-        to: [email],
-        subject: `Confirmed: Your registration for "${webinarTitle}"`,
-        html: `
-          <h3>Hello ${esc(name)},</h3>
-          <p>Thank you for registering for our upcoming session: <strong>${esc(webinarTitle)}</strong>.</p>
-          <p>We have reserved your interest. The session link and reminders will be emailed to you prior to the event.</p>
-          <p>Warm regards,<br /><strong>The Consistent Academy Team</strong><br />theconsistentacademy@gmail.com</p>
-        `,
-      });
-    } catch (ackError) {
-      console.warn("Registrant acknowledgement email failed (non-blocking):", ackError);
-    }
+    // The registration is stored, so a failed email never fails the request. Sent once per
+    // registration: signing up again with the same address does not email it again.
+    const emails = await Promise.allSettled([
+      isNew && phase === "upcoming" && sendEmail(email, confirmationEmail(webinar), `${ref.id}:confirmation`),
+      isNew && sendEmail("theconsistentacademy@gmail.com", academyEmail(webinar, reg), `${ref.id}:academy`, { replyTo: email }),
+      syncRegistration(ref, reg, webinar, access),
+    ]);
+    for (const e of emails) if (e.status === "rejected") console.error(`Webinar ${webinarId}: email failed:`, e.reason);
 
-    return res.status(200).json({ success: true });
+    res.setHeader("Cache-Control", "no-store");
+    return res
+      .status(200)
+      .json(phase === "live" ? { phase, access: access && { meetingUrl: access.meetingUrl, joinNote: access.joinNote } } : { phase });
   } catch (err) {
-    console.error("Webinar Registration API Error:", err);
-    return res.status(500).json({ error: "Failed to send notification email" });
+    console.error("webinar-registration error:", err);
+    return res.status(500).json({ error: "Something went wrong. Please try again." });
   }
 }
-

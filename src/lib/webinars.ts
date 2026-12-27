@@ -1,79 +1,105 @@
-import { collection, deleteDoc, doc, getDocs, query, serverTimestamp, setDoc, where } from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import { SAMPLE_WEBINARS, type Webinar } from "@/data/sampleWebinars";
+import { doc, serverTimestamp, setDoc } from "firebase/firestore";
+import { auth, db } from "@/lib/firebase";
+import { SAMPLE_WEBINARS } from "@/data/sampleWebinars";
+import type { AdminWebinar, Webinar, WebinarAccess, WebinarPhase } from "@/shared/webinar";
 
-export type { Webinar } from "@/data/sampleWebinars";
+/* ───────────── Public page ───────────── */
 
-const COLLECTION = "webinars";
-
-/** Start of today in local time; webinars before this are over. */
-const startOfToday = () => {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  return d.getTime();
-};
-
-/** Webinar start as a timestamp, from `dateISO` or the human-readable `date`. NaN if unparseable. */
-export const webinarTime = (w: Pick<Webinar, "date" | "dateISO">): number =>
-  Date.parse(w.dateISO ? `${w.dateISO}T00:00:00` : w.date);
-
-/**
- * Status shown to visitors. A webinar whose date has passed is treated as completed even
- * if nobody updated it, so registration never stays open for a past event.
- */
-export const effectiveStatus = (w: Webinar): Webinar["status"] => {
-  if (w.status === "completed") return "completed";
-  const t = webinarTime(w);
-  return Number.isFinite(t) && t < startOfToday() ? "completed" : w.status;
-};
-
-const byOrderThenDate = (a: Webinar, b: Webinar) =>
-  (a.order ?? 1000) - (b.order ?? 1000) || (webinarTime(a) || 0) - (webinarTime(b) || 0);
-
-/** Published webinars from Firestore, or the built-in samples when none are published (or the read fails). */
+/** Published webinars, or the built-in samples when none are published (or the request fails). */
 export async function loadPublicWebinars(): Promise<Webinar[]> {
   try {
-    const snap = await getDocs(query(collection(db, COLLECTION), where("published", "==", true)));
-    if (snap.empty) return SAMPLE_WEBINARS;
-    return snap.docs.map((d) => ({ ...(d.data() as Webinar), id: d.id })).sort(byOrderThenDate);
+    const res = await fetch("/api/webinars");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const { webinars } = (await res.json()) as { webinars: Webinar[] };
+    return webinars.length ? webinars : SAMPLE_WEBINARS;
   } catch (err) {
-    console.warn("Could not load webinars from Firestore; showing built-in list.", err);
+    console.warn("Could not load webinars; showing built-in list.", err);
     return SAMPLE_WEBINARS;
   }
 }
 
-/** Every webinar document, for the admin panel. */
-export async function listAllWebinars(): Promise<Webinar[]> {
-  const snap = await getDocs(collection(db, COLLECTION));
-  return snap.docs.map((d) => ({ ...(d.data() as Webinar), id: d.id })).sort(byOrderThenDate);
+export type RegistrationResult =
+  | { ok: true; phase: "upcoming" }
+  /** `access` is null while the host has not added a meeting link yet. */
+  | { ok: true; phase: "live"; access: WebinarAccess | null }
+  /** `phase` is where the server says the webinar stands, when that is why it refused. */
+  | { ok: false; error: string; phase?: WebinarPhase };
+
+/** Registers an email. Once the webinar is open this needs a name too, and returns the meeting link. */
+export async function registerForWebinar(input: { webinarId: string; email: string; name?: string }): Promise<RegistrationResult> {
+  try {
+    const res = await fetch("/api/webinar-registration", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    const data = await res.json();
+    if (!res.ok) return { ok: false, error: data.error || "Something went wrong. Please try again.", phase: data.phase };
+    return { ok: true, ...data };
+  } catch (err) {
+    console.error("Webinar registration error:", err);
+    return { ok: false, error: "Could not reach the server. Check your connection and try again." };
+  }
 }
 
-/** Firestore rejects `undefined` values, so drop them before writing. */
-const clean = <T extends object>(o: T): T => JSON.parse(JSON.stringify(o));
+/* ───────────── Admin panel (api/admin-webinars.ts) ───────────── */
 
-export async function saveWebinar(w: Webinar): Promise<void> {
-  const { id, ...rest } = w;
-  await setDoc(doc(db, COLLECTION, id), { ...clean(rest), updatedAt: serverTimestamp() });
+/** Progress of bringing already scheduled emails in line with a change. */
+export interface EmailSync {
+  /** Registrations still to go through; call `finishEmailSync` until it is 0. */
+  remaining: number;
+  /** Registrations whose emails could not be updated in this pass. */
+  failed: number;
 }
 
+async function adminRequest<T>(body?: object): Promise<T> {
+  const token = await auth.currentUser?.getIdToken();
+  if (!token) throw new Error("Please sign in again.");
+  const res = await fetch("/api/admin-webinars", {
+    method: body ? "POST" : "GET",
+    headers: { Authorization: `Bearer ${token}`, ...(body && { "Content-Type": "application/json" }) },
+    body: body && JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status}).`);
+  return data as T;
+}
+
+/** Every webinar with its meeting link and number of registrations. */
+export const listAllWebinars = async (): Promise<AdminWebinar[]> =>
+  (await adminRequest<{ webinars: AdminWebinar[] }>()).webinars;
+
+/** Creates (`id` empty) or updates a webinar. */
+export const saveWebinar = (webinar: AdminWebinar) => adminRequest<{ id: string; sync: EmailSync }>({ action: "save", webinar });
+
+export const setWebinarPublished = (id: string, published: boolean) =>
+  adminRequest<{ sync: EmailSync }>({ action: "publish", id, published });
+
+const syncOnce = (id: string) => adminRequest<{ sync: EmailSync }>({ action: "sync", id });
+const deleteOnce = (id: string) => adminRequest<{ sync: EmailSync; deleted: boolean }>({ action: "delete", id });
+
+/** Works through the registrations one request at a time. Resolves to how many failed. */
+export async function finishEmailSync(id: string, sync: EmailSync): Promise<number> {
+  while (sync.remaining > 0 && sync.failed === 0) sync = (await syncOnce(id)).sync;
+  return sync.failed;
+}
+
+/** Cancels the scheduled emails, then removes the webinar and its registrations. */
 export async function deleteWebinar(id: string): Promise<void> {
-  await deleteDoc(doc(db, COLLECTION, id));
+  for (;;) {
+    const { deleted, sync } = await deleteOnce(id);
+    if (deleted) return;
+    if (sync.failed) throw new Error("Some scheduled emails could not be cancelled, so the webinar is hidden but not deleted. Try again in a minute.");
+  }
 }
 
 /** Writes the built-in samples as editable, published documents. Skips ids that already exist. */
 export async function importSampleWebinars(existingIds: Set<string>): Promise<number> {
   let n = 0;
-  for (const [i, w] of SAMPLE_WEBINARS.entries()) {
-    if (existingIds.has(w.id)) continue;
-    await saveWebinar({ ...w, isSample: true, published: true, order: i });
+  for (const [i, { id, ...w }] of SAMPLE_WEBINARS.entries()) {
+    if (existingIds.has(id)) continue;
+    await setDoc(doc(db, "webinars", id), { ...w, isSample: true, published: true, order: i, updatedAt: serverTimestamp() });
     n++;
   }
   return n;
 }
-
-export const slugify = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60);
